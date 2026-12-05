@@ -1,0 +1,362 @@
+/* wild football 数据看板 - H5/PWA（本地调试版） */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+
+const DATA_BASE = (window.WF_CONFIG && window.WF_CONFIG.dataBase) || "./data/";
+
+const ARCH = {1:"门将-扑救",2:"门将-清道夫",3:"中卫-推进",4:"中卫-铁卫",5:"破坏者",6:"边卫-突击",7:"回收者",8:"指挥家",9:"创造者",10:"火花",11:"魔术师",12:"终结者",13:"支点前锋"};
+
+const STATE = {
+  meta: null, club: null, players: [], matches: [], playerMatches: [], ranking: null,
+  view: "overview", compareSel: [], compareMode: "table", compareMetric: "rating",
+  matchFilter: "all", playerFilter: "all",
+};
+
+const COLORS = ["#00c2ff", "#34d399", "#f59e0b", "#f472b6", "#a78bfa", "#fb7185", "#22d3ee"];
+
+const fmt = (v, d = 1) => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : v);
+const pct = (v) => (v === null || v === undefined || v === "") ? "—" : v + "%";
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+async function fetchJSON(name) {
+  const r = await fetch(DATA_BASE + name, { cache: "no-store" });
+  if (!r.ok) throw new Error(name + " " + r.status);
+  return r.json();
+}
+
+async function loadData() {
+  const [meta, club, players, matches, playerMatches, ranking] = await Promise.all([
+    fetchJSON("meta.json"), fetchJSON("club.json"), fetchJSON("players.json"),
+    fetchJSON("matches.json"), fetchJSON("player_matches.json"), fetchJSON("ranking.json"),
+  ]);
+  Object.assign(STATE, { meta, club, players, matches, playerMatches, ranking });
+  $("#lastUpdated").textContent = "wild football · 更新于 " + meta.updated_at + " · 归档 " + meta.archived_matches + " 场";
+}
+
+/* ---------------- 主题 ---------------- */
+function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("wf_theme", t); }
+function initTheme() {
+  const saved = localStorage.getItem("wf_theme") || "dark";
+  applyTheme(saved);
+  $("#btnTheme").addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+}
+
+/* ---------------- 导航 ---------------- */
+function switchView(v) {
+  STATE.view = v;
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === v));
+  $$(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
+  if (v === "compare") renderCompare();
+}
+function initTabs() { $$(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view))); }
+
+function kv(k, v) { return `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
+
+/* ---------------- 总览 ---------------- */
+function renderOverview() {
+  const c = STATE.club, s = c.season, a = c.archived;
+  const el = $("#view-overview");
+  el.innerHTML = `
+    <div class="card">
+      <h2>赛季战绩（网站）</h2>
+      <div class="statline">
+        <div><div class="num">${s.wins}-${s.draws}-${s.losses}</div><div class="lbl">胜-平-负</div></div>
+        <div><div class="num">${s.goals_for}:${s.goals_against}</div><div class="lbl">进:失</div></div>
+        <div><div class="num">${s.points}</div><div class="lbl">积分</div></div>
+        <div><div class="num">${s.skill_rating}</div><div class="lbl">Skill Rating</div></div>
+      </div>
+      ${kv("赛季场次 / 级别", `${s.games_played} 场 · 第 ${s.current_division} 级（最佳第 ${s.best_division} 级）`)}
+      ${kv("联赛 / 季后赛", `${s.league_appearances} / ${s.playoff_appearances}`)}
+    </div>
+
+    <div class="card">
+      <h2>归档数据（${a.n} 场）</h2>
+      <div class="statline">
+        <div><div class="num">${a.w}-${a.d}-${a.l}</div><div class="lbl">胜-平-负</div></div>
+        <div><div class="num">${a.gf}:${a.ga}</div><div class="lbl">进:失</div></div>
+        <div><div class="num">${pct(a.shot_conv_pct)}</div><div class="lbl">射门转化</div></div>
+        <div><div class="num">${pct(a.possession_pct)}</div><div class="lbl">控球率</div></div>
+      </div>
+      ${kv("场均进球 / 失球", `${a.gf_per_game} / ${a.ga_per_game}`)}
+      ${kv("场均射门 / 被射门", `${a.shots_per_game} / ${a.shots_against_per_game}`)}
+      ${kv("场均射门差", a.shot_diff_per_game)}
+      ${kv("射门转化 / 对手", `${pct(a.shot_conv_pct)} / ${pct(a.opp_shot_conv_pct)}`)}
+      ${kv("传球成功率 / 对手", `${pct(a.pass_pct)} / ${pct(a.opp_pass_pct)}`)}
+      ${kv("场均抢断 / 抢断成功率", `${a.tackles_per_game} / ${pct(a.tackle_pct)}`)}
+      ${kv("场均评分 / 对手", `${fmt(a.avg_rating, 2)} / ${fmt(a.opp_avg_rating, 2)}`)}
+    </div>
+
+    <div class="card">
+      <h2>最近 5 场</h2>
+      <div>${(c.recent_5 || []).map(r => `<span class="badge ${r}">${r === "W" ? "胜" : r === "D" ? "平" : "负"}</span>`).join(" ")}</div>
+    </div>
+
+    <div class="card">
+      <h2>球员综合排名 <span class="hint">（随数据自动更新）</span></h2>
+      <div class="rank-list">${(STATE.ranking.ranking || []).map((r, i) => `
+        <div class="rank-row">
+          <div class="rank-num ${i === 0 ? "gold" : ""}">${i + 1}</div>
+          <div class="rank-bar">
+            <div class="rank-name">${esc(r.player)}</div>
+            <div class="rank-progress"><i style="width:${Math.min(100, r.total)}%"></i></div>
+          </div>
+          <div class="rank-score">${r.total}</div>
+        </div>`).join("")}</div>
+    </div>`;
+}
+
+/* ---------------- 比赛 ---------------- */
+function renderMatches() {
+  const el = $("#view-matches");
+  const list = STATE.matches.slice().reverse();
+  const filtered = STATE.matchFilter === "all" ? list : list.filter(m => m.match_type === STATE.matchFilter);
+  el.innerHTML = `
+    <div class="chips">
+      ${["all", "联赛", "季后赛"].map(t => `<span class="chip ${STATE.matchFilter === t ? "on" : ""}" data-f="${t}">${t === "all" ? "全部" : t}</span>`).join("")}
+    </div>
+    <div id="matchList">
+      ${filtered.map(m => `
+        <div class="card match-row" data-id="${m.match_id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div>
+              <div class="opp">${esc(m.opponent)}</div>
+              <div class="hint">${m.date_bj} ${m.time_bj} · ${m.match_type} · ${m.players_for}v${m.players_against}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="font-weight:800;font-size:16px">${m.score_for}-${m.score_against}</div>
+              <span class="badge ${m.result}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>
+            </div>
+          </div>
+          <div class="match-detail" id="md-${m.match_id}"></div>
+        </div>`).join("")}
+    </div>`;
+  el.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => { STATE.matchFilter = ch.dataset.f; renderMatches(); }));
+  el.querySelectorAll(".match-row").forEach(row => row.addEventListener("click", e => { if (e.target.closest(".chip")) return; toggleMatchDetail(row.dataset.id); }));
+}
+
+function toggleMatchDetail(id) {
+  const box = $("#md-" + id);
+  if (!box) return;
+  if (box.classList.contains("open")) { box.classList.remove("open"); box.innerHTML = ""; return; }
+  box.classList.add("open");
+  const m = STATE.matches.find(x => x.match_id === id);
+  const pl = STATE.playerMatches.filter(x => x.match_id === id);
+  box.innerHTML = `
+    <h3>球队数据</h3>
+    <div class="table-scroll"><table><tbody>
+      <tr><td>控球率</td><td>${pct(m.possession_pct)}</td></tr>
+      <tr><td>射门 / 被射门</td><td>${m.shots_for} / ${m.shots_against}</td></tr>
+      <tr><td>射门差</td><td>${m.shot_diff}</td></tr>
+      <tr><td>射门转化 / 对手</td><td>${pct(m.shot_conv_pct)} / ${pct(m.opp_shot_conv_pct)}</td></tr>
+      <tr><td>传球成功率 / 对手</td><td>${pct(m.pass_pct)} / ${pct(m.opp_pass_pct)}</td></tr>
+      <tr><td>传球 / 对手传球</td><td>${m.passes_made}/${m.passes_att} · ${m.opp_passes_made}/${m.opp_passes_att}</td></tr>
+      <tr><td>抢断 / 对手抢断</td><td>${m.tackles_made}/${m.tackle_att} · ${m.opp_tackles_made}/${m.opp_tackle_att}</td></tr>
+      <tr><td>抢断成功率 / 对手</td><td>${pct(m.tackle_pct)} / ${pct(m.opp_tackle_pct)}</td></tr>
+      <tr><td>场均评分 / 对手</td><td>${fmt(m.avg_rating)} / ${fmt(m.opp_avg_rating)}</td></tr>
+      <tr><td>人数 / 时长 / 对手SR</td><td>${m.players_for}v${m.players_against} · ${m.duration_min}′ · ${fmt(m.opponent_sr, 0)}</td></tr>
+    </tbody></table></div>
+    <h3>球员数据</h3>
+    <div class="table-scroll"><table class="sticky-first"><thead><tr><th>球员</th><th>位置</th><th>分钟</th><th>评分</th><th>球</th><th>助</th><th>射</th><th>传球</th><th>传球%</th><th>抢断</th><th>抢断%</th><th>MOTM</th><th>红牌</th><th>原型</th></tr></thead>
+    <tbody>${pl.map(p => `<tr><td>${esc(p.player)}</td><td>${posCn(p.pos)}</td><td>${p.minutes}</td><td>${fmt(p.rating)}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.shots}</td><td>${p.passes_made}/${p.passes_att}</td><td>${pct(p.pass_pct)}</td><td>${p.tackles_made}/${p.tackle_att}</td><td>${pct(p.tackle_pct)}</td><td>${p.mom ? "★" : ""}</td><td>${p.red_cards || ""}</td><td>${ARCH[p.archetype_id] || p.archetype_id || "—"}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function posCn(p) { return p === "forward" ? "前锋" : p === "midfielder" ? "中场" : p === "defender" ? "后卫" : (p || "—"); }
+
+/* ---------------- 球员 ---------------- */
+function renderPlayers() {
+  const el = $("#view-players");
+  el.innerHTML = STATE.players.map(p => `
+    <div class="card player-card" data-name="${esc(p.name)}">
+      <div class="player-head">
+        <div class="avatar">${esc(p.name).slice(0, 2).toUpperCase()}</div>
+        <div class="player-meta">
+          <div class="player-name">${esc(p.name)} <span class="hint">${esc(p.pro_name)}</span></div>
+          <div class="player-sub">${p.position} · ${p.overall} 总评 · ${p.height}cm</div>
+        </div>
+      </div>
+      <div class="statline">
+        <div><div class="num">${p.season.goals}</div><div class="lbl">进球</div></div>
+        <div><div class="num">${p.season.assists}</div><div class="lbl">助攻</div></div>
+        <div><div class="num">${fmt(p.season.rating)}</div><div class="lbl">评分</div></div>
+        <div><div class="num">${p.season.power_score}</div><div class="lbl">Power</div></div>
+      </div>
+    </div>`).join("");
+  el.querySelectorAll(".player-card").forEach(c => c.addEventListener("click", () => openPlayer(c.dataset.name)));
+}
+
+function openPlayer(name) {
+  const p = STATE.players.find(x => x.name === name);
+  const s = p.season, t = p.tracked, d = p.detail || {};
+  const pctile = d.percentiles || {};
+  const cons = d.consistency || {};
+  const p90 = d.per90 || {};
+  const tr = (d.trend || []).slice(-6);
+  const byp = d.by_position || [];
+  $("#modalBox").innerHTML = `
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="player-head">
+      <div class="avatar">${esc(p.name).slice(0, 2).toUpperCase()}</div>
+      <div class="player-meta">
+        <div class="player-name">${esc(p.name)} <span class="hint">${esc(p.pro_name)}</span></div>
+        <div class="player-sub">${p.position} · 总评 ${p.overall} · 身高 ${p.height}cm · 原型 ${ARCH[d.archetype_id] || d.archetype_id || "—"}</div>
+      </div>
+    </div>
+
+    <h3>赛季（${s.games} 场）</h3>
+    <div class="table-scroll"><table><tbody>
+      <tr><td>进球 / 助攻</td><td>${s.goals} / ${s.assists}</td><td>场均 G+A</td><td>${fmt((s.goals + s.assists) / Math.max(1, s.games), 2)}</td></tr>
+      <tr><td>场均评分</td><td>${fmt(s.rating)}</td><td>MOTM</td><td>${s.motm}</td></tr>
+      <tr><td>传球成功率</td><td>${pct(s.pass_pct)}</td><td>射门成功率</td><td>${pct(s.shot_pct)}</td></tr>
+      <tr><td>抢断成功率</td><td>${pct(s.tackle_pct)}</td><td>胜率</td><td>${pct(s.win_pct)}</td></tr>
+      <tr><td>传球数</td><td>${s.passes_made}（${fmt(s.passes_per_game)}/场）</td><td>抢断数</td><td>${s.tackles_made}（${fmt(s.tackles_per_game)}/场）</td></tr>
+      <tr><td>Player Power</td><td>${s.power_score}（${s.power_tier}）</td><td>红牌</td><td>${s.red_cards}</td></tr>
+    </tbody></table></div>
+
+    <h3>归档窗口（${t.matches} 场 / ${t.minutes} 分钟）</h3>
+    <div class="table-scroll"><table><tbody>
+      <tr><td>进球 / 助攻</td><td>${t.goals} / ${t.assists}</td><td>G+A</td><td>${t.g_plus_a}</td></tr>
+      <tr><td>每90进球 / 助攻</td><td>${fmt(t.goals_per90, 2)} / ${fmt(t.assists_per90, 2)}</td><td>射门</td><td>${t.shots}</td></tr>
+      <tr><td>传球</td><td>${t.passes_made}/${t.passes_att}</td><td>传球成功率</td><td>${pct(t.pass_pct)}</td></tr>
+      <tr><td>抢断</td><td>${t.tackles_made}/${t.tackle_att}</td><td>抢断成功率</td><td>${pct(t.tackle_pct)}</td></tr>
+      <tr><td>场均评分</td><td>${fmt(t.avg_rating, 2)}</td><td>最佳 / 最差</td><td>${fmt(t.best)} / ${fmt(t.worst)}</td></tr>
+      <tr><td>MOTM</td><td>${t.motm}</td><td>红牌</td><td>${t.red_cards}</td></tr>
+    </tbody></table></div>
+
+    <h3>每 90 分钟</h3>
+    <div class="table-scroll"><table><tbody>
+      <tr><td>进球</td><td>${fmt(p90.goals90, 2)}</td><td>助攻</td><td>${fmt(p90.assists90, 2)}</td></tr>
+      <tr><td>射门</td><td>${fmt(p90.shots90, 2)}</td><td>传球</td><td>${fmt(p90.passes90, 2)}</td></tr>
+      <tr><td>抢断</td><td>${fmt(p90.tackles90, 2)}</td><td>场均评分</td><td>${fmt(p90.avgRating, 2)}</td></tr>
+    </tbody></table></div>
+
+    <h3>稳定性 / 百分位</h3>
+    <div class="table-scroll"><table><tbody>
+      <tr><td>最高 / 最低评分</td><td>${fmt(cons.best)} / ${fmt(cons.worst)}</td><td>≥7 / ≥8 场次比</td><td>${pct(cons.pctGe7)} / ${pct(cons.pctGe8)}</td></tr>
+      <tr><td>进球百分位</td><td>Top ${fmt(pctile.goals, 0)}%</td><td>助攻百分位</td><td>Top ${fmt(pctile.assists, 0)}%</td></tr>
+      <tr><td>评分百分位</td><td>Top ${fmt(pctile.rating, 0)}%</td><td>MOTM 百分位</td><td>Top ${fmt(pctile.motm, 0)}%</td></tr>
+      <tr><td>场均进球百分位</td><td>Top ${fmt(pctile.goalsPerGame, 0)}%</td><td></td><td></td></tr>
+    </tbody></table></div>
+
+    ${byp.length ? `<h3>位置分布</h3><div class="table-scroll"><table><thead><tr><th>位置</th><th>场次</th><th>分钟</th><th>球</th><th>助</th><th>评分</th></tr></thead>
+    <tbody>${byp.map(b => `<tr><td>${posCn(b.pos)}</td><td>${b.matches}</td><td>${b.minutes}</td><td>${b.goals}</td><td>${b.assists}</td><td>${fmt(b.avgRating, 2)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+
+    ${tr.length ? `<h3>趋势</h3><div class="table-scroll"><table><thead><tr><th>场次</th><th>进球</th><th>助攻</th><th>评分</th><th>MOTM</th></tr></thead>
+    <tbody>${tr.map(x => `<tr><td>${x.games_played}</td><td>${x.goals}</td><td>${x.assists}</td><td>${fmt(x.rating_ave)}</td><td>${x.man_of_the_match}</td></tr>`).join("")}</tbody></table></div>` : ""}
+
+    <h3>逐场记录</h3>
+    <div class="table-scroll"><table><thead><tr><th>日期</th><th>对手</th><th>结果</th><th>位置</th><th>分钟</th><th>评分</th><th>球</th><th>助</th><th>射</th><th>传球</th><th>抢断</th></tr></thead>
+    <tbody>${STATE.playerMatches.filter(x => x.player === name).slice().reverse().map(x => `<tr><td>${x.date_bj}</td><td>${esc(x.opponent)}</td><td><span class="badge ${x.result}">${x.result}</span></td><td>${posCn(x.pos)}</td><td>${x.minutes}</td><td>${fmt(x.rating)}</td><td>${x.goals}</td><td>${x.assists}</td><td>${x.shots}</td><td>${x.passes_made}/${x.passes_att}</td><td>${x.tackles_made}/${x.tackle_att}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#modal").classList.remove("hidden");
+  $("#modalClose").addEventListener("click", closeModal);
+}
+
+function closeModal() { $("#modal").classList.add("hidden"); $("#modalBox").innerHTML = ""; }
+
+/* ---------------- 对比 ---------------- */
+const COMPARE_METRICS = [
+  { key: "rating", label: "场均评分" }, { key: "goals", label: "进球" },
+  { key: "assists", label: "助攻" }, { key: "shots", label: "射门" },
+  { key: "passes_made", label: "传球数" }, { key: "pass_pct", label: "传球成功率%" },
+  { key: "tackles_made", label: "抢断" },
+];
+const TABLE_METRICS = [
+  ["赛季进球", p => p.season.goals], ["赛季助攻", p => p.season.assists],
+  ["场均评分", p => fmt(p.season.rating)], ["MOTM", p => p.season.motm],
+  ["传球成功率", p => pct(p.season.pass_pct)], ["射门成功率", p => pct(p.season.shot_pct)],
+  ["抢断成功率", p => pct(p.season.tackle_pct)], ["每90进球", p => fmt(p.tracked.goals_per90, 2)],
+  ["每90助攻", p => fmt(p.tracked.assists_per90, 2)], ["Power", p => p.season.power_score],
+];
+
+function renderCompare() {
+  const el = $("#view-compare");
+  el.innerHTML = `
+    <div class="card">
+      <h2>选择球员（≥2）</h2>
+      <div class="chips">${STATE.players.map(p => `<span class="chip ${STATE.compareSel.includes(p.name) ? "on" : ""}" data-c="${esc(p.name)}">${esc(p.name)}</span>`).join("")}</div>
+      <div class="seg">
+        <button class="${STATE.compareMode === "table" ? "on" : ""}" data-m="table">数据对比表</button>
+        <button class="${STATE.compareMode === "chart" ? "on" : ""}" data-m="chart">折线图</button>
+      </div>
+      <div id="compareBody"></div>
+    </div>`;
+  el.querySelectorAll(".chip[data-c]").forEach(ch => ch.addEventListener("click", () => {
+    const n = ch.dataset.c; const i = STATE.compareSel.indexOf(n);
+    if (i >= 0) STATE.compareSel.splice(i, 1); else STATE.compareSel.push(n);
+    renderCompare();
+  }));
+  el.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { STATE.compareMode = b.dataset.m; renderCompare(); }));
+  renderCompareBody();
+}
+
+function renderCompareBody() {
+  const body = $("#compareBody"); const sel = STATE.compareSel;
+  if (sel.length < 2) { body.innerHTML = `<div class="empty">请选择至少 2 名球员进行对比</div>`; return; }
+  if (STATE.compareMode === "table") renderCompareTable(body, sel); else renderCompareChart(body, sel);
+}
+
+function renderCompareTable(body, sel) {
+  const players = sel.map(n => STATE.players.find(p => p.name === n));
+  body.innerHTML = `<div class="table-scroll"><table><thead><tr><th>指标</th>${players.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead>
+    <tbody>${TABLE_METRICS.map(([label, fn]) => `<tr><td>${label}</td>${players.map(p => `<td>${fn(p)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function renderCompareChart(body, sel) {
+  body.innerHTML = `
+    <div class="metric-select"><span class="hint">指标：</span>
+      <div class="chips">${COMPARE_METRICS.map(m => `<span class="chip ${m.key === STATE.compareMetric ? "on" : ""}" data-mk="${m.key}">${m.label}</span>`).join("")}</div>
+    </div>
+    <div class="chart-box" id="chartBox"></div><div class="legend" id="chartLegend"></div>`;
+  body.querySelectorAll(".chip[data-mk]").forEach(ch => ch.addEventListener("click", () => { STATE.compareMetric = ch.dataset.mk; renderCompare(); }));
+  drawChart(sel);
+}
+
+function metricValue(pm, key) {
+  if (key === "pass_pct") return pm.passes_att > 0 ? +(pm.passes_made / pm.passes_att * 100).toFixed(1) : null;
+  return pm[key] ?? null;
+}
+
+function drawChart(sel) {
+  const box = $("#chartBox"); if (!box) return;
+  const order = STATE.matches.map(m => m.match_id);
+  const idx = {}; order.forEach((id, i) => idx[id] = i);
+  const series = sel.map(name => ({
+    name, color: COLORS[sel.indexOf(name) % COLORS.length],
+    pts: STATE.playerMatches.filter(x => x.player === name)
+      .map(x => [idx[x.match_id], metricValue(x, STATE.compareMetric)])
+      .filter(p => p[0] !== undefined && p[1] !== null && p[1] !== undefined).sort((a, b) => a[0] - b[0]),
+  }));
+  const allVals = series.flatMap(s => s.pts.map(p => p[1]));
+  if (!allVals.length) { box.innerHTML = `<div class="empty">暂无数据</div>`; return; }
+  let min = Math.min(...allVals), max = Math.max(...allVals);
+  if (STATE.compareMetric === "rating") { min = Math.floor(min); max = Math.ceil(max); } else min = 0;
+  if (max === min) max = min + 1;
+  const W = 640, H = 300, L = 40, R = 12, T = 14, B = 30, n = Math.max(order.length - 1, 1);
+  const X = i => L + i / n * (W - L - R), Y = v => T + (1 - (v - min) / (max - min)) * (H - T - B);
+  let grid = "";
+  for (let g = 0; g <= 4; g++) { const val = min + (max - min) * g / 4, y = Y(val);
+    grid += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="var(--border)"/><text x="${L - 6}" y="${y + 3}" fill="var(--text2)" font-size="10" text-anchor="end">${val === Math.round(val) ? val : val.toFixed(1)}</text>`; }
+  const paths = series.map(s => `<path d="${s.pts.map((p, i) => `${i === 0 ? "M" : "L"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+  const dots = series.map(s => s.pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.6" fill="${s.color}"/>`).join("")).join("");
+  const xlabels = `<text x="${X(0)}" y="${H - 10}" fill="var(--text2)" font-size="10">${STATE.matches[0].date_bj}</text><text x="${X(order.length - 1)}" y="${H - 10}" fill="var(--text2)" font-size="10" text-anchor="end">${STATE.matches[order.length - 1].date_bj}</text>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="300" preserveAspectRatio="none">${grid}${paths}${dots}${xlabels}</svg>`;
+  $("#chartLegend").innerHTML = series.map(s => `<span class="item"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</span>`).join("");
+}
+
+/* ---------------- 刷新 & SW ---------------- */
+async function refresh() {
+  const btn = $("#btnRefresh"); btn.style.opacity = ".4";
+  try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "更新失败，展示上次数据"; console.error(e); }
+  finally { btn.style.opacity = "1"; }
+}
+function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (STATE.view === "compare") renderCompare(); else switchView(STATE.view); }
+function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
+
+async function boot() {
+  initTheme(); initTabs();
+  $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+  $("#btnRefresh").addEventListener("click", refresh);
+  try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "加载失败：请通过本地服务器打开（如 python3 -m http.server）"; console.error(e); }
+  initSW();
+}
+boot();

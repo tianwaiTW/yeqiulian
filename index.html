@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>野球连</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-name">野球连</div>
+        <div class="brand-sub" id="lastUpdated">加载中…</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnRefresh" title="刷新数据">⟳</button>
+      <button class="icon-btn" id="btnTheme" title="切换深浅色">◐</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section id="view-overview" class="view"></section>
+    <section id="view-matches" class="view"></section>
+    <section id="view-players" class="view"></section>
+    <section id="view-compare" class="view"></section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="overview">总览</button>
+    <button class="tab" data-view="matches">比赛</button>
+    <button class="tab" data-view="players">球员</button>
+    <button class="tab" data-view="compare">对比</button>
+  </nav>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

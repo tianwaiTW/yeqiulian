@@ -1,0 +1,19 @@
+{
+  "name": "野球连",
+  "short_name": "野球连",
+  "description": "野球连 · wild football FC 27 Pro Clubs 球队与球员数据看板",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
