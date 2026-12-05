@@ -11,7 +11,7 @@ const ARCH = {1:"门将-扑救",2:"门将-清道夫",3:"中卫-推进",4:"中卫
 const STATE = {
   meta: null, club: null, players: [], matches: [], playerMatches: [], ranking: null,
   view: "overview", compareSel: [], compareMode: "table", compareMetric: "rating",
-  matchFilter: "all", playerFilter: "all", dataSource: "remote", offlineHint: "",
+  matchFilter: "all", playerFilter: "all", dataSource: "remote", offlineHint: "", matchWindow: "all",
 };
 
 const COLORS = ["#00c2ff", "#34d399", "#f59e0b", "#f472b6", "#a78bfa", "#fb7185", "#22d3ee"];
@@ -120,13 +120,65 @@ function initTabs() { $$(".tab").forEach(t => t.addEventListener("click", () => 
 function kv(k, v) { return `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
 
 /* ---------------- 总览 ---------------- */
+const WIN_OPTS = [["all", "全部"], ["20", "近20场"], ["10", "近10场"], ["5", "近5场"]];
+
+function windowRows(win) {
+  const list = STATE.matches || [];
+  if (win === "all") return list;
+  const k = Math.min(Number(win) || list.length, list.length);
+  return list.slice(-k);
+}
+
+function windowLabel(win, total) {
+  if (win === "all") return "全部 " + total + " 场";
+  return "最近 " + Math.min(Number(win) || total, total) + " 场";
+}
+
+function computeAgg(rows) {
+  const n = rows.length;
+  if (!n) return null;
+  const sum = (fn) => rows.reduce((acc, r) => acc + (Number(fn(r)) || 0), 0);
+  const gf = sum(r => r.score_for), ga = sum(r => r.score_against);
+  const sh = sum(r => r.shots_for), osh = sum(r => r.shots_against);
+  const pmn = sum(r => r.passes_made), pan = sum(r => r.passes_att);
+  const opmn = sum(r => r.opp_passes_made), opan = sum(r => r.opp_passes_att);
+  const tk = sum(r => r.tackles_made), tka = sum(r => r.tackle_att);
+  const poss = rows.map(r => r.possession_pct).filter(v => v !== null && v !== undefined);
+  const ratings = rows.map(r => r.avg_rating).filter(v => v !== null && v !== undefined);
+  const orat = rows.map(r => r.opp_avg_rating).filter(v => v !== null && v !== undefined);
+  const avg = (a) => a.length ? a.reduce((x, v) => x + v, 0) / a.length : null;
+  return {
+    n,
+    w: rows.filter(r => r.result === "W").length,
+    d: rows.filter(r => r.result === "D").length,
+    l: rows.filter(r => r.result === "L").length,
+    gf, ga,
+    gf_per_game: +(gf / n).toFixed(2), ga_per_game: +(ga / n).toFixed(2),
+    goal_diff_per_game: +((gf - ga) / n).toFixed(2),
+    shots_per_game: +(sh / n).toFixed(2), shots_against_per_game: +(osh / n).toFixed(2),
+    shot_diff_per_game: +((sh - osh) / n).toFixed(2),
+    shot_conv_pct: sh ? +(gf / sh * 100).toFixed(1) : null,
+    opp_shot_conv_pct: osh ? +(ga / osh * 100).toFixed(1) : null,
+    pass_pct: pan ? +(pmn / pan * 100).toFixed(1) : null,
+    opp_pass_pct: opan ? +(opmn / opan * 100).toFixed(1) : null,
+    tackles_per_game: +(tk / n).toFixed(2),
+    tackle_pct: tka ? +(tk / tka * 100).toFixed(1) : null,
+    possession_pct: poss.length ? +avg(poss).toFixed(1) : null,
+    avg_rating: ratings.length ? +avg(ratings).toFixed(2) : null,
+    opp_avg_rating: orat.length ? +avg(orat).toFixed(2) : null,
+  };
+}
+
 function renderRankNote() {
   const w = (STATE.ranking && STATE.ranking.weights) || { attack: 35, personal: 25, eff: 20, avail: 10, scarc: 10 };
   return `<div class="rank-note">评分标准：进攻贡献 ${w.attack}%（进球+助攻/90 分钟）＋ 个人表现 ${w.personal}%（场均评分与 Player Power）＋ 综合效率 ${w.eff}%（传球成功率与抢断成功率）＋ 出勤 ${w.avail}%（赛季出场比例）＋ 角色稀缺性 ${w.scarc}%；满分 100，随数据自动重算。</div>`;
 }
 
 function renderOverview() {
-  const c = STATE.club, s = c.season, a = c.archived;
+  const c = STATE.club, s = c.season;
+  const total = (STATE.matches || []).length;
+  const win = STATE.matchWindow || "all";
+  const a = computeAgg(windowRows(win)) || c.archived;
   const el = $("#view-overview");
   el.innerHTML = `
     <div class="card">
@@ -142,7 +194,10 @@ function renderOverview() {
     </div>
 
     <div class="card">
-      <h2>归档数据（${a.n} 场）</h2>
+      <h2>归档数据 <span class="hint">（${windowLabel(win, total)}）</span></h2>
+      <div class="chips" id="winChips">
+        ${WIN_OPTS.map(([k, label]) => `<span class="chip ${win === k ? "on" : ""}" data-win="${k}">${label}</span>`).join("")}
+      </div>
       <div class="statline">
         <div><div class="num">${a.w}-${a.d}-${a.l}</div><div class="lbl">胜-平-负</div></div>
         <div><div class="num">${a.gf}:${a.ga}</div><div class="lbl">进:失</div></div>
@@ -176,6 +231,10 @@ function renderOverview() {
         </div>`).join("")}</div>
       ${renderRankNote()}
     </div>`;
+  el.querySelectorAll("#winChips .chip").forEach(ch => ch.addEventListener("click", () => {
+    STATE.matchWindow = ch.dataset.win;
+    renderOverview();
+  }));
 }
 
 /* ---------------- 比赛 ---------------- */
