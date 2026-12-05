@@ -2,14 +2,16 @@
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 
-const DATA_BASE = (window.WF_CONFIG && window.WF_CONFIG.dataBase) || "./data/";
+const REMOTE_BASE = (window.WF_CONFIG && window.WF_CONFIG.dataBase) || "./data/";
+const LOCAL_BASE = "./data/"; // APK 内置数据 / 同源本地数据
+const SAME_ORIGIN = (() => { try { return new URL(REMOTE_BASE, location.href).origin === location.origin; } catch (e) { return true; } })();
 
 const ARCH = {1:"门将-扑救",2:"门将-清道夫",3:"中卫-推进",4:"中卫-铁卫",5:"破坏者",6:"边卫-突击",7:"回收者",8:"指挥家",9:"创造者",10:"火花",11:"魔术师",12:"终结者",13:"支点前锋"};
 
 const STATE = {
   meta: null, club: null, players: [], matches: [], playerMatches: [], ranking: null,
   view: "overview", compareSel: [], compareMode: "table", compareMetric: "rating",
-  matchFilter: "all", playerFilter: "all",
+  matchFilter: "all", playerFilter: "all", dataSource: "remote", offlineHint: "",
 };
 
 const COLORS = ["#00c2ff", "#34d399", "#f59e0b", "#f472b6", "#a78bfa", "#fb7185", "#22d3ee"];
@@ -19,19 +21,83 @@ const pct = (v) => (v === null || v === undefined || v === "") ? "—" : v + "%"
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-async function fetchJSON(name) {
-  const r = await fetch(DATA_BASE + name, { cache: "no-store" });
+async function fetchJSONFrom(base, name) {
+  const r = await fetch(base + name, { cache: "no-store" });
   if (!r.ok) throw new Error(name + " " + r.status);
   return r.json();
 }
 
-async function loadData() {
+async function fetchAll(base) {
   const [meta, club, players, matches, playerMatches, ranking] = await Promise.all([
-    fetchJSON("meta.json"), fetchJSON("club.json"), fetchJSON("players.json"),
-    fetchJSON("matches.json"), fetchJSON("player_matches.json"), fetchJSON("ranking.json"),
+    fetchJSONFrom(base, "meta.json"), fetchJSONFrom(base, "club.json"), fetchJSONFrom(base, "players.json"),
+    fetchJSONFrom(base, "matches.json"), fetchJSONFrom(base, "player_matches.json"), fetchJSONFrom(base, "ranking.json"),
   ]);
-  Object.assign(STATE, { meta, club, players, matches, playerMatches, ranking });
-  $("#lastUpdated").textContent = "wild football · 更新于 " + meta.updated_at + " · 归档 " + meta.archived_matches + " 场";
+  return { meta, club, players, matches, playerMatches, ranking };
+}
+
+function applyData(d, source) {
+  Object.assign(STATE, d);
+  STATE.dataSource = source;
+  STATE.offlineHint = "";
+  updateStatusBar();
+}
+
+function shortTime(ts) {
+  const m = /^(\d{4})-(\d{2}-\d{2})[ T](\d{2}:\d{2})/.exec(ts || "");
+  return m ? m[2] + " " + m[3] : (ts || "");
+}
+
+function updateStatusBar() {
+  const m = STATE.meta;
+  if (!m) return;
+  let extra = "";
+  if (STATE.dataSource === "local") extra += " · 内置数据";
+  if (STATE.offlineHint) extra += " · " + STATE.offlineHint;
+  $("#lastUpdated").textContent = "wild football · " + shortTime(m.updated_at) + " · " + m.archived_matches + " 场" + extra;
+}
+
+// 先用内置/本地数据快速显示（APK 离线也可用），再后台联网刷新最新
+async function loadData() {
+  if (SAME_ORIGIN) {
+    applyData(await fetchAll(REMOTE_BASE), "remote");
+    return "remote";
+  }
+  let d = null, source = "remote";
+  try { d = await fetchAll(LOCAL_BASE); source = "local"; } catch (e) { /* 无内置数据 */ }
+  if (!d) { d = await fetchAll(REMOTE_BASE); source = "remote"; }
+  applyData(d, source);
+  if (source === "local") refreshInBackground();
+  return source;
+}
+
+async function refreshInBackground() {
+  try {
+    const d = await fetchAll(REMOTE_BASE);
+    if (!STATE.meta || d.meta.updated_at !== STATE.meta.updated_at) {
+      applyData(d, "remote");
+      renderAll();
+    } else {
+      STATE.dataSource = "remote"; updateStatusBar();
+    }
+  } catch (e) {
+    STATE.offlineHint = "联网失败";
+    updateStatusBar();
+  }
+}
+
+/* ---------------- 安全区（状态栏/挖孔） ---------------- */
+function applySafeAreaTop() {
+  try {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;";
+    document.body.appendChild(probe);
+    let h = probe.getBoundingClientRect().height;
+    probe.remove();
+    if (!(h > 0) && window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+      h = 44; // Android 原生兜底（覆盖大多数状态栏/挖孔高度）
+    }
+    if (h > 0) document.documentElement.style.setProperty("--safe-top", Math.round(h) + "px");
+  } catch (e) { /* ignore */ }
 }
 
 /* ---------------- 主题 ---------------- */
@@ -54,6 +120,11 @@ function initTabs() { $$(".tab").forEach(t => t.addEventListener("click", () => 
 function kv(k, v) { return `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
 
 /* ---------------- 总览 ---------------- */
+function renderRankNote() {
+  const w = (STATE.ranking && STATE.ranking.weights) || { attack: 35, personal: 25, eff: 20, avail: 10, scarc: 10 };
+  return `<div class="rank-note">评分标准：进攻贡献 ${w.attack}%（进球+助攻/90 分钟）＋ 个人表现 ${w.personal}%（场均评分与 Player Power）＋ 综合效率 ${w.eff}%（传球成功率与抢断成功率）＋ 出勤 ${w.avail}%（赛季出场比例）＋ 角色稀缺性 ${w.scarc}%；满分 100，随数据自动重算。</div>`;
+}
+
 function renderOverview() {
   const c = STATE.club, s = c.season, a = c.archived;
   const el = $("#view-overview");
@@ -103,6 +174,7 @@ function renderOverview() {
           </div>
           <div class="rank-score">${r.total}</div>
         </div>`).join("")}</div>
+      ${renderRankNote()}
     </div>`;
 }
 
@@ -346,17 +418,29 @@ function drawChart(sel) {
 /* ---------------- 刷新 & SW ---------------- */
 async function refresh() {
   const btn = $("#btnRefresh"); btn.style.opacity = ".4";
-  try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "更新失败，展示上次数据"; console.error(e); }
+  try {
+    if (SAME_ORIGIN) {
+      applyData(await fetchAll(REMOTE_BASE), "remote"); renderAll();
+    } else {
+      try {
+        applyData(await fetchAll(REMOTE_BASE), "remote"); renderAll();
+      } catch (e) {
+        applyData(await fetchAll(LOCAL_BASE), "local");
+        STATE.offlineHint = "联网失败"; updateStatusBar();
+        renderAll();
+      }
+    }
+  } catch (e) { $("#lastUpdated").textContent = "刷新失败，展示上次数据"; console.error(e); }
   finally { btn.style.opacity = "1"; }
 }
 function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (STATE.view === "compare") renderCompare(); else switchView(STATE.view); }
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 
 async function boot() {
-  initTheme(); initTabs();
+  initTheme(); initTabs(); applySafeAreaTop();
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
   $("#btnRefresh").addEventListener("click", refresh);
-  try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "加载失败：请通过本地服务器打开（如 python3 -m http.server）"; console.error(e); }
+  try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "数据加载失败"; console.error(e); }
   initSW();
 }
 boot();
