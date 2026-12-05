@@ -82,6 +82,9 @@ th, td { padding: 6px 5px; border-bottom: 1px solid var(--border); text-align: c
 th { color: var(--text2); font-weight: 600; font-size: 11.5px; }
 td:first-child, th:first-child { text-align: left; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -2px; }
+/* 对比表：最高值标绿、最低值标红 */
+td.cmp-best { background: rgba(52,211,153,.20); color: var(--win); font-weight: 700; }
+td.cmp-worst { background: rgba(248,113,113,.18); color: var(--loss); font-weight: 700; }
 /* 固定首列：球员名随滚动保持可见 */
 .table-scroll table.sticky-first th:first-child,
 .table-scroll table.sticky-first td:first-child {

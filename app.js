@@ -392,11 +392,16 @@ const COMPARE_METRICS = [
   { key: "tackles_made", label: "抢断" },
 ];
 const TABLE_METRICS = [
-  ["赛季进球", p => p.season.goals], ["赛季助攻", p => p.season.assists],
-  ["场均评分", p => fmt(p.season.rating)], ["MOTM", p => p.season.motm],
-  ["传球成功率", p => pct(p.season.pass_pct)], ["射门成功率", p => pct(p.season.shot_pct)],
-  ["抢断成功率", p => pct(p.season.tackle_pct)], ["每90进球", p => fmt(p.tracked.goals_per90, 2)],
-  ["每90助攻", p => fmt(p.tracked.assists_per90, 2)], ["Power", p => p.season.power_score],
+  ["赛季进球", p => p.season.goals, v => v],
+  ["赛季助攻", p => p.season.assists, v => v],
+  ["场均评分", p => p.season.rating, v => fmt(v)],
+  ["MOTM", p => p.season.motm, v => v],
+  ["传球成功率", p => p.season.pass_pct, v => pct(v)],
+  ["射门成功率", p => p.season.shot_pct, v => pct(v)],
+  ["抢断成功率", p => p.season.tackle_pct, v => pct(v)],
+  ["每90进球", p => p.tracked.goals_per90, v => fmt(v, 2)],
+  ["每90助攻", p => p.tracked.assists_per90, v => fmt(v, 2)],
+  ["Power", p => p.season.power_score, v => v],
 ];
 
 function renderCompare() {
@@ -428,8 +433,27 @@ function renderCompareBody() {
 
 function renderCompareTable(body, sel) {
   const players = sel.map(n => STATE.players.find(p => p.name === n));
-  body.innerHTML = `<div class="table-scroll"><table><thead><tr><th>指标</th>${players.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead>
-    <tbody>${TABLE_METRICS.map(([label, fn]) => `<tr><td>${label}</td>${players.map(p => `<td>${fn(p)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const cnt = players.length;
+  const rows = TABLE_METRICS.map(([label, get, fmtv]) => {
+    const vals = players.map(p => {
+      const raw = get(p);
+      if (raw === null || raw === undefined || raw === "" || isNaN(Number(raw))) return null;
+      return Number(raw);
+    });
+    const valid = vals.filter(v => v !== null);
+    const max = valid.length ? Math.max(...valid) : null;
+    const min = valid.length ? Math.min(...valid) : null;
+    const cells = vals.map(v => {
+      let cls = "";
+      if (v !== null && cnt >= 2 && max !== null && max !== min) {
+        if (v === max) cls = "cmp-best";
+        else if (cnt > 2 && v === min) cls = "cmp-worst";
+      }
+      return `<td class="${cls}">${v === null ? "—" : fmtv(v)}</td>`;
+    }).join("");
+    return `<tr><td>${label}</td>${cells}</tr>`;
+  }).join("");
+  body.innerHTML = `<div class="table-scroll"><table><thead><tr><th>指标</th>${players.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderCompareChart(body, sel) {
