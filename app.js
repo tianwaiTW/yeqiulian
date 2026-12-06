@@ -22,9 +22,15 @@ const pct = (v) => (v === null || v === undefined || v === "") ? "—" : v + "%"
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 async function fetchJSONFrom(base, name) {
-  const r = await fetch(base + name, { cache: "no-store" });
-  if (!r.ok) throw new Error(name + " " + r.status);
-  return r.json();
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
+  try {
+    const r = await fetch(base + name, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+    if (!r.ok) throw new Error(name + " " + r.status);
+    return await r.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function fetchAll(base) {

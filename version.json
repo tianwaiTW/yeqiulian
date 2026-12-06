@@ -1,8 +1,9 @@
 {
- "versionCode": 9,
- "versionName": "1.08",
+ "versionCode": 10,
+ "versionName": "1.09",
  "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
  "notes": [
-  "更新提示“稍后”改为仅本次启动内有效：下次打开 App 若仍非最新会再次提醒"
+  "刷新数据增加超时与离线兜底：弱网不再卡住无反应，失败自动用内置数据",
+  "内置离线数据已更新到 42 场"
  ]
 }
