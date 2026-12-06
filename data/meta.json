@@ -1,13 +1,13 @@
 {
- "updated_at": "2026-12-06 15:11:51",
+ "updated_at": "2026-12-06 16:30:58",
  "timezone": "Asia/Shanghai",
  "club_id": "892471",
- "archived_matches": 36,
+ "archived_matches": 42,
  "players": [
   "yeyehu",
   "yVedera",
-  "tianwaiwt",
   "OrlandoZCR",
+  "tianwaiwt",
   "Taurugoat"
  ],
  "player_detail_enriched": true
