@@ -9,56 +9,56 @@
  "ranking": [
   {
    "player": "tianwaiwt",
-   "total": 97.4,
+   "total": 96.6,
    "dims": {
     "attack": 100.0,
     "personal": 100.0,
-    "eff": 88.8,
-    "avail": 95.8,
+    "eff": 84.8,
+    "avail": 96.3,
     "scarc": 100.0
    }
   },
   {
    "player": "yeyehu",
-   "total": 81.2,
+   "total": 80.6,
    "dims": {
-    "attack": 94.5,
-    "personal": 52.6,
-    "eff": 97.6,
-    "avail": 75.0,
+    "attack": 91.4,
+    "personal": 53.2,
+    "eff": 97.7,
+    "avail": 77.8,
     "scarc": 80.0
    }
   },
   {
    "player": "yVedera",
-   "total": 72.6,
+   "total": 71.5,
    "dims": {
-    "attack": 82.3,
-    "personal": 58.7,
-    "eff": 61.7,
-    "avail": 83.3,
+    "attack": 81.7,
+    "personal": 59.3,
+    "eff": 59.7,
+    "avail": 75.9,
     "scarc": 85.0
    }
   },
   {
    "player": "OrlandoZCR",
-   "total": 71.5,
+   "total": 69.2,
    "dims": {
-    "attack": 94.0,
-    "personal": 53.7,
-    "eff": 62.5,
-    "avail": 77.1,
+    "attack": 87.3,
+    "personal": 54.0,
+    "eff": 61.1,
+    "avail": 79.6,
     "scarc": 50.0
    }
   },
   {
    "player": "Taurugoat",
-   "total": 51.9,
+   "total": 52.6,
    "dims": {
-    "attack": 15.6,
-    "personal": 76.2,
-    "eff": 76.6,
-    "avail": 35.4,
+    "attack": 18.3,
+    "personal": 76.4,
+    "eff": 71.7,
+    "avail": 42.6,
     "scarc": 85.0
    }
   }
