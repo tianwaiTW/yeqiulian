@@ -48,7 +48,8 @@ body {
 .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 .brand-name { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand-sub { font-size: 11px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.top-actions { display: flex; gap: 8px; flex: 0 0 auto; align-items: center; }
+.ver-badge { font-size: 11px; color: var(--text2); background: var(--card); border: 1px solid var(--border); border-radius: 7px; padding: 3px 7px; white-space: nowrap; font-weight: 600; }
 .icon-btn {
   border: 1px solid var(--border); background: var(--card); color: var(--text);
   width: 36px; height: 36px; border-radius: 10px; font-size: 16px; cursor: pointer;

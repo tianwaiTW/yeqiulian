@@ -529,6 +529,11 @@ function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (S
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 
 /* ---------------- App 版本更新 ---------------- */
+function initVersionBadge() {
+  const el = $("#appVer");
+  if (el) el.textContent = "V" + currentAppVersion().name;
+}
+
 function currentAppVersion() {
   const v = window.WF_APP_VERSION;
   return (v && v.code) ? v : { code: 0, name: "dev" };
@@ -626,7 +631,7 @@ async function startUpdate(v) {
 /* ---------------- App 版本更新 end ---------------- */
 
 async function boot() {
-  initTheme(); initTabs(); applySafeAreaTop();
+  initTheme(); initTabs(); applySafeAreaTop(); initVersionBadge();
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
   $("#btnRefresh").addEventListener("click", refresh);
   try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "数据加载失败"; console.error(e); }
