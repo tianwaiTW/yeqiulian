@@ -1,9 +1,9 @@
 {
- "versionCode": 10,
- "versionName": "1.09",
+ "versionCode": 11,
+ "versionName": "1.10",
  "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
  "notes": [
-  "刷新数据增加超时与离线兜底：弱网不再卡住无反应，失败自动用内置数据",
-  "内置离线数据已更新到 42 场"
+  "数据请求增加缓存穿透，联网打开立即显示最新比赛/球员数据",
+  "内置离线数据更新到 48 场"
  ]
 }

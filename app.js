@@ -22,10 +22,13 @@ const pct = (v) => (v === null || v === undefined || v === "") ? "—" : v + "%"
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 async function fetchJSONFrom(base, name) {
+  // 远端数据加时间戳穿透 CDN 缓存（GitHub Pages max-age=600），确保拿到最新
+  let url = base + name;
+  if (/^https?:\/\//.test(base)) url += (url.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
   try {
-    const r = await fetch(base + name, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+    const r = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
     if (!r.ok) throw new Error(name + " " + r.status);
     return await r.json();
   } finally {
