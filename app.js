@@ -531,7 +531,11 @@ function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.re
 /* ---------------- App 版本更新 ---------------- */
 function initVersionBadge() {
   const el = $("#appVer");
-  if (el) el.textContent = "V" + currentAppVersion().name;
+  if (!el) return;
+  el.textContent = "V" + currentAppVersion().name;
+  el.style.cursor = "pointer";
+  el.title = "点击检查更新";
+  el.addEventListener("click", () => checkAppUpdate(true));
 }
 
 function currentAppVersion() {
@@ -540,7 +544,7 @@ function currentAppVersion() {
 }
 
 function versionJsonUrl() {
-  return REMOTE_BASE.replace(/data\/?$/, "version.json");
+  return REMOTE_BASE.replace(/data\/?$/, "version.json") + "?t=" + Date.now();
 }
 
 function showToast(msg) {
@@ -557,11 +561,18 @@ async function checkAppUpdate(manual) {
     if (manual) showToast("当前是网页/调试环境，无安装包版本");
     return;
   }
-  let v = null;
-  try {
-    const r = await fetch(versionJsonUrl(), { cache: "no-store" });
-    if (r.ok) v = await r.json();
-  } catch (e) { /* 网络失败 */ }
+  const fetchOnce = async () => {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 8000) : null;
+    try {
+      const r = await fetch(versionJsonUrl(), { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+      if (r.ok) return await r.json();
+    } catch (e) { /* 网络失败 */ }
+    finally { if (timer) clearTimeout(timer); }
+    return null;
+  };
+  let v = await fetchOnce();
+  if (!v) { await new Promise(res => setTimeout(res, 1500)); v = await fetchOnce(); }  // 失败自动重试一次
   if (!v || !v.versionCode) {
     if (manual) showToast("检查更新失败，请确认网络");
     return;
@@ -573,6 +584,18 @@ async function checkAppUpdate(manual) {
   const skipped = Number(localStorage.getItem("wf_skip_version") || 0);
   if (!manual && skipped >= v.versionCode) return;
   showUpdateDialog(v);
+}
+
+function initUpdateWatchers() {
+  // 回到前台时自动复查（最多每 5 分钟一次）
+  let last = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    const now = Date.now();
+    if (now - last < 5 * 60 * 1000) return;
+    last = now;
+    try { checkAppUpdate(false); } catch (e) {}
+  });
 }
 
 function showUpdateDialog(v) {
@@ -605,7 +628,7 @@ let WF_UPDATING = false;
 async function startUpdate(v) {
   if (WF_UPDATING) return;          // 已有下载在进行，直接忽略重复点击
   WF_UPDATING = true;
-  const url = v.apkUrl || versionJsonUrl().replace(/version\.json$/, "yequilian.apk");
+  const url = v.apkUrl || REMOTE_BASE.replace(/data\/?$/, "yequilian.apk");
   const prog = $("#updateProgress");
   const wrap = $("#updateProgressWrap");
   const bar = $("#updateProgressBar");
@@ -671,5 +694,6 @@ async function boot() {
   try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "数据加载失败"; console.error(e); }
   initSW();
   setTimeout(() => { try { checkAppUpdate(false); } catch (e) {} }, 800);
+  initUpdateWatchers();
 }
 boot();
