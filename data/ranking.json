@@ -1,53 +1,65 @@
 {
  "weights": {
-  "attack": 40,
-  "personal": 35,
-  "eff": 25
+  "attack": 20,
+  "rating": 25,
+  "eff": 20,
+  "stab": 15,
+  "win": 20
  },
  "ranking": [
   {
    "player": "tianwaiwt",
-   "total": 96.2,
+   "total": 71.1,
    "dims": {
     "attack": 100.0,
-    "personal": 100.0,
-    "eff": 84.8
-   }
-  },
-  {
-   "player": "yeyehu",
-   "total": 81.0,
-   "dims": {
-    "attack": 91.4,
-    "personal": 57.1,
-    "eff": 97.7
-   }
-  },
-  {
-   "player": "OrlandoZCR",
-   "total": 70.0,
-   "dims": {
-    "attack": 87.3,
-    "personal": 56.6,
-    "eff": 61.1
+    "rating": 78.6,
+    "eff": 82.0,
+    "stab": 68.7,
+    "win": 23.9
    }
   },
   {
    "player": "yVedera",
-   "total": 68.2,
+   "total": 56.7,
    "dims": {
     "attack": 81.7,
-    "personal": 58.8,
-    "eff": 59.7
+    "rating": 70.1,
+    "eff": 56.6,
+    "stab": 42.3,
+    "win": 25.7
+   }
+  },
+  {
+   "player": "OrlandoZCR",
+   "total": 56.1,
+   "dims": {
+    "attack": 87.3,
+    "rating": 69.8,
+    "eff": 51.6,
+    "stab": 35.5,
+    "win": 27.5
+   }
+  },
+  {
+   "player": "yeyehu",
+   "total": 55.8,
+   "dims": {
+    "attack": 91.4,
+    "rating": 68.5,
+    "eff": 59.7,
+    "stab": 28.7,
+    "win": 20.5
    }
   },
   {
    "player": "Taurugoat",
-   "total": 48.6,
+   "total": 46.3,
    "dims": {
     "attack": 18.3,
-    "personal": 66.6,
-    "eff": 71.7
+    "rating": 70.7,
+    "eff": 66.3,
+    "stab": 37.4,
+    "win": 30.4
    }
   }
  ]
