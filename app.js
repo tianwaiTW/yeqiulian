@@ -179,7 +179,7 @@ function computeAgg(rows) {
 }
 
 function renderRankNote() {
-  const w = (STATE.ranking && STATE.ranking.weights) || { attack: 20, rating: 25, eff: 20, stab: 15, win: 20 };
+  const w = (STATE.ranking && STATE.ranking.weights) || { attack: 20, rating: 30, eff: 10, stab: 10, win: 30 };
   return `<div class="rank-note">评分标准：进攻贡献 ${w.attack}%（进球+助攻/90分钟）＋ 场均评分 ${w.rating}% ＋ 传球与抢断综合 ${w.eff}%（成功率与场均次数各半）＋ 表现稳定性 ${w.stab}%（评分≥7/≥8 场次占比）＋ 胜率 ${w.win}%（出场场次胜率）；满分 100，随数据自动重算。出勤与场上位置不纳入评分。</div>`;
 }
 

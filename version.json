@@ -1,10 +1,8 @@
 {
- "versionCode": 13,
- "versionName": "1.12",
+ "versionCode": 14,
+ "versionName": "1.13",
  "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
  "notes": [
-  "综合排名评分体系再优化：",
-  "进攻贡献20% ＋ 场均评分25% ＋ 传球/抢断综合20%（成功率与场均次数）＋ 表现稳定性15% ＋ 胜率20%",
-  "出勤与场上位置不纳入评分"
+  "综合排名权重调整：进攻贡献20% ＋ 场均评分30% ＋ 传球/抢断综合10% ＋ 表现稳定性10% ＋ 胜率30%"
  ]
 }
