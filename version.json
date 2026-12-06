@@ -1,9 +1,9 @@
 {
- "versionCode": 6,
- "versionName": "1.05",
+ "versionCode": 7,
+ "versionName": "1.06",
  "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
  "notes": [
-  "顶部栏新增当前版本号显示，方便确认版本",
-  "App 内直接下载并自动安装更新"
+  "修复更新按钮可重复点击导致重复下载的问题",
+  "更新下载增加进度条显示"
  ]
 }

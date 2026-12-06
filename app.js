@@ -587,7 +587,10 @@ function showUpdateDialog(v) {
       <span class="chip" id="btnUpdateLater">稍后</span>
       <span class="chip on" id="btnUpdateNow">立即更新</span>
     </div>
-    <div id="updateProgress" class="hint" style="display:none;margin-top:10px;font-size:12px"></div>`;
+    <div id="updateProgressWrap" style="display:none;margin-top:12px">
+      <div class="progress"><i id="updateProgressBar"></i></div>
+    </div>
+    <div id="updateProgress" class="hint" style="display:none;margin-top:8px;font-size:12px"></div>`;
   $("#modal").classList.remove("hidden");
   $("#modalClose").onclick = closeModal;
   $("#btnUpdateLater").onclick = () => {
@@ -597,10 +600,36 @@ function showUpdateDialog(v) {
   $("#btnUpdateNow").onclick = () => startUpdate(v);
 }
 
+let WF_UPDATING = false;
+
 async function startUpdate(v) {
+  if (WF_UPDATING) return;          // 已有下载在进行，直接忽略重复点击
+  WF_UPDATING = true;
   const url = v.apkUrl || versionJsonUrl().replace(/version\.json$/, "yequilian.apk");
   const prog = $("#updateProgress");
+  const wrap = $("#updateProgressWrap");
+  const bar = $("#updateProgressBar");
+  const btnNow = $("#btnUpdateNow");
+  const btnLater = $("#btnUpdateLater");
+
+  // 开始下载后隐藏按钮，防止重复点击
+  if (btnNow) btnNow.style.display = "none";
+  if (btnLater) btnLater.style.display = "none";
+  if (wrap) wrap.style.display = "";
   if (prog) prog.style.display = "";
+  if (bar) bar.style.width = "0%";
+
+  const setProgress = (pct, text) => {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (bar) bar.style.width = p + "%";
+    if (prog) prog.textContent = text != null ? text : ("下载中 " + p + "%");
+  };
+  const restoreButtons = () => {
+    WF_UPDATING = false;
+    if (btnNow) btnNow.style.display = "";
+    if (btnLater) btnLater.style.display = "";
+  };
+
   const cap = window.Capacitor;
   const native = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
   const plugin = native && cap.Plugins && cap.Plugins.ApkUpdate;
@@ -609,22 +638,27 @@ async function startUpdate(v) {
       let handle = null;
       try {
         handle = await plugin.addListener("progress", (d) => {
-          if (prog) prog.textContent = "下载中 " + (d && d.percent != null ? d.percent : 0) + "%";
+          const p = d && d.percent != null ? d.percent : 0;
+          setProgress(p);
         });
       } catch (e) { /* ignore */ }
       const res = await plugin.downloadAndInstall({ url });
       if (res && res.needPermission) {
-        if (prog) prog.textContent = "请允许「安装未知应用」后，重新点「立即更新」";
-      } else if (prog) {
-        prog.textContent = "安装器已打开，请按提示完成安装";
+        setProgress(0, "请允许「安装未知应用」后，重新点「立即更新」");
+        restoreButtons();
+      } else {
+        setProgress(100, "安装器已打开，请按提示完成安装");
       }
       if (handle && handle.remove) { try { handle.remove(); } catch (e) {} }
     } catch (e) {
-      if (prog) prog.textContent = "下载失败：" + ((e && e.message) || e);
+      setProgress(0, "下载失败：" + ((e && e.message) || e));
+      restoreButtons();
     }
   } else {
-    if (prog) prog.textContent = "正在打开浏览器下载…";
+    setProgress(0, "正在打开浏览器下载…");
     try { window.open(url, "_system"); } catch (e) { location.href = url; }
+    // 网页环境允许 3 秒后重试（浏览器下载不在 App 内）
+    setTimeout(restoreButtons, 3000);
   }
 }
 
