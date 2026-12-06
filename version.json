@@ -1,0 +1,10 @@
+{
+ "versionCode": 5,
+ "versionName": "1.04",
+ "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
+ "notes": [
+  "App 内直接下载并自动安装更新",
+  "总览归档数据支持 全部/近20场/近10场/近5场 切换",
+  "数据对比表：最高值标绿，3人以上时最低值标红"
+ ]
+}

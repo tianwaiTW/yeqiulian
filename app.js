@@ -230,11 +230,20 @@ function renderOverview() {
           <div class="rank-score">${r.total}</div>
         </div>`).join("")}</div>
       ${renderRankNote()}
+    </div>
+
+    <div class="card" style="padding:10px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="hint">当前版本 V${esc(currentAppVersion().name)}</span>
+        <span class="chip" id="btnCheckUpdate">检查更新</span>
+      </div>
     </div>`;
   el.querySelectorAll("#winChips .chip").forEach(ch => ch.addEventListener("click", () => {
     STATE.matchWindow = ch.dataset.win;
     renderOverview();
   }));
+  const chk = el.querySelector("#btnCheckUpdate");
+  if (chk) chk.addEventListener("click", () => checkAppUpdate(true));
 }
 
 /* ---------------- 比赛 ---------------- */
@@ -519,11 +528,109 @@ async function refresh() {
 function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (STATE.view === "compare") renderCompare(); else switchView(STATE.view); }
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 
+/* ---------------- App 版本更新 ---------------- */
+function currentAppVersion() {
+  const v = window.WF_APP_VERSION;
+  return (v && v.code) ? v : { code: 0, name: "dev" };
+}
+
+function versionJsonUrl() {
+  return REMOTE_BASE.replace(/data\/?$/, "version.json");
+}
+
+function showToast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 300); }, 1800);
+}
+
+async function checkAppUpdate(manual) {
+  const cur = currentAppVersion();
+  if (!cur.code) {
+    if (manual) showToast("当前是网页/调试环境，无安装包版本");
+    return;
+  }
+  let v = null;
+  try {
+    const r = await fetch(versionJsonUrl(), { cache: "no-store" });
+    if (r.ok) v = await r.json();
+  } catch (e) { /* 网络失败 */ }
+  if (!v || !v.versionCode) {
+    if (manual) showToast("检查更新失败，请确认网络");
+    return;
+  }
+  if (v.versionCode <= cur.code) {
+    if (manual) showToast("已是最新版本 V" + cur.name);
+    return;
+  }
+  const skipped = Number(localStorage.getItem("wf_skip_version") || 0);
+  if (!manual && skipped >= v.versionCode) return;
+  showUpdateDialog(v);
+}
+
+function showUpdateDialog(v) {
+  const cur = currentAppVersion();
+  const notes = (Array.isArray(v.notes) ? v.notes : []).map(n => `<div>· ${esc(n)}</div>`).join("");
+  $("#modalBox").innerHTML = `
+    <button class="modal-close" id="modalClose">✕</button>
+    <h2 style="margin:0 0 4px">发现新版本 V${esc(v.versionName || "")}</h2>
+    <div class="hint" style="margin-bottom:10px">当前版本 V${esc(cur.name)}</div>
+    ${notes ? `<div style="font-size:13px;line-height:1.7">${notes}</div>` : ""}
+    <div class="chips" style="margin-top:14px">
+      <span class="chip" id="btnUpdateLater">稍后</span>
+      <span class="chip on" id="btnUpdateNow">立即更新</span>
+    </div>
+    <div id="updateProgress" class="hint" style="display:none;margin-top:10px;font-size:12px"></div>`;
+  $("#modal").classList.remove("hidden");
+  $("#modalClose").onclick = closeModal;
+  $("#btnUpdateLater").onclick = () => {
+    localStorage.setItem("wf_skip_version", String(v.versionCode));
+    closeModal();
+  };
+  $("#btnUpdateNow").onclick = () => startUpdate(v);
+}
+
+async function startUpdate(v) {
+  const url = v.apkUrl || versionJsonUrl().replace(/version\.json$/, "yequilian.apk");
+  const prog = $("#updateProgress");
+  if (prog) prog.style.display = "";
+  const cap = window.Capacitor;
+  const native = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+  const plugin = native && cap.Plugins && cap.Plugins.ApkUpdate;
+  if (plugin) {
+    try {
+      let handle = null;
+      try {
+        handle = await plugin.addListener("progress", (d) => {
+          if (prog) prog.textContent = "下载中 " + (d && d.percent != null ? d.percent : 0) + "%";
+        });
+      } catch (e) { /* ignore */ }
+      const res = await plugin.downloadAndInstall({ url });
+      if (res && res.needPermission) {
+        if (prog) prog.textContent = "请允许「安装未知应用」后，重新点「立即更新」";
+      } else if (prog) {
+        prog.textContent = "安装器已打开，请按提示完成安装";
+      }
+      if (handle && handle.remove) { try { handle.remove(); } catch (e) {} }
+    } catch (e) {
+      if (prog) prog.textContent = "下载失败：" + ((e && e.message) || e);
+    }
+  } else {
+    if (prog) prog.textContent = "正在打开浏览器下载…";
+    try { window.open(url, "_system"); } catch (e) { location.href = url; }
+  }
+}
+
+/* ---------------- App 版本更新 end ---------------- */
+
 async function boot() {
   initTheme(); initTabs(); applySafeAreaTop();
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
   $("#btnRefresh").addEventListener("click", refresh);
   try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "数据加载失败"; console.error(e); }
   initSW();
+  setTimeout(() => { try { checkAppUpdate(false); } catch (e) {} }, 800);
 }
 boot();

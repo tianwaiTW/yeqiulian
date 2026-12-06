@@ -739,7 +739,7 @@
     }
    ],
    "power": {
-    "score": 77,
+    "score": 78,
     "tier": "great",
     "micro": "CM",
     "macro": "MID",
@@ -1003,7 +1003,7 @@
     }
    ],
    "power": {
-    "score": 16,
+    "score": 15,
     "tier": "base",
     "micro": "CM",
     "macro": "MID",
@@ -1198,7 +1198,7 @@
     }
    ],
    "power": {
-    "score": 51,
+    "score": 49,
     "tier": "average",
     "micro": "DM",
     "macro": "MID",
