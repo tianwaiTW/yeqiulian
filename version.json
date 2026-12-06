@@ -1,9 +1,9 @@
 {
- "versionCode": 11,
- "versionName": "1.10",
+ "versionCode": 12,
+ "versionName": "1.11",
  "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
  "notes": [
-  "数据请求增加缓存穿透，联网打开立即显示最新比赛/球员数据",
-  "内置离线数据更新到 48 场"
+  "综合排名评分体系优化：出勤与场上位置不再纳入评分",
+  "新权重：进攻贡献 40% ＋ 个人表现 35% ＋ 综合效率 25%"
  ]
 }

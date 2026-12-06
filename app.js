@@ -179,8 +179,8 @@ function computeAgg(rows) {
 }
 
 function renderRankNote() {
-  const w = (STATE.ranking && STATE.ranking.weights) || { attack: 35, personal: 25, eff: 20, avail: 10, scarc: 10 };
-  return `<div class="rank-note">评分标准：进攻贡献 ${w.attack}%（进球+助攻/90 分钟）＋ 个人表现 ${w.personal}%（场均评分与 Player Power）＋ 综合效率 ${w.eff}%（传球成功率与抢断成功率）＋ 出勤 ${w.avail}%（赛季出场比例）＋ 角色稀缺性 ${w.scarc}%；满分 100，随数据自动重算。</div>`;
+  const w = (STATE.ranking && STATE.ranking.weights) || { attack: 40, personal: 35, eff: 25 };
+  return `<div class="rank-note">评分标准：进攻贡献 ${w.attack}%（进球+助攻/90 分钟）＋ 个人表现 ${w.personal}%（场均评分与 Player Power）＋ 综合效率 ${w.eff}%（传球成功率与抢断成功率）；满分 100，随数据自动重算。出勤与场上位置不纳入评分。</div>`;
 }
 
 function renderOverview() {
