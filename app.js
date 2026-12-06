@@ -581,8 +581,8 @@ async function checkAppUpdate(manual) {
     if (manual) showToast("已是最新版本 V" + cur.name);
     return;
   }
-  const skipped = Number(localStorage.getItem("wf_skip_version") || 0);
-  if (!manual && skipped >= v.versionCode) return;
+  // “稍后”只对本次启动生效：本次会话内不再提醒，下次启动重新提醒
+  if (!manual && WF_SKIP_SESSION >= v.versionCode) return;
   showUpdateDialog(v);
 }
 
@@ -617,13 +617,14 @@ function showUpdateDialog(v) {
   $("#modal").classList.remove("hidden");
   $("#modalClose").onclick = closeModal;
   $("#btnUpdateLater").onclick = () => {
-    localStorage.setItem("wf_skip_version", String(v.versionCode));
+    WF_SKIP_SESSION = v.versionCode;
     closeModal();
   };
   $("#btnUpdateNow").onclick = () => startUpdate(v);
 }
 
 let WF_UPDATING = false;
+let WF_SKIP_SESSION = 0;  // 本次启动内点过“稍后”的版本号；下次启动自动清零
 
 async function startUpdate(v) {
   if (WF_UPDATING) return;          // 已有下载在进行，直接忽略重复点击
