@@ -9,57 +9,57 @@
  "ranking": [
   {
    "player": "tianwaiwt",
-   "total": 66.2,
+   "total": 66.1,
    "dims": {
     "attack": 100.0,
-    "rating": 78.7,
-    "eff": 81.5,
-    "stab": 69.2,
-    "win": 25.0
+    "rating": 78.6,
+    "eff": 80.0,
+    "stab": 68.5,
+    "win": 25.4
+   }
+  },
+  {
+   "player": "OrlandoZCR",
+   "total": 55.7,
+   "dims": {
+    "attack": 77.5,
+    "rating": 71.6,
+    "eff": 58.6,
+    "stab": 43.4,
+    "win": 28.3
    }
   },
   {
    "player": "yVedera",
-   "total": 55.4,
+   "total": 54.0,
    "dims": {
-    "attack": 80.9,
+    "attack": 73.3,
     "rating": 70.5,
-    "eff": 58.6,
+    "eff": 60.0,
     "stab": 41.5,
     "win": 26.8
    }
   },
   {
-   "player": "OrlandoZCR",
-   "total": 54.7,
-   "dims": {
-    "attack": 77.0,
-    "rating": 70.8,
-    "eff": 55.4,
-    "stab": 40.4,
-    "win": 28.3
-   }
-  },
-  {
    "player": "yeyehu",
-   "total": 50.5,
+   "total": 49.2,
    "dims": {
-    "attack": 75.3,
+    "attack": 68.3,
     "rating": 66.6,
-    "eff": 61.9,
+    "eff": 62.8,
     "stab": 26.2,
     "win": 22.2
    }
   },
   {
    "player": "Taurugoat",
-   "total": 44.6,
+   "total": 46.0,
    "dims": {
-    "attack": 16.8,
-    "rating": 70.8,
-    "eff": 69.4,
-    "stab": 37.2,
-    "win": 31.0
+    "attack": 20.8,
+    "rating": 71.5,
+    "eff": 70.4,
+    "stab": 42.2,
+    "win": 30.6
    }
   }
  ]
