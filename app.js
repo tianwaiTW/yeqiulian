@@ -585,12 +585,17 @@ function gBodyMods() {
     : { acceleration: -H - W, sprint_speed: H - W, agility: -H - W, balance: -H + W, jumping: H + W, strength: H + W };
 }
 function gMasteryBonus() {
-  const m = gMastery(); const out = {}; if (!m) return out;
-  const lv = GROUNDS.level, sel = GROUNDS.mastery || {};
-  for (const node of ["lv10", "lv30", "lv55"]) {
-    const req = node === "lv10" ? 10 : node === "lv30" ? 30 : 55;
-    if (lv < req || !sel[node]) continue;
-    for (const [k, v] of Object.entries(m[node] || {})) out[k] = (out[k] || 0) + v;
+  const g = G(); const out = {};
+  if (!g || !g.mastery || !g.mastery.archetypes) return out;
+  const sel = GROUNDS.mastery || {};
+  const lvs = GROUNDS.masteryLevels || {};
+  for (const [akey, m] of Object.entries(g.mastery.archetypes)) {
+    const lv = (lvs[akey] != null) ? Number(lvs[akey]) : GROUNDS.level;
+    for (const node of ["lv10", "lv30", "lv55"]) {
+      const req = node === "lv10" ? 10 : node === "lv30" ? 30 : 55;
+      if (lv < req || !sel[akey + ":" + node]) continue;
+      for (const [k, v] of Object.entries(m[node] || {})) out[k] = (out[k] || 0) + v;
+    }
   }
   return out;
 }
@@ -764,21 +769,30 @@ function renderGrounds() {
   }
 
   // 精通
-  const m = gMastery();
   let masterySec = "";
-  if (m) {
+  if (g && g.mastery && g.mastery.archetypes) {
     const nodes = [[10, "lv10"], [30, "lv30"], [55, "lv55"]];
-    masterySec = `<details class="g-fold" ${GROUNDS.level >= 10 ? "open" : ""}><summary>精通（模板制 · 到达等级解锁 · 数值全原型通用）</summary>
-      <div class="hint">模板数值全原型通用：Lv10＝双属性+1；Lv30＝单属性+2；Lv55＝双属性+1；属性随原型不同。投资状态全原型共享：切换原型保留已投入的模板，加成按当前原型的属性生效。</div>
-      ${nodes.map(([req, node]) => {
+    const rows = Object.keys(g.mastery.archetypes).map(k => {
+      const m = g.mastery.archetypes[k];
+      const lv = (GROUNDS.masteryLevels && GROUNDS.masteryLevels[k] != null) ? Number(GROUNDS.masteryLevels[k]) : GROUNDS.level;
+      const chips = nodes.map(([req, node]) => {
         const bonusMap = m[node] || {};
-        const unlocked = GROUNDS.level >= req && Object.keys(bonusMap).length > 0;
-        const on = !!(GROUNDS.mastery || {})[node];
-        return `<div class="g-attr-row">
-          <div class="g-attr-name" style="width:auto;flex:1">Lv${req} 模板：${Object.entries(bonusMap).map(([k, v]) => esc(gAttrZh(k)) + "+" + v).join("、")}</div>
-          <span class="g-chip-mini ${on ? "on" : ""}" data-gmastt="${node}" style="${unlocked ? "" : "opacity:.35;pointer-events:none"}">${on ? "已投入" : unlocked ? "可投入" : "未解锁(需Lv" + req + ")"}</span>
+        const unlocked = lv >= req && Object.keys(bonusMap).length > 0;
+        const on = !!((GROUNDS.mastery || {})[k + ":" + node]);
+        return `<div class="g-attr-row" style="border:none;padding:2px 0">
+          <div class="g-attr-name" style="width:auto;flex:1">Lv${req}：${Object.entries(bonusMap).map(([a, v]) => esc(gAttrZh(a)) + "+" + v).join("、")}</div>
+          <span class="g-chip-mini ${on ? "on" : ""}" data-gmastt="${esc(k)}:${node}" style="${unlocked ? "" : "opacity:.35;pointer-events:none"}">${on ? "已投入" : unlocked ? "可投入" : "未解锁"}</span>
         </div>`;
-      }).join("")}
+      }).join("");
+      return `<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)">
+        <div class="g-sec-head" style="margin-bottom:2px">
+          <b style="font-size:13px">${esc(m.zh || k)}</b>
+          <span style="display:flex;align-items:center;gap:4px"><span class="hint">Lv</span><input class="g-input" type="number" min="1" max="70" style="width:64px" value="${lv}" data-gmlvl="${esc(k)}"></span>
+        </div>${chips}</div>`;
+    }).join("");
+    masterySec = `<details class="g-fold" open><summary>精通（全部原型 · 各自等级解锁 · 数值通用）</summary>
+      <div class="hint">每个原型的精通按该原型自身等级解锁（Lv10/30/55）；已投入的模板全局生效——其他原型的精通也会加到当前加点里。可在每个原型右侧直接设置其等级，不用来回切换原型。</div>
+      ${rows}
     </details>`;
   }
 
@@ -843,7 +857,7 @@ function renderGrounds() {
 
   // 事件
   el.querySelector("#gArch").addEventListener("change", e => { GROUNDS.archetype = e.target.value; GROUNDS.targets = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; /* 精通投资保留：全原型共享 */ renderGrounds(); });
-  el.querySelector("#gReset").addEventListener("click", () => { GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
+  el.querySelector("#gReset").addEventListener("click", () => { GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.masteryLevels = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
   el.querySelectorAll("[data-glevel]").forEach(x => {
     x.addEventListener("input", e => gLightUpdate("level", Number(e.target.value)));
     x.addEventListener("change", () => renderGrounds());
@@ -863,9 +877,15 @@ function renderGrounds() {
     renderGrounds();
   }));
   el.querySelectorAll("[data-gmastt]").forEach(ch => ch.addEventListener("click", e => {
-    const node = e.target.dataset.gmastt;
+    const key = e.target.dataset.gmastt;
     GROUNDS.mastery = GROUNDS.mastery || {};
-    GROUNDS.mastery[node] = !GROUNDS.mastery[node];
+    GROUNDS.mastery[key] = !GROUNDS.mastery[key];
+    renderGrounds();
+  }));
+  el.querySelectorAll("[data-gmlvl]").forEach(inp => inp.addEventListener("change", e => {
+    GROUNDS.masteryLevels = GROUNDS.masteryLevels || {};
+    const v = Number(e.target.value);
+    GROUNDS.masteryLevels[e.target.dataset.gmlvl] = (v >= 1 && v <= 70) ? v : GROUNDS.level;
     renderGrounds();
   }));
   el.querySelectorAll("[data-gfac]").forEach(ch => ch.addEventListener("click", e => {
