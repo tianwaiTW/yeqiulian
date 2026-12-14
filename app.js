@@ -769,7 +769,7 @@ function renderGrounds() {
   if (m) {
     const nodes = [[10, "lv10"], [30, "lv30"], [55, "lv55"]];
     masterySec = `<details class="g-fold" ${GROUNDS.level >= 10 ? "open" : ""}><summary>精通（模板制 · 到达等级解锁 · 数值全原型通用）</summary>
-      <div class="hint">模板数值全原型通用：Lv10＝双属性+1；Lv30＝单属性+2；Lv55＝双属性+1；仅属性随原型不同。有多少解锁就点多少。</div>
+      <div class="hint">模板数值全原型通用：Lv10＝双属性+1；Lv30＝单属性+2；Lv55＝双属性+1；属性随原型不同。投资状态全原型共享：切换原型保留已投入的模板，加成按当前原型的属性生效。</div>
       ${nodes.map(([req, node]) => {
         const bonusMap = m[node] || {};
         const unlocked = GROUNDS.level >= req && Object.keys(bonusMap).length > 0;
@@ -842,7 +842,7 @@ function renderGrounds() {
     <div class="card" style="padding:10px 14px"><span class="hint">数据来源：7FCLAB 社区实测（非 EA 官方），版本 2026-12-14；修正链：基础＋AP加点 → ＋精通＋身体 → 原型上限 → ＋设施 → 实战数值（上限99）。</span></div>`;
 
   // 事件
-  el.querySelector("#gArch").addEventListener("change", e => { GROUNDS.archetype = e.target.value; GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
+  el.querySelector("#gArch").addEventListener("change", e => { GROUNDS.archetype = e.target.value; GROUNDS.targets = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; /* 精通投资保留：全原型共享 */ renderGrounds(); });
   el.querySelector("#gReset").addEventListener("click", () => { GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
   el.querySelectorAll("[data-glevel]").forEach(x => {
     x.addEventListener("input", e => gLightUpdate("level", Number(e.target.value)));
