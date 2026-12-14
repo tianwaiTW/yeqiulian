@@ -785,7 +785,7 @@ function renderGrounds() {
         </div>${chips}</div>`;
     }).join("");
     masterySec = `<details class="g-fold" open><summary>精通（全部原型 · 数值通用 · 按钮直接勾选）</summary>
-      <div class="hint">列出全部原型的 Lv10/30/55 精通模板，点击按钮投入/取消即可；已投入的模板全局生效（其他原型的精通也会加到当前加点里）。</div>
+      <div class="hint">列出全部原型的 Lv10/30/55 精通模板，点击按钮投入/取消。勾选高等级会自动带上低等级（如勾 Lv55＝自动投入 Lv10+30+55）；取消低等级会连带取消更高等级。已投入的模板全局生效。</div>
       ${rows}
     </details>`;
   }
@@ -871,9 +871,17 @@ function renderGrounds() {
     renderGrounds();
   }));
   el.querySelectorAll("[data-gmastt]").forEach(ch => ch.addEventListener("click", e => {
-    const key = e.target.dataset.gmastt;
+    const [akey, node] = e.target.dataset.gmastt.split(":");
     GROUNDS.mastery = GROUNDS.mastery || {};
-    GROUNDS.mastery[key] = !GROUNDS.mastery[key];
+    const req = node === "lv10" ? 10 : node === "lv30" ? 30 : 55;
+    const cur = !!(GROUNDS.mastery[akey + ":" + node]);
+    if (cur) {
+      // 取消：连带取消更高等级
+      for (const [n, r] of [["lv10", 10], ["lv30", 30], ["lv55", 55]]) if (r >= req) delete GROUNDS.mastery[akey + ":" + n];
+    } else {
+      // 投入：连带投入更低等级
+      for (const [n, r] of [["lv10", 10], ["lv30", 30], ["lv55", 55]]) if (r <= req) GROUNDS.mastery[akey + ":" + n] = true;
+    }
     renderGrounds();
   }));
 
