@@ -1,0 +1,425 @@
+[
+ {
+  "name": "Acrobatic",
+  "zh": "杂耍",
+  "category": "Scoring",
+  "category_zh": "进球",
+  "requirements": {
+   "agility": 80,
+   "reactions": 80,
+   "volleys": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Chip Shot",
+  "zh": "吊射",
+  "category": "Scoring",
+  "category_zh": "进球",
+  "requirements": {
+   "reactions": 75,
+   "composure": 80,
+   "ball_control": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Dead Ball",
+  "zh": "死球",
+  "category": "Scoring",
+  "category_zh": "进球",
+  "requirements": {
+   "crossing": 80,
+   "fk_accuracy": 75,
+   "shot_power": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Finesse Shot",
+  "zh": "搓射",
+  "category": "Scoring",
+  "category_zh": "进球",
+  "requirements": {
+   "vision": 80,
+   "finishing": 75,
+   "curve": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Gamechanger",
+  "zh": "颠覆者",
+  "category": "Scoring",
+  "category_zh": "进球",
+  "requirements": {
+   "composure": 80,
+   "finishing": 75,
+   "curve": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Low Driven Shot",
+  "zh": "大力低射",
+  "category": "Scoring",
+  "category_zh": "进球",
+  "requirements": {
+   "composure": 80,
+   "finishing": 75,
+   "shot_power": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Power Shot",
+  "zh": "大力射门",
+  "category": "Scoring",
+  "category_zh": "进球",
+  "requirements": {
+   "finishing": 80,
+   "shot_power": 75,
+   "long_shots": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Precision Header",
+  "zh": "精准头球",
+  "category": "Scoring",
+  "category_zh": "进球",
+  "requirements": {
+   "jumping": 80,
+   "aggression": 80,
+   "heading_accuracy": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Incisive Pass",
+  "zh": "切入传球",
+  "category": "Passing",
+  "category_zh": "传球",
+  "requirements": {
+   "vision": 75,
+   "long_pass": 80,
+   "curve": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Inventive",
+  "zh": "创意传球",
+  "category": "Passing",
+  "category_zh": "传球",
+  "requirements": {
+   "composure": 80,
+   "long_pass": 75,
+   "curve": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Long Ball Pass",
+  "zh": "远距离传球",
+  "category": "Passing",
+  "category_zh": "传球",
+  "requirements": {
+   "vision": 85,
+   "long_pass": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Pinged Pass",
+  "zh": "大力传球",
+  "category": "Passing",
+  "category_zh": "传球",
+  "requirements": {
+   "long_pass": 85,
+   "short_pass": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Tiki Taka",
+  "zh": "快速传球",
+  "category": "Passing",
+  "category_zh": "传球",
+  "requirements": {
+   "reactions": 80,
+   "ball_control": 80,
+   "short_pass": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Whipped Pass",
+  "zh": "精准传中",
+  "category": "Passing",
+  "category_zh": "传球",
+  "requirements": {
+   "crossing": 80,
+   "long_pass": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Aerial Fortress",
+  "zh": "制空堡垒",
+  "category": "Defending",
+  "category_zh": "防守",
+  "requirements": {
+   "jumping": 75,
+   "heading_accuracy": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Anticipate",
+  "zh": "预判",
+  "category": "Defending",
+  "category_zh": "防守",
+  "requirements": {
+   "balance": 80,
+   "def_awareness": 75,
+   "stand_tackle": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Block",
+  "zh": "封堵",
+  "category": "Defending",
+  "category_zh": "防守",
+  "requirements": {
+   "agility": 80,
+   "strength": 75,
+   "reactions": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Intercept",
+  "zh": "拦截",
+  "category": "Defending",
+  "category_zh": "防守",
+  "requirements": {
+   "aggression": 80,
+   "interceptions": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Jockey",
+  "zh": "跟防",
+  "category": "Defending",
+  "category_zh": "防守",
+  "requirements": {
+   "agility": 75,
+   "def_awareness": 80,
+   "stand_tackle": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Slide Tackle",
+  "zh": "滑铲",
+  "category": "Defending",
+  "category_zh": "防守",
+  "requirements": {
+   "aggression": 80,
+   "slide_tackle": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "First Touch",
+  "zh": "第一脚触球",
+  "category": "Ball Control",
+  "category_zh": "控球",
+  "requirements": {
+   "composure": 80,
+   "ball_control": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Press Proven",
+  "zh": "紧逼好手",
+  "category": "Ball Control",
+  "category_zh": "控球",
+  "requirements": {
+   "strength": 75,
+   "composure": 80,
+   "ball_control": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Rapid",
+  "zh": "灵动迅捷",
+  "category": "Ball Control",
+  "category_zh": "控球",
+  "requirements": {
+   "acceleration": 75,
+   "sprint_speed": 80,
+   "dribbling": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Technical",
+  "zh": "技术",
+  "category": "Ball Control",
+  "category_zh": "控球",
+  "requirements": {
+   "balance": 80,
+   "ball_control": 75,
+   "dribbling": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Trickster",
+  "zh": "诡术师",
+  "category": "Ball Control",
+  "category_zh": "控球",
+  "requirements": {
+   "acceleration": 80,
+   "agility": 75,
+   "dribbling": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Bruiser",
+  "zh": "斗士",
+  "category": "Physical",
+  "category_zh": "身体",
+  "requirements": {
+   "strength": 75,
+   "aggression": 80,
+   "def_awareness": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Enforcer",
+  "zh": "执行者",
+  "category": "Physical",
+  "category_zh": "身体",
+  "requirements": {
+   "balance": 80,
+   "strength": 75,
+   "ball_control": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Long Throw",
+  "zh": "远距离界外球",
+  "category": "Physical",
+  "category_zh": "身体",
+  "requirements": {
+   "strength": 80,
+   "vision": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Quick Step",
+  "zh": "健步如飞",
+  "category": "Physical",
+  "category_zh": "身体",
+  "requirements": {
+   "acceleration": 75,
+   "sprint_speed": 80,
+   "stamina": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Relentless",
+  "zh": "坚持不懈",
+  "category": "Physical",
+  "category_zh": "身体",
+  "requirements": {
+   "agility": 80,
+   "stamina": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "1v1 Close Down",
+  "zh": "1对1紧逼",
+  "category": "Goal Keeping",
+  "category_zh": "门将",
+  "requirements": {
+   "acceleration": 80,
+   "agility": 75,
+   "aggression": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Cross Claimer",
+  "zh": "传中没收者",
+  "category": "Goal Keeping",
+  "category_zh": "门将",
+  "requirements": {
+   "jumping": 80,
+   "strength": 80,
+   "gk_positioning": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Deflector",
+  "zh": "偏转",
+  "category": "Goal Keeping",
+  "category_zh": "门将",
+  "requirements": {
+   "strength": 75,
+   "gk_diving": 80,
+   "gk_reflexes": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Far Reach",
+  "zh": "远距离出击",
+  "category": "Goal Keeping",
+  "category_zh": "门将",
+  "requirements": {
+   "agility": 80,
+   "reactions": 80,
+   "gk_diving": 75
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Far Throw",
+  "zh": "远距离抛球",
+  "category": "Goal Keeping",
+  "category_zh": "门将",
+  "requirements": {
+   "vision": 75,
+   "long_pass": 75,
+   "gk_kicking": 80
+  },
+  "fc27_status": "confirmed"
+ },
+ {
+  "name": "Footwork",
+  "zh": "步法",
+  "category": "Goal Keeping",
+  "category_zh": "门将",
+  "requirements": {
+   "agility": 80,
+   "balance": 80,
+   "gk_reflexes": 75
+  },
+  "fc27_status": "confirmed"
+ }
+]

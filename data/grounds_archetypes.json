@@ -1,0 +1,1784 @@
+[
+ {
+  "key": "Finisher",
+  "zh": "终结者",
+  "position": "Forward",
+  "position_zh": "前锋",
+  "attributes": {
+   "acceleration": {
+    "start": 75,
+    "cap": 95
+   },
+   "sprint_speed": {
+    "start": 70,
+    "cap": 95
+   },
+   "agility": {
+    "start": 72,
+    "cap": 99
+   },
+   "balance": {
+    "start": 75,
+    "cap": 96
+   },
+   "reactions": {
+    "start": 75,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 75,
+    "cap": 96
+   },
+   "dribbling": {
+    "start": 70,
+    "cap": 96
+   },
+   "composure": {
+    "start": 75,
+    "cap": 99
+   },
+   "vision": {
+    "start": 65,
+    "cap": 92
+   },
+   "crossing": {
+    "start": 55,
+    "cap": 92
+   },
+   "fk_accuracy": {
+    "start": 65,
+    "cap": 99
+   },
+   "short_pass": {
+    "start": 70,
+    "cap": 92
+   },
+   "long_pass": {
+    "start": 50,
+    "cap": 92
+   },
+   "curve": {
+    "start": 70,
+    "cap": 96
+   },
+   "att_position": {
+    "start": 80,
+    "cap": 99
+   },
+   "finishing": {
+    "start": 75,
+    "cap": 99
+   },
+   "shot_power": {
+    "start": 75,
+    "cap": 99
+   },
+   "long_shots": {
+    "start": 60,
+    "cap": 96
+   },
+   "volleys": {
+    "start": 75,
+    "cap": 99
+   },
+   "penalties": {
+    "start": 75,
+    "cap": 99
+   },
+   "interceptions": {
+    "start": 60,
+    "cap": 85
+   },
+   "heading_accuracy": {
+    "start": 75,
+    "cap": 96
+   },
+   "def_awareness": {
+    "start": 55,
+    "cap": 85
+   },
+   "stand_tackle": {
+    "start": 50,
+    "cap": 75
+   },
+   "slide_tackle": {
+    "start": 40,
+    "cap": 75
+   },
+   "jumping": {
+    "start": 65,
+    "cap": 92
+   },
+   "strength": {
+    "start": 70,
+    "cap": 92
+   },
+   "stamina": {
+    "start": 65,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 65,
+    "cap": 96
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 3,
+    "cap": 5
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Magician",
+  "zh": "魔术师",
+  "position": "Forward",
+  "position_zh": "前锋",
+  "attributes": {
+   "acceleration": {
+    "start": 75,
+    "cap": 95
+   },
+   "sprint_speed": {
+    "start": 70,
+    "cap": 95
+   },
+   "agility": {
+    "start": 72,
+    "cap": 99
+   },
+   "balance": {
+    "start": 75,
+    "cap": 99
+   },
+   "reactions": {
+    "start": 75,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 75,
+    "cap": 96
+   },
+   "dribbling": {
+    "start": 75,
+    "cap": 96
+   },
+   "composure": {
+    "start": 72,
+    "cap": 96
+   },
+   "vision": {
+    "start": 75,
+    "cap": 96
+   },
+   "crossing": {
+    "start": 65,
+    "cap": 92
+   },
+   "fk_accuracy": {
+    "start": 65,
+    "cap": 99
+   },
+   "short_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "long_pass": {
+    "start": 50,
+    "cap": 92
+   },
+   "curve": {
+    "start": 75,
+    "cap": 99
+   },
+   "att_position": {
+    "start": 80,
+    "cap": 96
+   },
+   "finishing": {
+    "start": 75,
+    "cap": 99
+   },
+   "shot_power": {
+    "start": 70,
+    "cap": 92
+   },
+   "long_shots": {
+    "start": 65,
+    "cap": 96
+   },
+   "volleys": {
+    "start": 72,
+    "cap": 96
+   },
+   "penalties": {
+    "start": 75,
+    "cap": 99
+   },
+   "interceptions": {
+    "start": 50,
+    "cap": 82
+   },
+   "heading_accuracy": {
+    "start": 65,
+    "cap": 85
+   },
+   "def_awareness": {
+    "start": 45,
+    "cap": 82
+   },
+   "stand_tackle": {
+    "start": 40,
+    "cap": 75
+   },
+   "slide_tackle": {
+    "start": 40,
+    "cap": 75
+   },
+   "jumping": {
+    "start": 60,
+    "cap": 85
+   },
+   "strength": {
+    "start": 65,
+    "cap": 90
+   },
+   "stamina": {
+    "start": 65,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 55,
+    "cap": 92
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 3,
+    "cap": 5
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Spark",
+  "zh": "星火",
+  "position": "Forward",
+  "position_zh": "前锋",
+  "attributes": {
+   "acceleration": {
+    "start": 75,
+    "cap": 99
+   },
+   "sprint_speed": {
+    "start": 75,
+    "cap": 95
+   },
+   "agility": {
+    "start": 75,
+    "cap": 99
+   },
+   "balance": {
+    "start": 75,
+    "cap": 96
+   },
+   "reactions": {
+    "start": 75,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 75,
+    "cap": 96
+   },
+   "dribbling": {
+    "start": 75,
+    "cap": 99
+   },
+   "composure": {
+    "start": 72,
+    "cap": 96
+   },
+   "vision": {
+    "start": 75,
+    "cap": 96
+   },
+   "crossing": {
+    "start": 75,
+    "cap": 99
+   },
+   "fk_accuracy": {
+    "start": 65,
+    "cap": 99
+   },
+   "short_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "long_pass": {
+    "start": 65,
+    "cap": 92
+   },
+   "curve": {
+    "start": 75,
+    "cap": 96
+   },
+   "att_position": {
+    "start": 80,
+    "cap": 96
+   },
+   "finishing": {
+    "start": 65,
+    "cap": 96
+   },
+   "shot_power": {
+    "start": 65,
+    "cap": 92
+   },
+   "long_shots": {
+    "start": 65,
+    "cap": 92
+   },
+   "volleys": {
+    "start": 72,
+    "cap": 96
+   },
+   "penalties": {
+    "start": 75,
+    "cap": 99
+   },
+   "interceptions": {
+    "start": 55,
+    "cap": 85
+   },
+   "heading_accuracy": {
+    "start": 50,
+    "cap": 85
+   },
+   "def_awareness": {
+    "start": 50,
+    "cap": 85
+   },
+   "stand_tackle": {
+    "start": 55,
+    "cap": 80
+   },
+   "slide_tackle": {
+    "start": 45,
+    "cap": 75
+   },
+   "jumping": {
+    "start": 55,
+    "cap": 85
+   },
+   "strength": {
+    "start": 65,
+    "cap": 90
+   },
+   "stamina": {
+    "start": 65,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 50,
+    "cap": 92
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 3,
+    "cap": 5
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Target",
+  "zh": "支点",
+  "position": "Forward",
+  "position_zh": "前锋",
+  "attributes": {
+   "acceleration": {
+    "start": 70,
+    "cap": 90
+   },
+   "sprint_speed": {
+    "start": 65,
+    "cap": 92
+   },
+   "agility": {
+    "start": 70,
+    "cap": 92
+   },
+   "balance": {
+    "start": 75,
+    "cap": 92
+   },
+   "reactions": {
+    "start": 75,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 70,
+    "cap": 92
+   },
+   "dribbling": {
+    "start": 70,
+    "cap": 92
+   },
+   "composure": {
+    "start": 72,
+    "cap": 96
+   },
+   "vision": {
+    "start": 65,
+    "cap": 92
+   },
+   "crossing": {
+    "start": 50,
+    "cap": 90
+   },
+   "fk_accuracy": {
+    "start": 65,
+    "cap": 99
+   },
+   "short_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "long_pass": {
+    "start": 50,
+    "cap": 92
+   },
+   "curve": {
+    "start": 55,
+    "cap": 90
+   },
+   "att_position": {
+    "start": 80,
+    "cap": 96
+   },
+   "finishing": {
+    "start": 72,
+    "cap": 96
+   },
+   "shot_power": {
+    "start": 75,
+    "cap": 99
+   },
+   "long_shots": {
+    "start": 65,
+    "cap": 96
+   },
+   "volleys": {
+    "start": 72,
+    "cap": 96
+   },
+   "penalties": {
+    "start": 75,
+    "cap": 99
+   },
+   "interceptions": {
+    "start": 50,
+    "cap": 82
+   },
+   "heading_accuracy": {
+    "start": 75,
+    "cap": 99
+   },
+   "def_awareness": {
+    "start": 50,
+    "cap": 82
+   },
+   "stand_tackle": {
+    "start": 45,
+    "cap": 75
+   },
+   "slide_tackle": {
+    "start": 40,
+    "cap": 75
+   },
+   "jumping": {
+    "start": 75,
+    "cap": 96
+   },
+   "strength": {
+    "start": 75,
+    "cap": 99
+   },
+   "stamina": {
+    "start": 60,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 65,
+    "cap": 92
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 2,
+    "cap": 5
+   },
+   "weak_foot": {
+    "start": 2,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Creator",
+  "zh": "创造者",
+  "position": "Midfielder",
+  "position_zh": "中场",
+  "attributes": {
+   "acceleration": {
+    "start": 70,
+    "cap": 92
+   },
+   "sprint_speed": {
+    "start": 65,
+    "cap": 92
+   },
+   "agility": {
+    "start": 72,
+    "cap": 99
+   },
+   "balance": {
+    "start": 65,
+    "cap": 96
+   },
+   "reactions": {
+    "start": 75,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 75,
+    "cap": 96
+   },
+   "dribbling": {
+    "start": 75,
+    "cap": 96
+   },
+   "composure": {
+    "start": 72,
+    "cap": 96
+   },
+   "vision": {
+    "start": 75,
+    "cap": 99
+   },
+   "crossing": {
+    "start": 75,
+    "cap": 96
+   },
+   "fk_accuracy": {
+    "start": 75,
+    "cap": 99
+   },
+   "short_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "long_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "curve": {
+    "start": 75,
+    "cap": 99
+   },
+   "att_position": {
+    "start": 80,
+    "cap": 99
+   },
+   "finishing": {
+    "start": 65,
+    "cap": 96
+   },
+   "shot_power": {
+    "start": 72,
+    "cap": 96
+   },
+   "long_shots": {
+    "start": 72,
+    "cap": 99
+   },
+   "volleys": {
+    "start": 72,
+    "cap": 96
+   },
+   "penalties": {
+    "start": 75,
+    "cap": 99
+   },
+   "interceptions": {
+    "start": 55,
+    "cap": 85
+   },
+   "heading_accuracy": {
+    "start": 50,
+    "cap": 85
+   },
+   "def_awareness": {
+    "start": 50,
+    "cap": 85
+   },
+   "stand_tackle": {
+    "start": 65,
+    "cap": 90
+   },
+   "slide_tackle": {
+    "start": 50,
+    "cap": 90
+   },
+   "jumping": {
+    "start": 60,
+    "cap": 90
+   },
+   "strength": {
+    "start": 65,
+    "cap": 92
+   },
+   "stamina": {
+    "start": 65,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 55,
+    "cap": 92
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 2,
+    "cap": 5
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Disruptor",
+  "zh": "阻挠者",
+  "position": "Midfielder",
+  "position_zh": "中场",
+  "attributes": {
+   "acceleration": {
+    "start": 75,
+    "cap": 92
+   },
+   "sprint_speed": {
+    "start": 70,
+    "cap": 92
+   },
+   "agility": {
+    "start": 68,
+    "cap": 92
+   },
+   "balance": {
+    "start": 75,
+    "cap": 96
+   },
+   "reactions": {
+    "start": 70,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 65,
+    "cap": 92
+   },
+   "dribbling": {
+    "start": 65,
+    "cap": 92
+   },
+   "composure": {
+    "start": 70,
+    "cap": 92
+   },
+   "vision": {
+    "start": 65,
+    "cap": 90
+   },
+   "crossing": {
+    "start": 65,
+    "cap": 96
+   },
+   "fk_accuracy": {
+    "start": 50,
+    "cap": 95
+   },
+   "short_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "long_pass": {
+    "start": 70,
+    "cap": 92
+   },
+   "curve": {
+    "start": 65,
+    "cap": 90
+   },
+   "att_position": {
+    "start": 70,
+    "cap": 90
+   },
+   "finishing": {
+    "start": 50,
+    "cap": 90
+   },
+   "shot_power": {
+    "start": 70,
+    "cap": 92
+   },
+   "long_shots": {
+    "start": 65,
+    "cap": 85
+   },
+   "volleys": {
+    "start": 65,
+    "cap": 90
+   },
+   "penalties": {
+    "start": 65,
+    "cap": 92
+   },
+   "interceptions": {
+    "start": 75,
+    "cap": 92
+   },
+   "heading_accuracy": {
+    "start": 65,
+    "cap": 90
+   },
+   "def_awareness": {
+    "start": 70,
+    "cap": 92
+   },
+   "stand_tackle": {
+    "start": 70,
+    "cap": 92
+   },
+   "slide_tackle": {
+    "start": 75,
+    "cap": 92
+   },
+   "jumping": {
+    "start": 65,
+    "cap": 92
+   },
+   "strength": {
+    "start": 75,
+    "cap": 96
+   },
+   "stamina": {
+    "start": 75,
+    "cap": 99
+   },
+   "aggression": {
+    "start": 70,
+    "cap": 96
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 2,
+    "cap": 4
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Maestro",
+  "zh": "大师",
+  "position": "Midfielder",
+  "position_zh": "中场",
+  "attributes": {
+   "acceleration": {
+    "start": 70,
+    "cap": 90
+   },
+   "sprint_speed": {
+    "start": 65,
+    "cap": 90
+   },
+   "agility": {
+    "start": 75,
+    "cap": 99
+   },
+   "balance": {
+    "start": 70,
+    "cap": 96
+   },
+   "reactions": {
+    "start": 65,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 75,
+    "cap": 99
+   },
+   "dribbling": {
+    "start": 65,
+    "cap": 96
+   },
+   "composure": {
+    "start": 75,
+    "cap": 99
+   },
+   "vision": {
+    "start": 75,
+    "cap": 99
+   },
+   "crossing": {
+    "start": 75,
+    "cap": 92
+   },
+   "fk_accuracy": {
+    "start": 75,
+    "cap": 99
+   },
+   "short_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "long_pass": {
+    "start": 75,
+    "cap": 99
+   },
+   "curve": {
+    "start": 70,
+    "cap": 96
+   },
+   "att_position": {
+    "start": 80,
+    "cap": 96
+   },
+   "finishing": {
+    "start": 65,
+    "cap": 96
+   },
+   "shot_power": {
+    "start": 70,
+    "cap": 96
+   },
+   "long_shots": {
+    "start": 70,
+    "cap": 96
+   },
+   "volleys": {
+    "start": 65,
+    "cap": 96
+   },
+   "penalties": {
+    "start": 70,
+    "cap": 99
+   },
+   "interceptions": {
+    "start": 75,
+    "cap": 92
+   },
+   "heading_accuracy": {
+    "start": 50,
+    "cap": 85
+   },
+   "def_awareness": {
+    "start": 65,
+    "cap": 90
+   },
+   "stand_tackle": {
+    "start": 72,
+    "cap": 90
+   },
+   "slide_tackle": {
+    "start": 50,
+    "cap": 90
+   },
+   "jumping": {
+    "start": 60,
+    "cap": 90
+   },
+   "strength": {
+    "start": 65,
+    "cap": 92
+   },
+   "stamina": {
+    "start": 65,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 65,
+    "cap": 92
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 2,
+    "cap": 5
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Recycler",
+  "zh": "回收者",
+  "position": "Midfielder",
+  "position_zh": "中场",
+  "attributes": {
+   "acceleration": {
+    "start": 70,
+    "cap": 90
+   },
+   "sprint_speed": {
+    "start": 70,
+    "cap": 90
+   },
+   "agility": {
+    "start": 68,
+    "cap": 92
+   },
+   "balance": {
+    "start": 75,
+    "cap": 92
+   },
+   "reactions": {
+    "start": 65,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 65,
+    "cap": 96
+   },
+   "dribbling": {
+    "start": 65,
+    "cap": 92
+   },
+   "composure": {
+    "start": 72,
+    "cap": 99
+   },
+   "vision": {
+    "start": 75,
+    "cap": 96
+   },
+   "crossing": {
+    "start": 65,
+    "cap": 92
+   },
+   "fk_accuracy": {
+    "start": 50,
+    "cap": 99
+   },
+   "short_pass": {
+    "start": 70,
+    "cap": 96
+   },
+   "long_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "curve": {
+    "start": 65,
+    "cap": 90
+   },
+   "att_position": {
+    "start": 70,
+    "cap": 90
+   },
+   "finishing": {
+    "start": 55,
+    "cap": 90
+   },
+   "shot_power": {
+    "start": 70,
+    "cap": 96
+   },
+   "long_shots": {
+    "start": 65,
+    "cap": 96
+   },
+   "volleys": {
+    "start": 65,
+    "cap": 90
+   },
+   "penalties": {
+    "start": 65,
+    "cap": 92
+   },
+   "interceptions": {
+    "start": 75,
+    "cap": 99
+   },
+   "heading_accuracy": {
+    "start": 60,
+    "cap": 90
+   },
+   "def_awareness": {
+    "start": 75,
+    "cap": 99
+   },
+   "stand_tackle": {
+    "start": 75,
+    "cap": 96
+   },
+   "slide_tackle": {
+    "start": 75,
+    "cap": 92
+   },
+   "jumping": {
+    "start": 65,
+    "cap": 90
+   },
+   "strength": {
+    "start": 72,
+    "cap": 96
+   },
+   "stamina": {
+    "start": 72,
+    "cap": 96
+   },
+   "aggression": {
+    "start": 75,
+    "cap": 96
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 2,
+    "cap": 4
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Boss",
+  "zh": "霸王",
+  "position": "Defender",
+  "position_zh": "后卫",
+  "attributes": {
+   "acceleration": {
+    "start": 70,
+    "cap": 90
+   },
+   "sprint_speed": {
+    "start": 70,
+    "cap": 90
+   },
+   "agility": {
+    "start": 65,
+    "cap": 90
+   },
+   "balance": {
+    "start": 75,
+    "cap": 90
+   },
+   "reactions": {
+    "start": 60,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 65,
+    "cap": 92
+   },
+   "dribbling": {
+    "start": 60,
+    "cap": 88
+   },
+   "composure": {
+    "start": 65,
+    "cap": 92
+   },
+   "vision": {
+    "start": 55,
+    "cap": 90
+   },
+   "crossing": {
+    "start": 45,
+    "cap": 90
+   },
+   "fk_accuracy": {
+    "start": 50,
+    "cap": 90
+   },
+   "short_pass": {
+    "start": 65,
+    "cap": 92
+   },
+   "long_pass": {
+    "start": 65,
+    "cap": 90
+   },
+   "curve": {
+    "start": 50,
+    "cap": 75
+   },
+   "att_position": {
+    "start": 75,
+    "cap": 90
+   },
+   "finishing": {
+    "start": 45,
+    "cap": 82
+   },
+   "shot_power": {
+    "start": 70,
+    "cap": 96
+   },
+   "long_shots": {
+    "start": 60,
+    "cap": 85
+   },
+   "volleys": {
+    "start": 60,
+    "cap": 80
+   },
+   "penalties": {
+    "start": 65,
+    "cap": 92
+   },
+   "interceptions": {
+    "start": 75,
+    "cap": 96
+   },
+   "heading_accuracy": {
+    "start": 75,
+    "cap": 99
+   },
+   "def_awareness": {
+    "start": 75,
+    "cap": 96
+   },
+   "stand_tackle": {
+    "start": 75,
+    "cap": 96
+   },
+   "slide_tackle": {
+    "start": 75,
+    "cap": 99
+   },
+   "jumping": {
+    "start": 75,
+    "cap": 99
+   },
+   "strength": {
+    "start": 75,
+    "cap": 99
+   },
+   "stamina": {
+    "start": 70,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 75,
+    "cap": 99
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 2,
+    "cap": 3
+   },
+   "weak_foot": {
+    "start": 2,
+    "cap": 4
+   }
+  }
+ },
+ {
+  "key": "Marauder",
+  "zh": "掠夺者",
+  "position": "Defender",
+  "position_zh": "后卫",
+  "attributes": {
+   "acceleration": {
+    "start": 75,
+    "cap": 95
+   },
+   "sprint_speed": {
+    "start": 75,
+    "cap": 95
+   },
+   "agility": {
+    "start": 70,
+    "cap": 95
+   },
+   "balance": {
+    "start": 65,
+    "cap": 92
+   },
+   "reactions": {
+    "start": 70,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 70,
+    "cap": 96
+   },
+   "dribbling": {
+    "start": 70,
+    "cap": 92
+   },
+   "composure": {
+    "start": 65,
+    "cap": 92
+   },
+   "vision": {
+    "start": 60,
+    "cap": 92
+   },
+   "crossing": {
+    "start": 75,
+    "cap": 99
+   },
+   "fk_accuracy": {
+    "start": 60,
+    "cap": 95
+   },
+   "short_pass": {
+    "start": 65,
+    "cap": 92
+   },
+   "long_pass": {
+    "start": 65,
+    "cap": 92
+   },
+   "curve": {
+    "start": 75,
+    "cap": 96
+   },
+   "att_position": {
+    "start": 65,
+    "cap": 92
+   },
+   "finishing": {
+    "start": 55,
+    "cap": 90
+   },
+   "shot_power": {
+    "start": 65,
+    "cap": 92
+   },
+   "long_shots": {
+    "start": 60,
+    "cap": 90
+   },
+   "volleys": {
+    "start": 65,
+    "cap": 96
+   },
+   "penalties": {
+    "start": 65,
+    "cap": 96
+   },
+   "interceptions": {
+    "start": 70,
+    "cap": 96
+   },
+   "heading_accuracy": {
+    "start": 65,
+    "cap": 90
+   },
+   "def_awareness": {
+    "start": 70,
+    "cap": 96
+   },
+   "stand_tackle": {
+    "start": 70,
+    "cap": 96
+   },
+   "slide_tackle": {
+    "start": 75,
+    "cap": 96
+   },
+   "jumping": {
+    "start": 60,
+    "cap": 92
+   },
+   "strength": {
+    "start": 60,
+    "cap": 92
+   },
+   "stamina": {
+    "start": 75,
+    "cap": 96
+   },
+   "aggression": {
+    "start": 72,
+    "cap": 96
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 2,
+    "cap": 5
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 5
+   }
+  }
+ },
+ {
+  "key": "Progressor",
+  "zh": "推进者",
+  "position": "Defender",
+  "position_zh": "后卫",
+  "attributes": {
+   "acceleration": {
+    "start": 70,
+    "cap": 92
+   },
+   "sprint_speed": {
+    "start": 72,
+    "cap": 92
+   },
+   "agility": {
+    "start": 70,
+    "cap": 92
+   },
+   "balance": {
+    "start": 70,
+    "cap": 92
+   },
+   "reactions": {
+    "start": 65,
+    "cap": 99
+   },
+   "ball_control": {
+    "start": 70,
+    "cap": 96
+   },
+   "dribbling": {
+    "start": 65,
+    "cap": 92
+   },
+   "composure": {
+    "start": 75,
+    "cap": 96
+   },
+   "vision": {
+    "start": 75,
+    "cap": 92
+   },
+   "crossing": {
+    "start": 50,
+    "cap": 92
+   },
+   "fk_accuracy": {
+    "start": 45,
+    "cap": 90
+   },
+   "short_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "long_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "curve": {
+    "start": 50,
+    "cap": 85
+   },
+   "att_position": {
+    "start": 70,
+    "cap": 90
+   },
+   "finishing": {
+    "start": 50,
+    "cap": 85
+   },
+   "shot_power": {
+    "start": 65,
+    "cap": 92
+   },
+   "long_shots": {
+    "start": 50,
+    "cap": 85
+   },
+   "volleys": {
+    "start": 50,
+    "cap": 75
+   },
+   "penalties": {
+    "start": 65,
+    "cap": 92
+   },
+   "interceptions": {
+    "start": 75,
+    "cap": 96
+   },
+   "heading_accuracy": {
+    "start": 75,
+    "cap": 96
+   },
+   "def_awareness": {
+    "start": 75,
+    "cap": 99
+   },
+   "stand_tackle": {
+    "start": 75,
+    "cap": 99
+   },
+   "slide_tackle": {
+    "start": 75,
+    "cap": 96
+   },
+   "jumping": {
+    "start": 75,
+    "cap": 99
+   },
+   "strength": {
+    "start": 70,
+    "cap": 96
+   },
+   "stamina": {
+    "start": 65,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 65,
+    "cap": 96
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 2,
+    "cap": 4
+   },
+   "weak_foot": {
+    "start": 3,
+    "cap": 4
+   }
+  }
+ },
+ {
+  "key": "Shot Stopper",
+  "zh": "射门拦截者",
+  "position": "Goalkeeper",
+  "position_zh": "门将",
+  "attributes": {
+   "gk_diving": {
+    "start": 75,
+    "cap": 99
+   },
+   "gk_handling": {
+    "start": 75,
+    "cap": 99
+   },
+   "gk_kicking": {
+    "start": 65,
+    "cap": 99
+   },
+   "gk_positioning": {
+    "start": 75,
+    "cap": 99
+   },
+   "gk_reflexes": {
+    "start": 75,
+    "cap": 99
+   },
+   "acceleration": {
+    "start": 75,
+    "cap": 92
+   },
+   "sprint_speed": {
+    "start": 55,
+    "cap": 85
+   },
+   "agility": {
+    "start": 50,
+    "cap": 90
+   },
+   "balance": {
+    "start": 65,
+    "cap": 90
+   },
+   "reactions": {
+    "start": 75,
+    "cap": 96
+   },
+   "ball_control": {
+    "start": 65,
+    "cap": 85
+   },
+   "dribbling": {
+    "start": 45,
+    "cap": 75
+   },
+   "composure": {
+    "start": 55,
+    "cap": 90
+   },
+   "att_position": {
+    "start": 50,
+    "cap": 85
+   },
+   "finishing": {
+    "start": 40,
+    "cap": 75
+   },
+   "shot_power": {
+    "start": 50,
+    "cap": 75
+   },
+   "long_shots": {
+    "start": 40,
+    "cap": 60
+   },
+   "volleys": {
+    "start": 40,
+    "cap": 60
+   },
+   "penalties": {
+    "start": 40,
+    "cap": 70
+   },
+   "vision": {
+    "start": 65,
+    "cap": 92
+   },
+   "crossing": {
+    "start": 40,
+    "cap": 82
+   },
+   "fk_accuracy": {
+    "start": 40,
+    "cap": 75
+   },
+   "short_pass": {
+    "start": 65,
+    "cap": 92
+   },
+   "long_pass": {
+    "start": 65,
+    "cap": 90
+   },
+   "curve": {
+    "start": 40,
+    "cap": 75
+   },
+   "jumping": {
+    "start": 65,
+    "cap": 96
+   },
+   "strength": {
+    "start": 65,
+    "cap": 96
+   },
+   "stamina": {
+    "start": 65,
+    "cap": 90
+   },
+   "aggression": {
+    "start": 65,
+    "cap": 92
+   },
+   "interceptions": {
+    "start": 65,
+    "cap": 90
+   },
+   "heading_accuracy": {
+    "start": 40,
+    "cap": 75
+   },
+   "def_awareness": {
+    "start": 40,
+    "cap": 75
+   },
+   "stand_tackle": {
+    "start": 40,
+    "cap": 75
+   },
+   "slide_tackle": {
+    "start": 50,
+    "cap": 70
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 1,
+    "cap": 2
+   },
+   "weak_foot": {
+    "start": 1,
+    "cap": 3
+   }
+  }
+ },
+ {
+  "key": "Sweeper Keeper",
+  "zh": "清道夫",
+  "position": "Goalkeeper",
+  "position_zh": "门将",
+  "attributes": {
+   "gk_diving": {
+    "start": 75,
+    "cap": 99
+   },
+   "gk_handling": {
+    "start": 65,
+    "cap": 99
+   },
+   "gk_kicking": {
+    "start": 75,
+    "cap": 99
+   },
+   "gk_positioning": {
+    "start": 75,
+    "cap": 99
+   },
+   "gk_reflexes": {
+    "start": 75,
+    "cap": 99
+   },
+   "acceleration": {
+    "start": 75,
+    "cap": 92
+   },
+   "sprint_speed": {
+    "start": 65,
+    "cap": 88
+   },
+   "agility": {
+    "start": 65,
+    "cap": 90
+   },
+   "balance": {
+    "start": 70,
+    "cap": 90
+   },
+   "reactions": {
+    "start": 75,
+    "cap": 96
+   },
+   "ball_control": {
+    "start": 65,
+    "cap": 90
+   },
+   "dribbling": {
+    "start": 65,
+    "cap": 85
+   },
+   "composure": {
+    "start": 75,
+    "cap": 92
+   },
+   "att_position": {
+    "start": 50,
+    "cap": 85
+   },
+   "finishing": {
+    "start": 40,
+    "cap": 75
+   },
+   "shot_power": {
+    "start": 50,
+    "cap": 75
+   },
+   "long_shots": {
+    "start": 45,
+    "cap": 60
+   },
+   "volleys": {
+    "start": 40,
+    "cap": 60
+   },
+   "penalties": {
+    "start": 55,
+    "cap": 80
+   },
+   "vision": {
+    "start": 75,
+    "cap": 99
+   },
+   "crossing": {
+    "start": 40,
+    "cap": 85
+   },
+   "fk_accuracy": {
+    "start": 40,
+    "cap": 75
+   },
+   "short_pass": {
+    "start": 50,
+    "cap": 92
+   },
+   "long_pass": {
+    "start": 75,
+    "cap": 96
+   },
+   "curve": {
+    "start": 40,
+    "cap": 75
+   },
+   "jumping": {
+    "start": 75,
+    "cap": 99
+   },
+   "strength": {
+    "start": 70,
+    "cap": 96
+   },
+   "stamina": {
+    "start": 75,
+    "cap": 92
+   },
+   "aggression": {
+    "start": 75,
+    "cap": 96
+   },
+   "interceptions": {
+    "start": 75,
+    "cap": 96
+   },
+   "heading_accuracy": {
+    "start": 65,
+    "cap": 90
+   },
+   "def_awareness": {
+    "start": 40,
+    "cap": 75
+   },
+   "stand_tackle": {
+    "start": 50,
+    "cap": 85
+   },
+   "slide_tackle": {
+    "start": 65,
+    "cap": 90
+   }
+  },
+  "stars": {
+   "skill_moves": {
+    "start": 1,
+    "cap": 3
+   },
+   "weak_foot": {
+    "start": 1,
+    "cap": 4
+   }
+  }
+ }
+]

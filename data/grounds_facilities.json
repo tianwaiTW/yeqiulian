@@ -1,0 +1,4932 @@
+{
+ "items": [
+  {
+   "index": 0,
+   "name": "设备经理",
+   "summary": "跳跃 + 耐力",
+   "facilityIcon": "assets/shared/ui/facility-00.png",
+   "headerReward": {
+    "alt": "Acrobatic",
+    "src": "assets/shared/playstyles/playstyle-05.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "跳跃",
+       "value": 2,
+       "attribute_en": "jumping"
+      },
+      {
+       "attribute": "耐力",
+       "value": 2,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "跳跃",
+       "value": 3,
+       "attribute_en": "jumping"
+      },
+      {
+       "attribute": "耐力",
+       "value": 3,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "跳跃",
+       "value": 4,
+       "attribute_en": "jumping"
+      },
+      {
+       "attribute": "耐力",
+       "value": 4,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Acrobatic",
+       "src": "assets/shared/playstyles/playstyle-05.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 1,
+   "name": "场地主管",
+   "summary": "控球 + 平衡",
+   "facilityIcon": "assets/shared/ui/facility-01.png",
+   "headerReward": {
+    "alt": "Press Proven",
+    "src": "assets/shared/playstyles/playstyle-24.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "控球",
+       "value": 2,
+       "attribute_en": "ball_control"
+      },
+      {
+       "attribute": "平衡",
+       "value": 2,
+       "attribute_en": "balance"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "控球",
+       "value": 5,
+       "attribute_en": "ball_control"
+      },
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "控球",
+       "value": 5,
+       "attribute_en": "ball_control"
+      },
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Press Proven",
+       "src": "assets/shared/playstyles/playstyle-24.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 2,
+   "name": "表现分析员",
+   "summary": "短传 + 视野",
+   "facilityIcon": "assets/shared/ui/facility-02.png",
+   "headerReward": {
+    "alt": "Tiki Taka",
+    "src": "assets/shared/playstyles/playstyle-11.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "短传",
+       "value": 2,
+       "attribute_en": "short_pass"
+      },
+      {
+       "attribute": "视野",
+       "value": 2,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "短传",
+       "value": 5,
+       "attribute_en": "short_pass"
+      },
+      {
+       "attribute": "视野",
+       "value": 5,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "短传",
+       "value": 5,
+       "attribute_en": "short_pass"
+      },
+      {
+       "attribute": "视野",
+       "value": 5,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Tiki Taka",
+       "src": "assets/shared/playstyles/playstyle-11.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 3,
+   "name": "球探",
+   "summary": "进攻站位 + 防守意识",
+   "facilityIcon": "assets/shared/ui/facility-03.png",
+   "headerReward": {
+    "alt": "Aerial Fortress",
+    "src": "assets/shared/playstyles/playstyle-19.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "进攻站位",
+       "value": 2,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 2,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "进攻站位",
+       "value": 5,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 5,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "进攻站位",
+       "value": 7,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 7,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Aerial Fortress",
+       "src": "assets/shared/playstyles/playstyle-19.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 4,
+   "name": "体育心理学家",
+   "summary": "沉着 + 积极性",
+   "facilityIcon": "assets/shared/ui/facility-04.png",
+   "headerReward": {
+    "alt": "Jockey",
+    "src": "assets/shared/playstyles/playstyle-14.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 2,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "积极性",
+       "value": 2,
+       "attribute_en": "aggression"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 5,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "积极性",
+       "value": 5,
+       "attribute_en": "aggression"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 5,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "积极性",
+       "value": 5,
+       "attribute_en": "aggression"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Jockey",
+       "src": "assets/shared/playstyles/playstyle-14.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 5,
+   "name": "体育科学家",
+   "summary": "加速 + 反应",
+   "facilityIcon": "assets/shared/ui/facility-05.png",
+   "headerReward": {
+    "alt": "Long Throw",
+    "src": "assets/shared/playstyles/playstyle-27.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 2,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 2,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 5,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 5,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 5,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 5,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Long Throw",
+       "src": "assets/shared/playstyles/playstyle-27.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "plus"
+  },
+  {
+   "index": 6,
+   "name": "进攻战术教练",
+   "summary": "视野 + 进攻站位",
+   "facilityIcon": "assets/shared/ui/facility-06.png",
+   "headerReward": {
+    "alt": "Incisive Pass",
+    "src": "assets/shared/playstyles/playstyle-08.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "视野",
+       "value": 2,
+       "attribute_en": "vision"
+      },
+      {
+       "attribute": "进攻站位",
+       "value": 2,
+       "attribute_en": "att_position"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "视野",
+       "value": 5,
+       "attribute_en": "vision"
+      },
+      {
+       "attribute": "进攻站位",
+       "value": 5,
+       "attribute_en": "att_position"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "视野",
+       "value": 5,
+       "attribute_en": "vision"
+      },
+      {
+       "attribute": "进攻站位",
+       "value": 5,
+       "attribute_en": "att_position"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Incisive Pass",
+       "src": "assets/shared/playstyles/playstyle-08.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 7,
+   "name": "防守战术教练",
+   "summary": "拦截 + 防守意识",
+   "facilityIcon": "assets/shared/ui/facility-07.png",
+   "headerReward": {
+    "alt": "Anticipate",
+    "src": "assets/shared/playstyles/playstyle-17.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 2,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 2,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 5,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 5,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 5,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 5,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Anticipate",
+       "src": "assets/shared/playstyles/playstyle-17.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 8,
+   "name": "体能教练",
+   "summary": "耐力 + 跳跃",
+   "facilityIcon": "assets/shared/ui/facility-08.png",
+   "headerReward": {
+    "alt": "Relentless",
+    "src": "assets/shared/playstyles/playstyle-26.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "耐力",
+       "value": 2,
+       "attribute_en": "stamina"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 2,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "耐力",
+       "value": 5,
+       "attribute_en": "stamina"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 5,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "耐力",
+       "value": 5,
+       "attribute_en": "stamina"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 5,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Relentless",
+       "src": "assets/shared/playstyles/playstyle-26.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 9,
+   "name": "守门员教练",
+   "summary": "守门员站位 + 守门员扑救",
+   "facilityIcon": "assets/shared/ui/facility-09.png",
+   "headerReward": {
+    "alt": "Cross Claimer",
+    "src": "assets/shared/playstyles/playstyle-32.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 2,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员扑救",
+       "value": 2,
+       "attribute_en": "gk_diving"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 5,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员扑救",
+       "value": 5,
+       "attribute_en": "gk_diving"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 5,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员扑救",
+       "value": 5,
+       "attribute_en": "gk_diving"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Cross Claimer",
+       "src": "assets/shared/playstyles/playstyle-32.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 10,
+   "name": "传球教练",
+   "summary": "长传 + 短传",
+   "facilityIcon": "assets/shared/ui/facility-10.png",
+   "headerReward": {
+    "alt": "Pinged Pass",
+    "src": "assets/shared/playstyles/playstyle-09.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 2,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "短传",
+       "value": 2,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 5,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "短传",
+       "value": 5,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 5,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "短传",
+       "value": 5,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Pinged Pass",
+       "src": "assets/shared/playstyles/playstyle-09.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 11,
+   "name": "射门教练",
+   "summary": "远射 + 终结",
+   "facilityIcon": "assets/shared/ui/facility-11.png",
+   "headerReward": {
+    "alt": "Chip Shot",
+    "src": "assets/shared/playstyles/playstyle-01.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "远射",
+       "value": 2,
+       "attribute_en": "long_shots"
+      },
+      {
+       "attribute": "终结",
+       "value": 2,
+       "attribute_en": "finishing"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "远射",
+       "value": 5,
+       "attribute_en": "long_shots"
+      },
+      {
+       "attribute": "终结",
+       "value": 5,
+       "attribute_en": "finishing"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "远射",
+       "value": 5,
+       "attribute_en": "long_shots"
+      },
+      {
+       "attribute": "终结",
+       "value": 5,
+       "attribute_en": "finishing"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Chip Shot",
+       "src": "assets/shared/playstyles/playstyle-01.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 12,
+   "name": "抢断教练",
+   "summary": "滑铲 + 抢断",
+   "facilityIcon": "assets/shared/ui/facility-12.png",
+   "headerReward": {
+    "alt": "Slide Tackle",
+    "src": "assets/shared/playstyles/playstyle-18.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "滑铲",
+       "value": 2,
+       "attribute_en": "slide_tackle"
+      },
+      {
+       "attribute": "抢断",
+       "value": 2,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "滑铲",
+       "value": 5,
+       "attribute_en": "slide_tackle"
+      },
+      {
+       "attribute": "抢断",
+       "value": 5,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "滑铲",
+       "value": 5,
+       "attribute_en": "slide_tackle"
+      },
+      {
+       "attribute": "抢断",
+       "value": 5,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Slide Tackle",
+       "src": "assets/shared/playstyles/playstyle-18.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 13,
+   "name": "技术教练",
+   "summary": "盘带 + 控球",
+   "facilityIcon": "assets/shared/ui/facility-13.png",
+   "headerReward": {
+    "alt": "Technical",
+    "src": "assets/shared/playstyles/playstyle-20.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 2,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "控球",
+       "value": 2,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 5,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "控球",
+       "value": 5,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 5,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "控球",
+       "value": 5,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Technical",
+       "src": "assets/shared/playstyles/playstyle-20.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 14,
+   "name": "敏捷性训练杆",
+   "summary": "敏捷 + 盘带",
+   "facilityIcon": "assets/shared/ui/facility-14.png",
+   "headerReward": {
+    "alt": "Enforcer",
+    "src": "assets/shared/playstyles/playstyle-29.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 2,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "盘带",
+       "value": 2,
+       "attribute_en": "dribbling"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 5,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "盘带",
+       "value": 5,
+       "attribute_en": "dribbling"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 5,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "盘带",
+       "value": 5,
+       "attribute_en": "dribbling"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Enforcer",
+       "src": "assets/shared/playstyles/playstyle-29.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 15,
+   "name": "发球机",
+   "summary": "守门员反应 + 守门员手控球",
+   "facilityIcon": "assets/shared/ui/facility-15.png",
+   "headerReward": {
+    "alt": "Far Throw",
+    "src": "assets/shared/playstyles/playstyle-30.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 2,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员手控球",
+       "value": 2,
+       "attribute_en": "gk_handling"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 5,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员手控球",
+       "value": 5,
+       "attribute_en": "gk_handling"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 5,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员手控球",
+       "value": 5,
+       "attribute_en": "gk_handling"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Far Throw",
+       "src": "assets/shared/playstyles/playstyle-30.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 16,
+   "name": "射门球网",
+   "summary": "终结 + 弧线",
+   "facilityIcon": "assets/shared/ui/facility-16.png",
+   "headerReward": {
+    "alt": "Finesse Shot",
+    "src": "assets/shared/playstyles/playstyle-00.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 2,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 2,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 5,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 5,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 5,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 5,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Finesse Shot",
+       "src": "assets/shared/playstyles/playstyle-00.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 17,
+   "name": "足球用网球网",
+   "summary": "凌空抽射 + 头球精度",
+   "facilityIcon": "assets/shared/ui/facility-17.png",
+   "headerReward": {
+    "alt": "Precision Header",
+    "src": "assets/shared/playstyles/playstyle-04.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "凌空抽射",
+       "value": 2,
+       "attribute_en": "volleys"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 2,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "凌空抽射",
+       "value": 5,
+       "attribute_en": "volleys"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 5,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "凌空抽射",
+       "value": 5,
+       "attribute_en": "volleys"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 5,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Precision Header",
+       "src": "assets/shared/playstyles/playstyle-04.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 18,
+   "name": "GPS 背心",
+   "summary": "进攻站位 + 耐力",
+   "facilityIcon": "assets/shared/ui/facility-18.png",
+   "headerReward": {
+    "alt": "Slide Tackle",
+    "src": "assets/shared/playstyles/playstyle-18.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "进攻站位",
+       "value": 2,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "耐力",
+       "value": 2,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "进攻站位",
+       "value": 5,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "耐力",
+       "value": 5,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "进攻站位",
+       "value": 7,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "耐力",
+       "value": 7,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Slide Tackle",
+       "src": "assets/shared/playstyles/playstyle-18.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 19,
+   "name": "迷你球门",
+   "summary": "终结 + 短传",
+   "facilityIcon": "assets/shared/ui/facility-19.png",
+   "headerReward": {
+    "alt": "Gamechanger",
+    "src": "assets/shared/playstyles/playstyle-07.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 2,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "短传",
+       "value": 2,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 5,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "短传",
+       "value": 5,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 5,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "短传",
+       "value": 5,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Gamechanger",
+       "src": "assets/shared/playstyles/playstyle-07.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 20,
+   "name": "反弹网",
+   "summary": "反应 + 凌空抽射",
+   "facilityIcon": "assets/shared/ui/facility-20.png",
+   "headerReward": {
+    "alt": "Inventive",
+    "src": "assets/shared/playstyles/playstyle-13.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "反应",
+       "value": 2,
+       "attribute_en": "reactions"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 2,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "反应",
+       "value": 5,
+       "attribute_en": "reactions"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 5,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "反应",
+       "value": 5,
+       "attribute_en": "reactions"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 5,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Inventive",
+       "src": "assets/shared/playstyles/playstyle-13.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 21,
+   "name": "定位球假人",
+   "summary": "任意球精度 + 点球",
+   "facilityIcon": "assets/shared/ui/facility-21.png",
+   "headerReward": {
+    "alt": "Dead Ball",
+    "src": "assets/shared/playstyles/playstyle-03.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "任意球精度",
+       "value": 2,
+       "attribute_en": "fk_accuracy"
+      },
+      {
+       "attribute": "点球",
+       "value": 2,
+       "attribute_en": "penalties"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "任意球精度",
+       "value": 5,
+       "attribute_en": "fk_accuracy"
+      },
+      {
+       "attribute": "点球",
+       "value": 5,
+       "attribute_en": "penalties"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "任意球精度",
+       "value": 5,
+       "attribute_en": "fk_accuracy"
+      },
+      {
+       "attribute": "点球",
+       "value": 5,
+       "attribute_en": "penalties"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Dead Ball",
+       "src": "assets/shared/playstyles/playstyle-03.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 22,
+   "name": "阻力伞",
+   "summary": "加速 + 冲刺速度",
+   "facilityIcon": "assets/shared/ui/facility-22.png",
+   "headerReward": {
+    "alt": "Quick Step",
+    "src": "assets/shared/playstyles/playstyle-25.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 1,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 1,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 2,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 2,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 3,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 3,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Quick Step",
+       "src": "assets/shared/playstyles/playstyle-25.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 23,
+   "name": "压力靴",
+   "summary": "射门力量 + 力量",
+   "facilityIcon": "assets/shared/ui/facility-23.png",
+   "headerReward": {
+    "alt": "Low Driven Shot",
+    "src": "assets/shared/playstyles/playstyle-06.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "射门力量",
+       "value": 2,
+       "attribute_en": "shot_power"
+      },
+      {
+       "attribute": "力量",
+       "value": 2,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "射门力量",
+       "value": 5,
+       "attribute_en": "shot_power"
+      },
+      {
+       "attribute": "力量",
+       "value": 5,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "射门力量",
+       "value": 5,
+       "attribute_en": "shot_power"
+      },
+      {
+       "attribute": "力量",
+       "value": 5,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Low Driven Shot",
+       "src": "assets/shared/playstyles/playstyle-06.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 24,
+   "name": "跑道",
+   "summary": "冲刺速度 + 耐力",
+   "facilityIcon": "assets/shared/ui/facility-24.png",
+   "headerReward": {
+    "alt": "Rapid",
+    "src": "assets/shared/playstyles/playstyle-21.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 1,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "耐力",
+       "value": 1,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 2,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "耐力",
+       "value": 3,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 3,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "耐力",
+       "value": 5,
+       "attribute_en": "stamina"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Rapid",
+       "src": "assets/shared/playstyles/playstyle-21.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 25,
+   "name": "训练球场",
+   "summary": "长传 + 传中",
+   "facilityIcon": "assets/shared/ui/facility-25.png",
+   "headerReward": {
+    "alt": "Whipped Pass",
+    "src": "assets/shared/playstyles/playstyle-12.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 2,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "传中",
+       "value": 2,
+       "attribute_en": "crossing"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 5,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "传中",
+       "value": 5,
+       "attribute_en": "crossing"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 5,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "传中",
+       "value": 5,
+       "attribute_en": "crossing"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Whipped Pass",
+       "src": "assets/shared/playstyles/playstyle-12.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 26,
+   "name": "举重室",
+   "summary": "力量 + 跳跃",
+   "facilityIcon": "assets/shared/ui/facility-26.png",
+   "headerReward": {
+    "alt": "Bruiser",
+    "src": "assets/shared/playstyles/playstyle-28.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 2,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 2,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 5,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 5,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 5,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 5,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Bruiser",
+       "src": "assets/shared/playstyles/playstyle-28.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 27,
+   "name": "瑜伽教练",
+   "summary": "平衡 + 沉着",
+   "facilityIcon": "assets/shared/ui/facility-27.png",
+   "headerReward": {
+    "alt": "First Touch",
+    "src": "assets/shared/playstyles/playstyle-22.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 2,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "沉着",
+       "value": 2,
+       "attribute_en": "composure"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "沉着",
+       "value": 5,
+       "attribute_en": "composure"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "沉着",
+       "value": 5,
+       "attribute_en": "composure"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "First Touch",
+       "src": "assets/shared/playstyles/playstyle-22.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 28,
+   "name": "VR 室",
+   "summary": "终结 + 短传",
+   "facilityIcon": "assets/shared/ui/facility-28.png",
+   "headerReward": {
+    "alt": "Long Throw",
+    "src": "assets/shared/playstyles/playstyle-27.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 2,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "短传",
+       "value": 3,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 4,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "短传",
+       "value": 5,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 4,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "短传",
+       "value": 5,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Long Throw",
+       "src": "assets/shared/playstyles/playstyle-27.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "plus"
+  },
+  {
+   "index": 29,
+   "name": "传球训练",
+   "summary": "拦截 + 长传",
+   "facilityIcon": "assets/shared/ui/facility-29.png",
+   "headerReward": {
+    "alt": "Intercept",
+    "src": "assets/shared/playstyles/playstyle-16.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 3,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "长传",
+       "value": 2,
+       "attribute_en": "long_pass"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 5,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "长传",
+       "value": 5,
+       "attribute_en": "long_pass"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 5,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "长传",
+       "value": 5,
+       "attribute_en": "long_pass"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Intercept",
+       "src": "assets/shared/playstyles/playstyle-16.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 30,
+   "name": "大力低射训练",
+   "summary": "平衡 + 视野",
+   "facilityIcon": "assets/shared/ui/facility-30.png",
+   "headerReward": {
+    "alt": "Long Ball Pass",
+    "src": "assets/shared/playstyles/playstyle-10.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 2,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "视野",
+       "value": 3,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "视野",
+       "value": 5,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "视野",
+       "value": 5,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": [
+      {
+       "alt": "Long Ball Pass",
+       "src": "assets/shared/playstyles/playstyle-10.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 31,
+   "name": "力量训练",
+   "summary": "力量 + 抢断",
+   "facilityIcon": "assets/shared/ui/facility-31.png",
+   "headerReward": {
+    "alt": "Block",
+    "src": "assets/shared/playstyles/playstyle-15.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 2,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "抢断",
+       "value": 2,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 4,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "抢断",
+       "value": 4,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 4,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "抢断",
+       "value": 4,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Block",
+       "src": "assets/shared/playstyles/playstyle-15.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 32,
+   "name": "敏捷训练",
+   "summary": "敏捷 + 控球",
+   "facilityIcon": "assets/shared/ui/facility-32.png",
+   "headerReward": {
+    "alt": "Trickster",
+    "src": "assets/shared/playstyles/playstyle-23.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 2,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "控球",
+       "value": 2,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 3,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "控球",
+       "value": 4,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 3,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "控球",
+       "value": 4,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Trickster",
+       "src": "assets/shared/playstyles/playstyle-23.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 33,
+   "name": "快速终结训练",
+   "summary": "冲刺速度 + 终结",
+   "facilityIcon": "assets/shared/ui/facility-33.png",
+   "headerReward": {
+    "alt": "Power Shot",
+    "src": "assets/shared/playstyles/playstyle-02.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 2,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "终结",
+       "value": 2,
+       "attribute_en": "finishing"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 3,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "终结",
+       "value": 3,
+       "attribute_en": "finishing"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 3,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "终结",
+       "value": 3,
+       "attribute_en": "finishing"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": [
+      {
+       "alt": "Power Shot",
+       "src": "assets/shared/playstyles/playstyle-02.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": 34,
+   "name": "空中头球训练",
+   "summary": "沉着 + 头球精度",
+   "facilityIcon": "assets/shared/ui/ai-training-coach.svg",
+   "headerReward": {
+    "alt": "Precision Header",
+    "src": "assets/shared/playstyles/playstyle-04.png"
+   },
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 2,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 2,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 5,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 5,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "0.5M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 5,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 5,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": [
+      {
+       "alt": "Precision Header",
+       "src": "assets/shared/playstyles/playstyle-04.png"
+      }
+     ]
+    }
+   ],
+   "rewardTier": "silver"
+  },
+  {
+   "index": "ai:goalkeeper-coach",
+   "name": "[AI]守门教练",
+   "en": "Goalkeeping Coach",
+   "summary": "守门员站位 + 守门员扑救",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 3,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员扑救",
+       "value": 3,
+       "attribute_en": "gk_diving"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 4,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员扑救",
+       "value": 4,
+       "attribute_en": "gk_diving"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 6,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员扑救",
+       "value": 6,
+       "attribute_en": "gk_diving"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ball-cannon",
+   "name": "[AI]发球机",
+   "en": "Ball Cannons",
+   "summary": "守门员反应 + 守门员手控球",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 2,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员手控球",
+       "value": 2,
+       "attribute_en": "gk_handling"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 3,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员手控球",
+       "value": 3,
+       "attribute_en": "gk_handling"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 5,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员手控球",
+       "value": 5,
+       "attribute_en": "gk_handling"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:training-dummy",
+   "name": "[AI]训练假人",
+   "en": "Training Dummies",
+   "summary": "守门员站位 + 守门员开球",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 2,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员开球",
+       "value": 2,
+       "attribute_en": "gk_kicking"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 3,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员开球",
+       "value": 3,
+       "attribute_en": "gk_kicking"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "守门员站位",
+       "value": 4,
+       "attribute_en": "gk_positioning"
+      },
+      {
+       "attribute": "守门员开球",
+       "value": 4,
+       "attribute_en": "gk_kicking"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:reaction-ball",
+   "name": "[AI]反应球",
+   "en": "Reaction Balls",
+   "summary": "守门员反应 + 守门员站位",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 3,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员站位",
+       "value": 3,
+       "attribute_en": "gk_positioning"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 4,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员站位",
+       "value": 4,
+       "attribute_en": "gk_positioning"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "守门员反应",
+       "value": 6,
+       "attribute_en": "gk_reflexes"
+      },
+      {
+       "attribute": "守门员站位",
+       "value": 6,
+       "attribute_en": "gk_positioning"
+      }
+     ],
+     "cost": "1.4M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ball-tracking-training",
+   "name": "[AI]足球追踪训练",
+   "en": "Ball Tracking Drill",
+   "summary": "守门员扑救 + 守门员反应",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "守门员扑救",
+       "value": 2,
+       "attribute_en": "gk_diving"
+      },
+      {
+       "attribute": "守门员反应",
+       "value": 2,
+       "attribute_en": "gk_reflexes"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "守门员扑救",
+       "value": 3,
+       "attribute_en": "gk_diving"
+      },
+      {
+       "attribute": "守门员反应",
+       "value": 3,
+       "attribute_en": "gk_reflexes"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "守门员扑救",
+       "value": 5,
+       "attribute_en": "gk_diving"
+      },
+      {
+       "attribute": "守门员反应",
+       "value": 5,
+       "attribute_en": "gk_reflexes"
+      }
+     ],
+     "cost": "1.2M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:trampoline",
+   "name": "[AI]蹦床",
+   "en": "Trampoline",
+   "summary": "头球精度 + 跳跃",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "头球精度",
+       "value": 2,
+       "attribute_en": "heading_accuracy"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 2,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "头球精度",
+       "value": 3,
+       "attribute_en": "heading_accuracy"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 3,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "头球精度",
+       "value": 5,
+       "attribute_en": "heading_accuracy"
+      },
+      {
+       "attribute": "跳跃",
+       "value": 5,
+       "attribute_en": "jumping"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-speed-parachute",
+   "name": "[AI]AI阻力伞",
+   "en": "AI Speed Parachute",
+   "summary": "加速 + 冲刺速度",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 3,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 3,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 4,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 4,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 6,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 6,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:physical-drill",
+   "name": "[AI]力量训练",
+   "en": "Strength Drill",
+   "summary": "抢断 + 力量",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "抢断",
+       "value": 3,
+       "attribute_en": "stand_tackle"
+      },
+      {
+       "attribute": "力量",
+       "value": 3,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "抢断",
+       "value": 4,
+       "attribute_en": "stand_tackle"
+      },
+      {
+       "attribute": "力量",
+       "value": 4,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "抢断",
+       "value": 6,
+       "attribute_en": "stand_tackle"
+      },
+      {
+       "attribute": "力量",
+       "value": 6,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-tactical-analyst",
+   "name": "[AI]AI战术分析师",
+   "en": "AI Tactical Analyst",
+   "summary": "防守意识 + 积极性",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "防守意识",
+       "value": 2,
+       "attribute_en": "def_awareness"
+      },
+      {
+       "attribute": "积极性",
+       "value": 2,
+       "attribute_en": "aggression"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "防守意识",
+       "value": 3,
+       "attribute_en": "def_awareness"
+      },
+      {
+       "attribute": "积极性",
+       "value": 3,
+       "attribute_en": "aggression"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "防守意识",
+       "value": 5,
+       "attribute_en": "def_awareness"
+      },
+      {
+       "attribute": "积极性",
+       "value": 5,
+       "attribute_en": "aggression"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-gps-tracking-system",
+   "name": "[AI]AI GPS追踪系统",
+   "en": "AI GPS Tracking System",
+   "summary": "进攻位置 + 加速",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 3,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "加速",
+       "value": 3,
+       "attribute_en": "acceleration"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 4,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "加速",
+       "value": 4,
+       "attribute_en": "acceleration"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 6,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "加速",
+       "value": 6,
+       "attribute_en": "acceleration"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-tackle-coach",
+   "name": "[AI]AI抢断教练",
+   "en": "AI Tackling Coach",
+   "summary": "滑铲 + 抢断",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "滑铲",
+       "value": 2,
+       "attribute_en": "slide_tackle"
+      },
+      {
+       "attribute": "抢断",
+       "value": 2,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "滑铲",
+       "value": 3,
+       "attribute_en": "slide_tackle"
+      },
+      {
+       "attribute": "抢断",
+       "value": 3,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "滑铲",
+       "value": 5,
+       "attribute_en": "slide_tackle"
+      },
+      {
+       "attribute": "抢断",
+       "value": 5,
+       "attribute_en": "stand_tackle"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-trigger-drill",
+   "name": "[AI]AI触发训练",
+   "en": "AI Trigger Drill",
+   "summary": "传中 + 短传",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 2,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "短传",
+       "value": 2,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 3,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "短传",
+       "value": 3,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 4,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "短传",
+       "value": 4,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "1.0M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-head-groundkeeper",
+   "name": "[AI]AI场地主管",
+   "en": "AI Head Groundskeeper",
+   "summary": "控球 + 平衡",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "控球",
+       "value": 2,
+       "attribute_en": "ball_control"
+      },
+      {
+       "attribute": "平衡",
+       "value": 2,
+       "attribute_en": "balance"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "控球",
+       "value": 3,
+       "attribute_en": "ball_control"
+      },
+      {
+       "attribute": "平衡",
+       "value": 3,
+       "attribute_en": "balance"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "控球",
+       "value": 5,
+       "attribute_en": "ball_control"
+      },
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:press-clear-drill",
+   "name": "[AI]压迫解围训练",
+   "en": "Pressure Clearance Drill",
+   "summary": "沉着 + 长传",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 2,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "长传",
+       "value": 2,
+       "attribute_en": "long_pass"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 3,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "长传",
+       "value": 3,
+       "attribute_en": "long_pass"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 5,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "长传",
+       "value": 5,
+       "attribute_en": "long_pass"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-footwork-specialist",
+   "name": "[AI]AI步法专家",
+   "en": "AI Footwork Specialist",
+   "summary": "敏捷 + 控球",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 2,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "控球",
+       "value": 2,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 3,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "控球",
+       "value": 3,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 5,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "控球",
+       "value": 5,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-defensive-coach",
+   "name": "[AI]AI防守战术教练",
+   "en": "AI Defensive Tactical Coach",
+   "summary": "拦截 + 防守意识",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 3,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 3,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 4,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 4,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 6,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 6,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:reaction-lights",
+   "name": "[AI]反应灯",
+   "en": "Reaction Lights",
+   "summary": "加速 + 反应",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 3,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 3,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 4,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 4,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 6,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 6,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:smart-pitch",
+   "name": "[AI]智能球场",
+   "en": "Smart Pitch",
+   "summary": "短传 + 视野",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "短传",
+       "value": 3,
+       "attribute_en": "short_pass"
+      },
+      {
+       "attribute": "视野",
+       "value": 3,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "短传",
+       "value": 4,
+       "attribute_en": "short_pass"
+      },
+      {
+       "attribute": "视野",
+       "value": 4,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "短传",
+       "value": 6,
+       "attribute_en": "short_pass"
+      },
+      {
+       "attribute": "视野",
+       "value": 6,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:cones-markers",
+   "name": "[AI]锥筒和标记",
+   "en": "Cones & Markers",
+   "summary": "传中 + 弧线",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 2,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 2,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 3,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 3,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 4,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 4,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "1.0M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:high-performance-gym",
+   "name": "[AI]高表现健身房",
+   "en": "High-Performance Gym",
+   "summary": "拦截 + 加速",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 3,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "加速",
+       "value": 3,
+       "attribute_en": "acceleration"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 4,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "加速",
+       "value": 4,
+       "attribute_en": "acceleration"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "拦截",
+       "value": 6,
+       "attribute_en": "interceptions"
+      },
+      {
+       "attribute": "加速",
+       "value": 6,
+       "attribute_en": "acceleration"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:attacking-coach",
+   "name": "[AI]进攻战术教练",
+   "en": "Attacking Tactics Coach",
+   "summary": "视野 + 进攻位置",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "视野",
+       "value": 2,
+       "attribute_en": "vision"
+      },
+      {
+       "attribute": "进攻位置",
+       "value": 2,
+       "attribute_en": "att_position"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "视野",
+       "value": 3,
+       "attribute_en": "vision"
+      },
+      {
+       "attribute": "进攻位置",
+       "value": 3,
+       "attribute_en": "att_position"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "视野",
+       "value": 5,
+       "attribute_en": "vision"
+      },
+      {
+       "attribute": "进攻位置",
+       "value": 5,
+       "attribute_en": "att_position"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:biomechanics-specialist",
+   "name": "[AI]生物力学专家",
+   "en": "Biomechanics Expert",
+   "summary": "远射 + 射门力量",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "远射",
+       "value": 3,
+       "attribute_en": "long_shots"
+      },
+      {
+       "attribute": "射门力量",
+       "value": 3,
+       "attribute_en": "shot_power"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "远射",
+       "value": 4,
+       "attribute_en": "long_shots"
+      },
+      {
+       "attribute": "射门力量",
+       "value": 4,
+       "attribute_en": "shot_power"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "远射",
+       "value": 6,
+       "attribute_en": "long_shots"
+      },
+      {
+       "attribute": "射门力量",
+       "value": 6,
+       "attribute_en": "shot_power"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-technical-coach",
+   "name": "[AI]AI技术教练",
+   "en": "AI Technical Coach",
+   "summary": "盘带 + 控球",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 2,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "控球",
+       "value": 2,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 3,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "控球",
+       "value": 3,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 5,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "控球",
+       "value": 5,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:cognitive-trainer",
+   "name": "[AI]认知训练师",
+   "en": "Cognitive Trainer",
+   "summary": "传中 + 沉着",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 3,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "沉着",
+       "value": 3,
+       "attribute_en": "composure"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 4,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "沉着",
+       "value": 4,
+       "attribute_en": "composure"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "传中",
+       "value": 6,
+       "attribute_en": "crossing"
+      },
+      {
+       "attribute": "沉着",
+       "value": 6,
+       "attribute_en": "composure"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:fitness-coach",
+   "name": "[AI]助理体能教练",
+   "en": "Assistant Conditioning Coach",
+   "summary": "敏捷 + 凌空抽射",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 2,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 2,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 3,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 3,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "敏捷",
+       "value": 4,
+       "attribute_en": "agility"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 4,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "1.0M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:weighted-headband",
+   "name": "[AI]负重头带",
+   "en": "Weighted Headbands",
+   "summary": "力量 + 头球精度",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 2,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 2,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 3,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 3,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "力量",
+       "value": 5,
+       "attribute_en": "strength"
+      },
+      {
+       "attribute": "头球精度",
+       "value": 5,
+       "attribute_en": "heading_accuracy"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:passing-coach",
+   "name": "[AI]助理传球教练",
+   "en": "Assistant Passing Coach",
+   "summary": "长传 + 短传",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 3,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "短传",
+       "value": 3,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 4,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "短传",
+       "value": 4,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 6,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "短传",
+       "value": 6,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:shadow-marking-drill",
+   "name": "[AI]影子盯人训练",
+   "en": "Shadow Marking Drill",
+   "summary": "防守意识 + 冲刺速度",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "防守意识",
+       "value": 2,
+       "attribute_en": "def_awareness"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 2,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "防守意识",
+       "value": 3,
+       "attribute_en": "def_awareness"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 3,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "防守意识",
+       "value": 5,
+       "attribute_en": "def_awareness"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 5,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:heat-map",
+   "name": "[AI]热区图",
+   "en": "Heat Maps",
+   "summary": "进攻位置 + 拦截",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 3,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "拦截",
+       "value": 3,
+       "attribute_en": "interceptions"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 4,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "拦截",
+       "value": 4,
+       "attribute_en": "interceptions"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 6,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "拦截",
+       "value": 6,
+       "attribute_en": "interceptions"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:cone-drill",
+   "name": "[AI]锥筒训练",
+   "en": "Cone Drills",
+   "summary": "平衡 + 冲刺速度",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 2,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 2,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 3,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 3,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "冲刺速度",
+       "value": 5,
+       "attribute_en": "sprint_speed"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:high-performance-coach",
+   "name": "[AI]助理高表现教练",
+   "en": "Assistant High-Performance Coach",
+   "summary": "沉着 + 视野",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 2,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "视野",
+       "value": 2,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 3,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "视野",
+       "value": 3,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "沉着",
+       "value": 5,
+       "attribute_en": "composure"
+      },
+      {
+       "attribute": "视野",
+       "value": 5,
+       "attribute_en": "vision"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:passing-arcs-gates",
+   "name": "[AI]传球拱门和小门",
+   "en": "Passing Arcs & Gates",
+   "summary": "长传 + 传中",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 3,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "传中",
+       "value": 3,
+       "attribute_en": "crossing"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 4,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "传中",
+       "value": 4,
+       "attribute_en": "crossing"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "长传",
+       "value": 6,
+       "attribute_en": "long_pass"
+      },
+      {
+       "attribute": "传中",
+       "value": 6,
+       "attribute_en": "crossing"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:sports-scientist",
+   "name": "[AI]体育科学家",
+   "en": "Sports Scientist",
+   "summary": "加速 + 反应",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 3,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 3,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 4,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 4,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "加速",
+       "value": 6,
+       "attribute_en": "acceleration"
+      },
+      {
+       "attribute": "反应",
+       "value": 6,
+       "attribute_en": "reactions"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:balance-disc",
+   "name": "[AI]平衡盘",
+   "en": "Balance Discs",
+   "summary": "平衡 + 力量",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 2,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "力量",
+       "value": 2,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "0.2M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 3,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "力量",
+       "value": 3,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "0.6M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 5,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "力量",
+       "value": 5,
+       "attribute_en": "strength"
+      }
+     ],
+     "cost": "1.1M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:assistant-video-analyst",
+   "name": "[AI]助理视频分析师",
+   "en": "Assistant Video Analyst",
+   "summary": "盘带 + 短传",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 3,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "短传",
+       "value": 3,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 4,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "短传",
+       "value": 4,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "盘带",
+       "value": 6,
+       "attribute_en": "dribbling"
+      },
+      {
+       "attribute": "短传",
+       "value": 6,
+       "attribute_en": "short_pass"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:weighted-vest",
+   "name": "[AI]负重背心",
+   "en": "Weighted Vest",
+   "summary": "跳跃 + 凌空抽射",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "跳跃",
+       "value": 2,
+       "attribute_en": "jumping"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 2,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "跳跃",
+       "value": 3,
+       "attribute_en": "jumping"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 3,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "跳跃",
+       "value": 4,
+       "attribute_en": "jumping"
+      },
+      {
+       "attribute": "凌空抽射",
+       "value": 4,
+       "attribute_en": "volleys"
+      }
+     ],
+     "cost": "1.0M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:sprint-track",
+   "name": "[AI]冲刺跑道",
+   "en": "Sprint Track",
+   "summary": "冲刺速度 + 控球",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 3,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "控球",
+       "value": 3,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 4,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "控球",
+       "value": 4,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "冲刺速度",
+       "value": 6,
+       "attribute_en": "sprint_speed"
+      },
+      {
+       "attribute": "控球",
+       "value": 6,
+       "attribute_en": "ball_control"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:assistant-yoga-instructor",
+   "name": "[AI]助理瑜伽教练",
+   "en": "Assistant Yoga Instructor",
+   "summary": "平衡 + 敏捷",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 3,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "敏捷",
+       "value": 3,
+       "attribute_en": "agility"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 4,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "敏捷",
+       "value": 4,
+       "attribute_en": "agility"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "平衡",
+       "value": 6,
+       "attribute_en": "balance"
+      },
+      {
+       "attribute": "敏捷",
+       "value": 6,
+       "attribute_en": "agility"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-training-net",
+   "name": "[AI]AI射门球网",
+   "en": "AI Finishing Net",
+   "summary": "终结 + 弧线",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 3,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 3,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "0.3M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 4,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 4,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "0.8M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "终结",
+       "value": 6,
+       "attribute_en": "finishing"
+      },
+      {
+       "attribute": "弧线",
+       "value": 6,
+       "attribute_en": "curve"
+      }
+     ],
+     "cost": "1.3M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:assistant-physiotherapist",
+   "name": "[AI]助理理疗师",
+   "en": "Assistant Physiotherapist",
+   "summary": "积极性 + 拦截",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "积极性",
+       "value": 2,
+       "attribute_en": "aggression"
+      },
+      {
+       "attribute": "拦截",
+       "value": 2,
+       "attribute_en": "interceptions"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "积极性",
+       "value": 3,
+       "attribute_en": "aggression"
+      },
+      {
+       "attribute": "拦截",
+       "value": 3,
+       "attribute_en": "interceptions"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "积极性",
+       "value": 4,
+       "attribute_en": "aggression"
+      },
+      {
+       "attribute": "拦截",
+       "value": 4,
+       "attribute_en": "interceptions"
+      }
+     ],
+     "cost": "1.0M",
+     "rewards": []
+    }
+   ]
+  },
+  {
+   "index": "ai:ai-scout",
+   "name": "[AI]AI球探",
+   "en": "AI Scout",
+   "summary": "进攻位置 + 防守意识",
+   "facilityIcon": "assets/shared/ui/ai-facility.svg",
+   "isAI": true,
+   "levels": [
+    {
+     "level": 1,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 2,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 2,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "0.1M",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 3,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 3,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "0.4M",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "boosts": [
+      {
+       "attribute": "进攻位置",
+       "value": 4,
+       "attribute_en": "att_position"
+      },
+      {
+       "attribute": "防守意识",
+       "value": 4,
+       "attribute_en": "def_awareness"
+      }
+     ],
+     "cost": "1.0M",
+     "rewards": []
+    }
+   ]
+  }
+ ],
+ "budgets": {
+  "1": 1,
+  "2": 1.1,
+  "3": 1.2,
+  "4": 1.3,
+  "5": 1.5,
+  "6": 1.7,
+  "7": 1.9,
+  "8": 2.1,
+  "9": 2.3,
+  "10": 2.5
+ }
+}

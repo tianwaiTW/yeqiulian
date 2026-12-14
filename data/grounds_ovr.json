@@ -1,0 +1,247 @@
+{
+ "position_weights": {
+  "ST": {
+   "finishing": 18,
+   "att_position": 13,
+   "ball_control": 10,
+   "shot_power": 10,
+   "heading_accuracy": 10,
+   "reactions": 8,
+   "dribbling": 7,
+   "strength": 5,
+   "sprint_speed": 5,
+   "short_pass": 5,
+   "acceleration": 4,
+   "long_shots": 3,
+   "volleys": 2
+  },
+  "LW": {
+   "dribbling": 16,
+   "ball_control": 14,
+   "finishing": 10,
+   "att_position": 9,
+   "short_pass": 9,
+   "crossing": 9,
+   "reactions": 7,
+   "acceleration": 7,
+   "vision": 6,
+   "sprint_speed": 6,
+   "long_shots": 4,
+   "agility": 3
+  },
+  "RW": {
+   "dribbling": 16,
+   "ball_control": 14,
+   "finishing": 10,
+   "att_position": 9,
+   "short_pass": 9,
+   "crossing": 9,
+   "reactions": 7,
+   "acceleration": 7,
+   "vision": 6,
+   "sprint_speed": 6,
+   "long_shots": 4,
+   "agility": 3
+  },
+  "LM": {
+   "dribbling": 15,
+   "ball_control": 13,
+   "short_pass": 11,
+   "crossing": 10,
+   "att_position": 8,
+   "reactions": 7,
+   "acceleration": 7,
+   "vision": 7,
+   "finishing": 6,
+   "sprint_speed": 6,
+   "stamina": 5,
+   "long_pass": 5
+  },
+  "RM": {
+   "dribbling": 15,
+   "ball_control": 13,
+   "short_pass": 11,
+   "crossing": 10,
+   "att_position": 8,
+   "reactions": 7,
+   "acceleration": 7,
+   "vision": 7,
+   "finishing": 6,
+   "sprint_speed": 6,
+   "stamina": 5,
+   "long_pass": 5
+  },
+  "CAM": {
+   "short_pass": 16,
+   "ball_control": 15,
+   "vision": 14,
+   "dribbling": 13,
+   "att_position": 9,
+   "reactions": 7,
+   "finishing": 7,
+   "long_shots": 5,
+   "acceleration": 4,
+   "long_pass": 4,
+   "sprint_speed": 3,
+   "agility": 3
+  },
+  "CM": {
+   "short_pass": 17,
+   "ball_control": 14,
+   "vision": 13,
+   "long_pass": 13,
+   "reactions": 8,
+   "dribbling": 7,
+   "att_position": 6,
+   "stamina": 6,
+   "stand_tackle": 5,
+   "interceptions": 5,
+   "long_shots": 4,
+   "finishing": 2
+  },
+  "CDM": {
+   "short_pass": 14,
+   "interceptions": 14,
+   "stand_tackle": 12,
+   "ball_control": 10,
+   "long_pass": 10,
+   "def_awareness": 9,
+   "reactions": 7,
+   "stamina": 6,
+   "slide_tackle": 5,
+   "aggression": 5,
+   "vision": 4,
+   "strength": 4
+  },
+  "LB": {
+   "slide_tackle": 14,
+   "interceptions": 12,
+   "stand_tackle": 11,
+   "crossing": 9,
+   "stamina": 8,
+   "reactions": 8,
+   "def_awareness": 8,
+   "short_pass": 7,
+   "ball_control": 7,
+   "sprint_speed": 7,
+   "acceleration": 5,
+   "heading_accuracy": 4
+  },
+  "RB": {
+   "slide_tackle": 14,
+   "interceptions": 12,
+   "stand_tackle": 11,
+   "crossing": 9,
+   "stamina": 8,
+   "reactions": 8,
+   "def_awareness": 8,
+   "short_pass": 7,
+   "ball_control": 7,
+   "sprint_speed": 7,
+   "acceleration": 5,
+   "heading_accuracy": 4
+  },
+  "CB": {
+   "stand_tackle": 17,
+   "def_awareness": 14,
+   "interceptions": 13,
+   "heading_accuracy": 10,
+   "slide_tackle": 10,
+   "strength": 10,
+   "aggression": 7,
+   "reactions": 5,
+   "short_pass": 5,
+   "ball_control": 4,
+   "jumping": 3,
+   "sprint_speed": 2
+  }
+ },
+ "position_groups": [
+  {
+   "id": "ST",
+   "label": "前锋",
+   "positions": [
+    "ST"
+   ]
+  },
+  {
+   "id": "W",
+   "label": "边锋",
+   "positions": [
+    "LW",
+    "RW"
+   ]
+  },
+  {
+   "id": "WM",
+   "label": "边中场",
+   "positions": [
+    "LM",
+    "RM"
+   ]
+  },
+  {
+   "id": "CAM",
+   "label": "前腰",
+   "positions": [
+    "CAM"
+   ]
+  },
+  {
+   "id": "CM",
+   "label": "中场",
+   "positions": [
+    "CM"
+   ]
+  },
+  {
+   "id": "CDM",
+   "label": "后腰",
+   "positions": [
+    "CDM"
+   ]
+  },
+  {
+   "id": "FB",
+   "label": "边后卫",
+   "positions": [
+    "LB",
+    "RB"
+   ]
+  },
+  {
+   "id": "CB",
+   "label": "中后卫",
+   "positions": [
+    "CB"
+   ]
+  }
+ ],
+ "position_order": [
+  "ST",
+  "LW",
+  "RW",
+  "LM",
+  "RM",
+  "CAM",
+  "CM",
+  "CDM",
+  "LB",
+  "RB",
+  "CB"
+ ],
+ "position_zh": {
+  "ST": "前锋",
+  "LW": "边锋",
+  "RW": "边锋",
+  "LM": "边中场",
+  "RM": "边中场",
+  "CAM": "前腰",
+  "CM": "中场",
+  "CDM": "后腰",
+  "LB": "边后卫",
+  "RB": "边后卫",
+  "CB": "中后卫",
+  "GK": "门将"
+ }
+}

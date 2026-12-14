@@ -160,3 +160,23 @@ td.cmp-worst { background: rgba(248,113,113,.18); color: var(--loss); font-weigh
 
 .progress { height: 8px; background: var(--card2); border-radius: 6px; overflow: hidden; }
 .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .2s; }
+
+/* ---- 加点模拟器 ---- */
+.tier-high { color:#f87171; } .tier-medium { color:#fbbf24; } .tier-low { color:#34d399; } .tier-discount { color:#60a5fa; }
+.g-attr-row { display:flex; align-items:center; gap:6px; padding:5px 0; border-bottom:1px dashed var(--border); }
+.g-attr-name { width:84px; min-width:84px; font-size:12.5px; }
+.g-attr-val { width:56px; text-align:center; font-weight:700; }
+.g-attr-arrow { color:var(--text2); width:14px; text-align:center; }
+.g-btn { border:1px solid var(--border); background:var(--card2); color:var(--text); width:26px; height:26px; border-radius:6px; cursor:pointer; font-weight:700; }
+.g-btn:disabled { opacity:.35; cursor:not-allowed; }
+.g-group-label { font-size:11px; color:var(--text2); margin:8px 0 2px; }
+.g-tier-tag { font-size:10px; width:34px; text-align:center; }
+.g-row-foot { font-size:10.5px; color:var(--text2); width:64px; text-align:right; }
+.g-input { background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:13px; }
+.g-range { width:100%; accent-color: var(--accent); }
+.g-badge-ok { color:var(--win); font-weight:700; }
+.g-badge-no { color:var(--loss); font-weight:700; }
+details.g-fold > summary { cursor:pointer; font-size:13px; color:var(--accent); margin:8px 0; }
+.g-chip-mini { border:1px solid var(--border); background:var(--card2); color:var(--text2); border-radius:6px; padding:2px 6px; font-size:11px; cursor:pointer; }
+.g-chip-mini.on { background:var(--accent); color:#00131f; border-color:var(--accent); font-weight:700; }
+.g-sec-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }

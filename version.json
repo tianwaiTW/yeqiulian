@@ -1,8 +1,11 @@
 {
- "versionCode": 14,
- "versionName": "1.13",
+ "versionCode": 15,
+ "versionName": "1.14",
  "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
  "notes": [
-  "综合排名权重调整：进攻贡献20% ＋ 场均评分30% ＋ 传球/抢断综合10% ＋ 表现稳定性10% ＋ 胜率30%"
+  "新增「加点」页：The Grounds 加点模拟器",
+  "- 13 原型 × 四档成本加点，等级→AP 自动计算",
+  "- 身高体重 / 精通(Lv10·30·55 可选) / 俱乐部设施修正，修正前后双版本",
+  "- 36 种比赛风格解锁状态（未达门槛显示还差几点）"
  ]
 }

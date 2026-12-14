@@ -123,6 +123,7 @@ function switchView(v) {
   $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === v));
   $$(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
   if (v === "compare") renderCompare();
+  if (v === "grounds") renderGrounds();
 }
 function initTabs() { $$(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view))); }
 
@@ -537,6 +538,304 @@ async function refresh() {
 function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (STATE.view === "compare") renderCompare(); else switchView(STATE.view); }
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 
+/* ---------------- 加点模拟器（The Grounds） ---------------- */
+const GROUNDS = { archetype: null, level: 55, targets: {}, mastery: {}, height: null, weight: null, facilities: {}, clubLevel: 10 };
+
+const G = () => STATE.grounds || null;
+const gArchetype = () => { const g = G(); return g ? (g.archetypes || []).find(a => a.key === GROUNDS.archetype) : null; };
+const gCost = () => { const g = G(); return (g.costs || {})[GROUNDS.archetype] || null; };
+const gRange = () => { const g = G(); return (g.meta && g.meta.body && g.meta.body.ranges || {})[GROUNDS.archetype] || null; };
+const gMastery = () => { const g = G(); return (g.mastery && g.mastery.archetypes || {})[GROUNDS.archetype] || null; };
+const gApTable = () => { const g = G(); return (g.meta && g.meta.level_progression && g.meta.level_progression.apByLevel) || {}; };
+const gLevelBounds = () => { const lp = (G() && G().meta && G().meta.level_progression) || {}; return { min: Number(lp.minLevel) || 1, max: Number(lp.maxLevel) || 70 }; };
+
+function gAttrDef(key) { const a = gArchetype(); return a ? (a.attributes ? a.attributes[key] : null) : null; }
+function gTarget(key) {
+  const a = gAttrDef(key); if (!a) return 0;
+  const t = GROUNDS.targets[key] ?? a.start;
+  return Math.max(a.start, Math.min(a.cap, Math.round(t)));
+}
+function gAPUsed(key) {
+  const c = gCost(); const cu = c ? (c.attributes ? c.attributes[key] : null) : null;
+  if (!cu || !cu.cumulative) return 0;
+  const a = gAttrDef(key);
+  return Number(cu.cumulative[String(gTarget(key))] || 0) - Number(cu.cumulative[String(a.start)] || 0);
+}
+function gTotalAP() { let t = 0; const a = gArchetype(); for (const k of Object.keys((a && a.attributes) || {})) t += gAPUsed(k); return t; }
+function gPointCost(key) {
+  const c = gCost(); const cu = c ? (c.attributes ? c.attributes[key] : null) : null;
+  if (!cu || !cu.cumulative) return 0;
+  const t = gTarget(key);
+  return Math.max(0, Number(cu.cumulative[String(t + 1)] ?? cu.cumulative[String(t)] ?? 0) - Number(cu.cumulative[String(t)] || 0));
+}
+function gRefund(key) {
+  const c = gCost(); const cu = c ? (c.attributes ? c.attributes[key] : null) : null;
+  if (!cu || !cu.cumulative) return 0;
+  const t = gTarget(key);
+  return Math.max(0, Number(cu.cumulative[String(t)] || 0) - Number(cu.cumulative[String(t - 1)] ?? 0));
+}
+function gBodyMods() {
+  const r = gRange(); if (!r) return {};
+  if (GROUNDS.height == null) { GROUNDS.height = r.hDefault; GROUNDS.weight = r.wDefault; }
+  const tier = (d, band) => Math.sign(d) * Math.ceil(Math.abs(d) / band);
+  const H = tier(GROUNDS.height - r.hDefault, 4), W = tier(GROUNDS.weight - r.wDefault, 8);
+  const gk = gArchetype() && gArchetype().position === "Goalkeeper";
+  return gk
+    ? { gk_diving: H - W, gk_handling: -H + W, gk_reflexes: H - W, acceleration: -H - W, sprint_speed: H - W, strength: H + W, agility: -H - W, balance: -H + W, jumping: H + W }
+    : { acceleration: -H - W, sprint_speed: H - W, agility: -H - W, balance: -H + W, jumping: H + W, strength: H + W };
+}
+function gMasteryBonus() {
+  const m = gMastery(); const out = {}; if (!m) return out;
+  const lv = GROUNDS.level, sel = GROUNDS.mastery || {};
+  for (const node of ["lv10", "lv30", "lv55"]) {
+    const req = node === "lv10" ? 10 : node === "lv30" ? 30 : 55;
+    if (lv < req) continue;
+    for (const [k, v] of Object.entries(m[node] || {})) if (sel[k] && sel[k][req]) out[k] = (out[k] || 0) + v;
+  }
+  return out;
+}
+function gFacilityBonus() {
+  const items = (G() && G().facilities && G().facilities.items) || [];
+  const out = {};
+  for (const [id, lv] of Object.entries(GROUNDS.facilities || {})) {
+    if (!lv) continue;
+    const f = items.find(x => String(x.index) === String(id));
+    const ld = f ? (f.levels || []).find(x => Number(x.level) === Number(lv)) : null;
+    if (!ld) continue;
+    for (const b of ld.boosts || []) {
+      const k = b.attribute_en || b.attribute;
+      if (k) out[k] = (out[k] || 0) + Number(b.value || 0);
+    }
+  }
+  return out;
+}
+function gAttrValues(key) {
+  const a = gAttrDef(key); if (!a) return null;
+  const base = gTarget(key);
+  const mastery = gMasteryBonus()[key] || 0;
+  const body = gBodyMods()[key] || 0;
+  const pre = base + mastery + body;
+  const cap = a.cap;
+  const capped = Math.max(1, Math.min(cap, pre));
+  const overflow = pre - capped;
+  const facility = gFacilityBonus()[key] || 0;
+  const match = Math.max(1, Math.min(99, capped + facility));
+  return { base, mastery, body, pre, cap, capped, overflow, facility, match };
+}
+function gAccelerate() {
+  const g = G(); const acc = g && g.meta && g.meta.body && g.meta.body.accelerate;
+  if (!acc || GROUNDS.height == null) return "—";
+  const a = acc.male || acc;
+  if (GROUNDS.height <= Number(a.explosiveMax)) return "爆发（≤" + a.explosiveMax + "cm）";
+  if (GROUNDS.height >= Number(a.lengthyMin)) return "持续（≥" + a.lengthyMin + "cm）";
+  return "掌控";
+}
+function gPlaystatuses() {
+  const list = (G() && G().playstyles) || [];
+  const attrs = (gArchetype() && gArchetype().attributes) || {};
+  const out = [];
+  for (const p of list) {
+    const reqs = Object.entries(p.requirements || {});
+    if (!reqs.length) continue;
+    if (reqs.some(([k]) => !attrs[k])) continue; // 该原型不适用
+    let ok = true, worst = null;
+    for (const [k, min] of reqs) {
+      const v = gAttrValues(k);
+      const diff = (v ? v.match : 0) - Number(min);
+      if (diff < 0) { ok = false; if (!worst || diff < worst.diff) worst = { k, min, diff }; }
+    }
+    out.push({ p, ok, worst });
+  }
+  out.sort((x, y) => (y.ok - x.ok) || (x.p.zh > y.p.zh ? 1 : -1));
+  return out;
+}
+function gAttrZh(key) { const g = G(); const l = g && g.meta && g.meta.attribute_labels && g.meta.attribute_labels[key]; return (l && l.zh) || key; }
+
+async function loadGroundsData() {
+  const names = ["meta", "archetypes", "costs", "mastery", "facilities", "playstyles"];
+  try {
+    const out = {};
+    for (const n of names) {
+      out[n] = await fetchJSONFrom(REMOTE_BASE, "grounds_" + n + ".json")
+        .catch(() => fetchJSONFrom(LOCAL_BASE, "grounds_" + n + ".json"));
+    }
+    STATE.grounds = out;
+    if (!GROUNDS.archetype) GROUNDS.archetype = (out.archetypes || [])[0] ? out.archetypes[0].key : null;
+    if (STATE.view === "grounds") renderGrounds();
+  } catch (e) { console.error("[grounds] 数据加载失败", e); }
+}
+
+function renderGrounds() {
+  const el = $("#view-grounds");
+  if (!el) return;
+  const g = G();
+  if (!g || !g.archetypes || !g.costs) {
+    el.innerHTML = `<div class="empty">加点数据加载中…若长时间无内容，请刷新或联网重试</div>`;
+    return;
+  }
+  if (!GROUNDS.archetype) GROUNDS.archetype = g.archetypes[0].key;
+  const arch = gArchetype();
+  const bounds = gLevelBounds();
+  const apUsed = gTotalAP();
+  const apTotal = Number(gApTable()[String(GROUNDS.level)] || 0);
+  const left = apTotal - apUsed;
+  const tierCls = { high: "tier-high", medium: "tier-medium", low: "tier-low", discount: "tier-discount" };
+  const cats = (g.meta && g.meta.category_order) || [];
+  const attrs = arch.attributes || {};
+  const costOf = gCost();
+
+  // 属性行
+  let rows = "";
+  const grouped = {};
+  for (const k of Object.keys(attrs)) grouped[k] = true;
+  for (const [catZh, keys] of cats) {
+    const present = keys.filter(k => grouped[k]);
+    if (!present.length) continue;
+    rows += `<div class="g-group-label">${esc(catZh)}</div>`;
+    for (const k of present) {
+      const cu = (costOf.attributes || {})[k] || {};
+      const v = gAttrValues(k);
+      const over = v.overflow > 0;
+      rows += `<div class="g-attr-row">
+        <div class="g-attr-name">${esc(gAttrZh(k))}<div class="g-tier-tag ${tierCls[cu.tier] || ""}">${esc(cu.displayTier || "")}</div></div>
+        <button class="g-btn" data-gm="${k}" data-d="-1" ${gTarget(k) <= attrs[k].start || gRefund(k) <= 0 ? "disabled" : ""}>−</button>
+        <div class="g-attr-val">${v.base}${over ? '<span style="color:var(--loss)">⚠</span>' : ""}</div>
+        <div class="g-attr-arrow">→</div>
+        <div class="g-attr-val">${v.match}</div>
+        <button class="g-btn" data-gm="${k}" data-d="1" ${gTarget(k) >= attrs[k].cap || left < gPointCost(k) ? "disabled" : ""}>＋</button>
+        <div class="g-row-foot">${gPointCost(k) > 0 ? "+1需" + gPointCost(k) + "AP" : ""}</div>
+      </div>`;
+    }
+  }
+
+  // 身体
+  const r = gRange();
+  let bodySec = "";
+  if (r) {
+    if (GROUNDS.height == null) { GROUNDS.height = r.hDefault; GROUNDS.weight = r.wDefault; }
+    bodySec = `<details class="g-fold"><summary>身体（身高体重）· 加速类型：${gAccelerate()}</summary>
+      <div class="hint">默认 ${r.hDefault}cm / ${r.wDefault}kg；身高 4cm 一档、体重 8kg 一档</div>
+      <div class="kv"><span class="k">身高</span><span class="v">${GROUNDS.height}cm</span></div>
+      <input class="g-range" type="range" min="${r.h[0]}" max="${r.h[1]}" value="${GROUNDS.height}" data-gbody="height">
+      <div class="kv"><span class="k">体重</span><span class="v">${GROUNDS.weight}kg</span></div>
+      <input class="g-range" type="range" min="${r.w[0]}" max="${r.w[1]}" value="${GROUNDS.weight}" data-gbody="weight">
+      <div class="hint">修正（H/W 档）：${Object.entries(gBodyMods()).map(([k, v]) => esc(gAttrZh(k)) + (v > 0 ? "+" : "") + v).join("，")}</div>
+    </details>`;
+  }
+
+  // 精通
+  const m = gMastery();
+  let masterySec = "";
+  if (m) {
+    const allKeys = Array.from(new Set([...Object.keys(m.lv10 || {}), ...Object.keys(m.lv30 || {}), ...Object.keys(m.lv55 || {})]));
+    const nodes = [[10, "lv10"], [30, "lv30"], [55, "lv55"]];
+    masterySec = `<details class="g-fold" ${GROUNDS.level >= 10 ? "open" : ""}><summary>精通（Lv10/30/55 各解锁一次，选择式投入）</summary>
+      <div class="hint">当前等级 Lv${GROUNDS.level}；未达到等级门槛的节点不可选</div>
+      ${allKeys.map(k => {
+        const sel = GROUNDS.mastery[k] || {};
+        return `<div class="g-attr-row"><div class="g-attr-name">${esc(gAttrZh(k))}</div>
+          ${nodes.map(([req, node]) => {
+            const bonus = (m[node] || {})[k];
+            const enabled = GROUNDS.level >= req && bonus != null;
+            return `<span class="g-chip-mini ${sel[req] ? "on" : ""}" data-gmast="${k}" data-gmn="${req}" style="${enabled ? "" : "opacity:.35;pointer-events:none"}">Lv${req}${bonus != null ? "+" + bonus : ""}</span>`;
+          }).join("")}
+        </div>`;
+      }).join("")}
+    </details>`;
+  }
+
+  // 设施
+  const facItems = (g.facilities && g.facilities.items) || [];
+  const budgets = (g.meta && g.meta.club_budgets) || {};
+  let facCost = 0;
+  for (const [id, lv] of Object.entries(GROUNDS.facilities || {})) {
+    const f = facItems.find(x => String(x.index) === String(id));
+    const ld = f ? (f.levels || []).find(x => Number(x.level) === Number(lv)) : null;
+    if (ld) facCost += Number(String(ld.cost || "0").replace("M", "")) || 0;
+  }
+  const budget = Math.round(facCost * (Number(budgets[String(GROUNDS.clubLevel)] || 1)) * 10) / 10;
+  const facilitySec = `<details class="g-fold"><summary>俱乐部设施（${Object.keys(GROUNDS.facilities || {}).filter(k => GROUNDS.facilities[k]).length} 项已选 · 费用 ${budget}M）</summary>
+    <div class="hint">设施费用按俱乐部等级 ×${budgets[String(GROUNDS.clubLevel)] || 1}</div>
+    <div class="kv"><span class="k">俱乐部等级</span><span class="v">Lv${GROUNDS.clubLevel}</span></div>
+    <input class="g-range" type="range" min="1" max="10" value="${GROUNDS.clubLevel}" data-gclub="level">
+    ${facItems.map(f => {
+      const cur = GROUNDS.facilities[String(f.index)] || 0;
+      return `<div class="g-attr-row">
+        <div class="g-attr-name" style="width:auto;flex:1">${esc(f.name || "")}<div class="hint">${esc(f.summary || "")}</div></div>
+        ${[0, 1, 2, 3].map(lv => `<span class="g-chip-mini ${cur === lv ? "on" : ""}" data-gfac="${esc(String(f.index))}" data-gfl="${lv}">${lv === 0 ? "关" : "Lv" + lv}</span>`).join("")}
+      </div>`;
+    }).join("")}
+  </details>`;
+
+  // 比赛风格
+  const ps = gPlaystatuses();
+  const psSec = `<details class="g-fold" open><summary>比赛风格（数值影响解锁）</summary>
+    ${ps.map(x => {
+      if (x.ok) return `<div class="kv"><span class="k">${esc(x.p.zh || x.p.name)} <span class="g-badge-ok">已解锁</span></span><span class="v">${Object.entries(x.p.requirements || {}).map(([k, v]) => esc(gAttrZh(k)) + "≥" + v).join(" · ")}</span></div>`;
+      return `<div class="kv"><span class="k">${esc(x.p.zh || x.p.name)} <span class="g-badge-no">还差${x.worst.min - (gAttrValues(x.worst.k) ? gAttrValues(x.worst.k).match : 0)}</span></span><span class="v">${esc(gAttrZh(x.worst.k))} ${gAttrValues(x.worst.k) ? gAttrValues(x.worst.k).match : 0}/${x.worst.min}</span></div>`;
+    }).join("")}
+  </details>`;
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="g-sec-head">
+        <h2 style="margin:0">加点模拟 <span class="hint">The Grounds</span></h2>
+        <span class="chip" id="gReset">重置</span>
+      </div>
+      <div class="kv"><span class="k">原型</span><span class="v">
+        <select class="g-input" id="gArch">
+          ${(g.meta && g.meta.model_order || []).map(([zh, keys]) => `<optgroup label="${esc(zh)}">${keys.map(k => `<option value="${esc(k)}" ${k === GROUNDS.archetype ? "selected" : ""}>${esc((g.archetypes.find(a => a.key === k) || {}).zh || k)}</option>`).join("")}</optgroup>`).join("")}
+        </select>
+      </span></div>
+      <div class="kv"><span class="k">球员等级</span><span class="v">Lv.${GROUNDS.level}</span></div>
+      <input class="g-range" type="range" min="${bounds.min}" max="${bounds.max}" value="${GROUNDS.level}" data-glevel="level">
+      <div class="statline" style="margin-top:8px">
+        <div><div class="num">${apUsed}</div><div class="lbl">已用 AP</div></div>
+        <div><div class="num">${apTotal}</div><div class="lbl">总 AP</div></div>
+        <div><div class="num" style="color:${left < 0 ? "var(--loss)" : "inherit"}">${left}</div><div class="lbl">剩余</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>属性加点 <span class="hint">（左＝修正前 · 右＝修正后）</span></h2>
+      ${rows}
+      <div class="hint" style="margin-top:6px">档位：<span class="tier-high">高价</span> <span class="tier-medium">中价</span> <span class="tier-low">低价</span> <span class="tier-discount">折扣</span>；⚠=达到原型上限（溢出）</div>
+    </div>
+
+    <div class="card">${bodySec}</div>
+    <div class="card">${masterySec}</div>
+    <div class="card">${facilitySec}</div>
+    <div class="card">${psSec}</div>
+
+    <div class="card" style="padding:10px 14px"><span class="hint">数据来源：7FCLAB 社区实测（非 EA 官方），版本 2026-12-14；修正链：基础＋AP加点 → ＋精通＋身体 → 原型上限 → ＋设施 → 实战数值（上限99）。</span></div>`;
+
+  // 事件
+  el.querySelector("#gArch").addEventListener("change", e => { GROUNDS.archetype = e.target.value; GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
+  el.querySelector("#gReset").addEventListener("click", () => { GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
+  el.querySelectorAll("[data-glevel]").forEach(x => x.addEventListener("input", e => { GROUNDS.level = Number(e.target.value); renderGrounds(); }));
+  el.querySelectorAll("[data-gbody]").forEach(x => x.addEventListener("input", e => { GROUNDS[e.target.dataset.gbody === "height" ? "height" : "weight"] = Number(e.target.value); renderGrounds(); }));
+  el.querySelectorAll("[data-gclub]").forEach(x => x.addEventListener("input", e => { GROUNDS.clubLevel = Number(e.target.value); renderGrounds(); }));
+  el.querySelectorAll("[data-gm]").forEach(b => b.addEventListener("click", e => {
+    const k = e.target.dataset.gm, d = Number(e.target.dataset.d);
+    const a = gAttrDef(k);
+    GROUNDS.targets[k] = Math.max(a.start, Math.min(a.cap, gTarget(k) + d));
+    renderGrounds();
+  }));
+  el.querySelectorAll("[data-gmast]").forEach(ch => ch.addEventListener("click", e => {
+    const k = e.target.dataset.gmast, req = Number(e.target.dataset.gmn);
+    GROUNDS.mastery[k] = GROUNDS.mastery[k] || {};
+    GROUNDS.mastery[k][req] = !GROUNDS.mastery[k][req];
+    renderGrounds();
+  }));
+  el.querySelectorAll("[data-gfac]").forEach(ch => ch.addEventListener("click", e => {
+    const id = e.target.dataset.gfac, lv = Number(e.target.dataset.gfl);
+    if (lv === 0) delete GROUNDS.facilities[id]; else GROUNDS.facilities[id] = lv;
+    renderGrounds();
+  }));
+}
+
+/* ---------------- 加点模拟器 end ---------------- */
+
 /* ---------------- App 版本更新 ---------------- */
 function initVersionBadge() {
   const el = $("#appVer");
@@ -705,5 +1004,6 @@ async function boot() {
   initSW();
   setTimeout(() => { try { checkAppUpdate(false); } catch (e) {} }, 800);
   initUpdateWatchers();
+  loadGroundsData();
 }
 boot();

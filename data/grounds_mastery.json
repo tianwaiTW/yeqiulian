@@ -1,0 +1,262 @@
+{
+ "data_version": "2026-12-14",
+ "source": "7FCLAB（社区实测，非 EA 官方）",
+ "rule": "原型精通：球员等级达到 Lv10 / Lv30 / Lv55 时各解锁一次可选加点；玩家有多少点就点多少，每个节点可自由选择是否投入。",
+ "levels": [
+  10,
+  30,
+  55
+ ],
+ "archetypes": {
+  "Shot Stopper": {
+   "zh": "射门拦截者",
+   "lv10": {
+    "gk_positioning": 1,
+    "gk_reflexes": 1
+   },
+   "lv30": {
+    "gk_reflexes": 2
+   },
+   "lv55": {
+    "gk_positioning": 1,
+    "gk_reflexes": 1
+   }
+  },
+  "Sweeper Keeper": {
+   "zh": "清道夫门将",
+   "lv10": {
+    "gk_handling": 1,
+    "gk_diving": 1
+   },
+   "lv30": {
+    "gk_diving": 2
+   },
+   "lv55": {
+    "gk_handling": 1,
+    "gk_diving": 1
+   }
+  },
+  "Progressor": {
+   "zh": "推进者",
+   "lv10": {
+    "long_pass": 1,
+    "stand_tackle": 1
+   },
+   "lv30": {
+    "stand_tackle": 2
+   },
+   "lv55": {
+    "long_pass": 1,
+    "stand_tackle": 1
+   }
+  },
+  "Boss": {
+   "zh": "霸王",
+   "lv10": {
+    "aggression": 1,
+    "strength": 1
+   },
+   "lv30": {
+    "strength": 2
+   },
+   "lv55": {
+    "aggression": 1,
+    "strength": 1
+   }
+  },
+  "Marauder": {
+   "zh": "掠夺者",
+   "lv10": {
+    "slide_tackle": 1,
+    "sprint_speed": 1
+   },
+   "lv30": {
+    "sprint_speed": 2
+   },
+   "lv55": {
+    "slide_tackle": 1,
+    "sprint_speed": 1
+   }
+  },
+  "Disruptor": {
+   "zh": "阻挠者",
+   "lv10": {
+    "stamina": 1,
+    "interceptions": 1
+   },
+   "lv30": {
+    "interceptions": 2
+   },
+   "lv55": {
+    "stamina": 1,
+    "interceptions": 1
+   }
+  },
+  "Recycler": {
+   "zh": "回收者",
+   "lv10": {
+    "def_awareness": 1,
+    "short_pass": 1
+   },
+   "lv30": {
+    "short_pass": 2
+   },
+   "lv55": {
+    "def_awareness": 1,
+    "short_pass": 1
+   }
+  },
+  "Maestro": {
+   "zh": "大师",
+   "lv10": {
+    "reactions": 1,
+    "ball_control": 1
+   },
+   "lv30": {
+    "ball_control": 2
+   },
+   "lv55": {
+    "reactions": 1,
+    "ball_control": 1
+   }
+  },
+  "Creator": {
+   "zh": "创造者",
+   "lv10": {
+    "fk_accuracy": 1,
+    "vision": 1
+   },
+   "lv30": {
+    "vision": 2
+   },
+   "lv55": {
+    "fk_accuracy": 1,
+    "vision": 1
+   }
+  },
+  "Spark": {
+   "zh": "星火",
+   "lv10": {
+    "crossing": 1,
+    "dribbling": 1
+   },
+   "lv30": {
+    "dribbling": 2
+   },
+   "lv55": {
+    "crossing": 1,
+    "dribbling": 1
+   }
+  },
+  "Magician": {
+   "zh": "魔术师",
+   "lv10": {
+    "curve": 1,
+    "acceleration": 1
+   },
+   "lv30": {
+    "acceleration": 2
+   },
+   "lv55": {
+    "curve": 1,
+    "acceleration": 1
+   }
+  },
+  "Finisher": {
+   "zh": "终结者",
+   "lv10": {
+    "composure": 1,
+    "finishing": 1
+   },
+   "lv30": {
+    "finishing": 2
+   },
+   "lv55": {
+    "composure": 1,
+    "finishing": 1
+   }
+  },
+  "Target": {
+   "zh": "支点",
+   "lv10": {
+    "balance": 1,
+    "jumping": 1
+   },
+   "lv30": {
+    "jumping": 2
+   },
+   "lv55": {
+    "balance": 1,
+    "jumping": 1
+   }
+  }
+ },
+ "groups": [
+  {
+   "id": "gk",
+   "label": "门将",
+   "items": [
+    "Shot Stopper",
+    "Sweeper Keeper"
+   ]
+  },
+  {
+   "id": "def",
+   "label": "后卫",
+   "items": [
+    "Progressor",
+    "Boss",
+    "Marauder"
+   ]
+  },
+  {
+   "id": "mid",
+   "label": "中场",
+   "items": [
+    "Disruptor",
+    "Recycler",
+    "Maestro",
+    "Creator"
+   ]
+  },
+  {
+   "id": "att",
+   "label": "前锋",
+   "items": [
+    "Spark",
+    "Magician",
+    "Finisher",
+    "Target"
+   ]
+  }
+ ],
+ "order": null,
+ "attr_short": {
+  "gk_positioning": "站位",
+  "gk_reflexes": "反应",
+  "gk_handling": "接球",
+  "gk_diving": "扑救",
+  "long_pass": "长传",
+  "stand_tackle": "抢断",
+  "aggression": "积极性",
+  "strength": "力量",
+  "slide_tackle": "滑铲",
+  "sprint_speed": "冲刺",
+  "stamina": "耐力",
+  "interceptions": "拦截",
+  "def_awareness": "防守",
+  "short_pass": "短传",
+  "reactions": "反应",
+  "ball_control": "控球",
+  "fk_accuracy": "任意球",
+  "vision": "视野",
+  "crossing": "传中",
+  "dribbling": "盘带",
+  "curve": "弧线",
+  "acceleration": "加速",
+  "composure": "沉着",
+  "finishing": "终结",
+  "balance": "平衡",
+  "jumping": "跳跃"
+ }
+}
