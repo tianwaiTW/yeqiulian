@@ -1,10 +1,8 @@
 {
- "versionCode": 18,
- "versionName": "1.17",
+ "versionCode": 19,
+ "versionName": "1.18",
  "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
  "notes": [
-  "加点模拟器：精通面板列出全部 13 个原型",
-  "- 每个原型右侧可单独设置其等级（Lv10/30/55 按各自等级解锁），不用来回切换原型",
-  "- 已投入的模板全局生效：其他原型的精通也会加到当前加点里"
+  "加点模拟器：精通面板去掉等级输入框，模板按钮直接点击投入/取消"
  ]
 }
