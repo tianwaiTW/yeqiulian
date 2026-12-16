@@ -12,6 +12,7 @@ const STATE = {
   meta: null, club: null, players: [], matches: [], playerMatches: [], ranking: null,
   view: "overview", compareSel: [], compareMode: "table", compareMetric: "rating",
   matchFilter: "all", playerFilter: "all", dataSource: "remote", offlineHint: "", matchWindow: "all",
+  playersMode: "list", leaderBoard: "goals",
 };
 
 const COLORS = ["#00c2ff", "#34d399", "#f59e0b", "#f472b6", "#a78bfa", "#fb7185", "#22d3ee"];
@@ -122,7 +123,7 @@ function switchView(v) {
   STATE.view = v;
   $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === v));
   $$(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
-  if (v === "compare") renderCompare();
+  if (v === "leaders") renderLeaders();
   if (v === "grounds") renderGrounds();
   fadeInActiveView();
 }
@@ -225,8 +226,16 @@ function renderOverview() {
     </div>
 
     <div class="card">
-      <h2>最近 5 场</h2>
-      <div>${(c.recent_5 || []).map(r => `<span class="badge ${r}">${r === "W" ? "胜" : r === "D" ? "平" : "负"}</span>`).join(" ")}</div>
+      ${(() => {
+        const lastN = STATE.matches.slice(-10);
+        const w = lastN.filter(m => m.result === "W").length, d = lastN.filter(m => m.result === "D").length, l = lastN.filter(m => m.result === "L").length;
+        let streak = 0; const tail = lastN[lastN.length - 1];
+        if (tail) { const r = tail.result; for (let i = lastN.length - 1; i >= 0 && lastN[i].result === r; i--) streak++; }
+        const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "场不败") : "";
+        return `<h2>近期状态 <span class="hint">（近 ${lastN.length} 场）</span></h2>
+        <div class="form-strip">${lastN.map(m => `<span class="form-sq ${m.result}" title="${esc(m.date_bj)} ${esc(m.opponent)} ${m.score_for}-${m.score_against}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>`).join("")}</div>
+        <div class="hint">${w}胜${d}平${l}负${streakTxt ? " · " + streakTxt : ""}</div>`;
+      })()}
     </div>
 
     <div class="card">
@@ -385,7 +394,17 @@ function posCn(p) { return p === "forward" ? "前锋" : p === "midfielder" ? "�
 /* ---------------- 球员 ---------------- */
 function renderPlayers() {
   const el = $("#view-players");
-  el.innerHTML = STATE.players.map(p => `
+  el.innerHTML = `<div class="chips">
+    ${[["list", "列表"], ["compare", "对比"], ["radar", "雷达"]].map(([k, l]) => `<span class="chip ${STATE.playersMode === k ? "on" : ""}" data-pm="${k}">${l}</span>`).join("")}
+  </div><div id="playersBody"></div>`;
+  el.querySelectorAll("[data-pm]").forEach(c => c.addEventListener("click", () => { STATE.playersMode = c.dataset.pm; renderPlayers(); }));
+  const body = $("#playersBody");
+  if (STATE.playersMode === "compare") renderCompareInto(body);
+  else if (STATE.playersMode === "radar") renderRadars(body);
+  else renderPlayerList(body);
+}
+function renderPlayerList(body) {
+  body.innerHTML = STATE.players.map(p => `
     <div class="card player-card" data-name="${esc(p.name)}">
       <div class="player-head">
         <div class="avatar">${esc(p.name).slice(0, 2).toUpperCase()}</div>
@@ -401,7 +420,7 @@ function renderPlayers() {
         <div><div class="num">${p.season.power_score}</div><div class="lbl">Power</div></div>
       </div>
     </div>`).join("");
-  el.querySelectorAll(".player-card").forEach(c => c.addEventListener("click", () => openPlayer(c.dataset.name)));
+  body.querySelectorAll(".player-card").forEach(c => c.addEventListener("click", () => openPlayer(c.dataset.name)));
 }
 
 function openPlayer(name) {
@@ -492,8 +511,8 @@ const TABLE_METRICS = [
   ["Power", p => p.season.power_score, v => v],
 ];
 
-function renderCompare() {
-  const el = $("#view-compare");
+function renderCompareInto(body) {
+  const el = body;
   el.innerHTML = `
     <div class="card">
       <h2>选择球员（≥2）</h2>
@@ -507,9 +526,9 @@ function renderCompare() {
   el.querySelectorAll(".chip[data-c]").forEach(ch => ch.addEventListener("click", () => {
     const n = ch.dataset.c; const i = STATE.compareSel.indexOf(n);
     if (i >= 0) STATE.compareSel.splice(i, 1); else STATE.compareSel.push(n);
-    renderCompare();
+    renderPlayers();
   }));
-  el.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { STATE.compareMode = b.dataset.m; renderCompare(); }));
+  el.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { STATE.compareMode = b.dataset.m; renderPlayers(); }));
   renderCompareBody();
 }
 
@@ -604,7 +623,7 @@ async function refresh() {
   } catch (e) { $("#lastUpdated").textContent = "刷新失败，展示上次数据"; console.error(e); }
   finally { btn.style.opacity = "1"; btn.classList.remove("spinning"); }
 }
-function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (STATE.view === "compare") renderCompare(); else switchView(STATE.view); }
+function renderAll() { renderOverview(); renderMatches(); renderPlayers(); switchView(STATE.view); }
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 
 /* ---------------- 加点模拟器（The Grounds） ---------------- */
@@ -779,6 +798,99 @@ function gLightUpdate(kind, value) {
     if (fs) fs.textContent = Object.keys(GROUNDS.facilities || {}).filter(k => GROUNDS.facilities[k]).length + " 项已选 · 费用 " + budget + "M";
     return;
   }
+}
+
+/* ---------------- 球员雷达图 ---------------- */
+function playerRadarVals(name) {
+  const rows = STATE.playerMatches.filter(x => x.player === name);
+  const n = rows.length; if (!n) return null;
+  const mins = rows.reduce((s, r) => s + (Number(r.minutes) || 0), 0) || 1;
+  const g = rows.reduce((s, r) => s + (Number(r.goals) || 0), 0);
+  const a = rows.reduce((s, r) => s + (Number(r.assists) || 0), 0);
+  const g90 = g / (mins / 90), a90 = a / (mins / 90);
+  const rating = rows.reduce((s, r) => s + (Number(r.rating) || 0) * (Number(r.minutes) || 0), 0) / mins;
+  const pass = rows.reduce((s, r) => s + (Number(r.pass_pct) || 0), 0) / n;
+  const tk = rows.reduce((s, r) => s + (Number(r.tackle_pct) || 0), 0) / n;
+  const wins = rows.filter(r => r.result === "W").length;
+  return [
+    { label: "评分", value: Math.min(100, rating * 10), disp: fmt(rating) },
+    { label: "进球", value: Math.min(100, g90 / 1.5 * 100), disp: fmt(g90, 2) + "/90" },
+    { label: "助攻", value: Math.min(100, a90 / 1.0 * 100), disp: fmt(a90, 2) + "/90" },
+    { label: "传球", value: pass, disp: (Math.round(pass * 10) / 10) + "%" },
+    { label: "抢断", value: tk, disp: (Math.round(tk * 10) / 10) + "%" },
+    { label: "胜率", value: n ? wins / n * 100 : 0, disp: (Math.round((n ? wins / n * 100 : 0) * 10) / 10) + "%" },
+  ];
+}
+function radarSvg(vals, size) {
+  const cx = size / 2, cy = size / 2, R = size / 2 - 34;
+  const pt = (i, f) => { const ang = -Math.PI / 2 + i * Math.PI / 3; return (cx + Math.cos(ang) * R * f).toFixed(1) + "," + (cy + Math.sin(ang) * R * f).toFixed(1); };
+  const grid = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${vals.map((v, i) => pt(i, f)).join(" ")}" fill="none" stroke="var(--border)" stroke-width="1"/>`).join("");
+  const area = vals.map((v, i) => pt(i, Math.max(0.02, v.value / 100))).join(" ");
+  const dots = vals.map((v, i) => { const [x, y] = pt(i, Math.max(0.02, v.value / 100)).split(","); return `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--accent)"/>`; }).join("");
+  const labels = vals.map((v, i) => { const ang = -Math.PI / 2 + i * Math.PI / 3; const lx = cx + Math.cos(ang) * (R + 24), ly = cy + Math.sin(ang) * (R + 24); return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--text2)">${esc(v.label)} ${esc(v.disp)}</text>`; }).join("");
+  return `<svg viewBox="0 0 ${size} ${size}" style="width:100%;max-width:250px;display:block;margin:0 auto">${grid}<polygon points="${area}" fill="rgba(56,189,248,.25)" stroke="var(--accent)" stroke-width="1.6"/>${dots}${labels}</svg>`;
+}
+function renderRadars(body) {
+  body.innerHTML = STATE.players.map(p => {
+    const vals = playerRadarVals(p.name);
+    return `<div class="radar-card">
+      <div class="radar-head"><b>${esc(p.name)}</b><span class="hint">${esc(p.position)} · 出场 ${STATE.playerMatches.filter(x => x.player === p.name).length} 场</span></div>
+      ${vals ? radarSvg(vals, 240) : `<div class="empty">暂无数据</div>`}
+    </div>`;
+  }).join("") + `<div class="hint">口径：评分×10；进球/助攻按每90分钟折算（上限1.5/1.0）；传球、抢断为成功率；胜率为出场场次胜率。</div>`;
+}
+
+/* ---------------- 榜单 ---------------- */
+function leaderAgg(player) {
+  const rows = STATE.playerMatches.filter(x => x.player === player);
+  const n = rows.length;
+  if (!n) return null;
+  const mins = rows.reduce((s, r) => s + (Number(r.minutes) || 0), 0) || 1;
+  return {
+    n, mins,
+    goals: rows.reduce((s, r) => s + (Number(r.goals) || 0), 0),
+    assists: rows.reduce((s, r) => s + (Number(r.assists) || 0), 0),
+    mom: rows.filter(r => r.mom).length,
+    rating: rows.reduce((s, r) => s + (Number(r.rating) || 0) * (Number(r.minutes) || 0), 0) / mins,
+    wins: rows.filter(r => r.result === "W").length,
+    draws: rows.filter(r => r.result === "D").length,
+    losses: rows.filter(r => r.result === "L").length,
+  };
+}
+function renderLeaders() {
+  const el = $("#view-leaders");
+  const boards = [["goals", "进球榜"], ["assists", "助攻榜"], ["mom", "MOTM榜"], ["rating", "评分榜"], ["winrate", "胜率榜"], ["apps", "出场榜"]];
+  const agg = STATE.players.map(p => ({ p, a: leaderAgg(p.name) })).filter(x => x.a);
+  const sorters = {
+    goals: (x, y) => y.a.goals - x.a.goals || y.a.assists - x.a.assists,
+    assists: (x, y) => y.a.assists - x.a.assists || y.a.goals - x.a.goals,
+    mom: (x, y) => y.a.mom - x.a.mom,
+    rating: (x, y) => y.a.rating - x.a.rating,
+    winrate: (x, y) => (y.a.wins / y.a.n) - (x.a.wins / x.a.n),
+    apps: (x, y) => y.a.n - x.a.n,
+  };
+  const rows = [...agg].sort(sorters[STATE.leaderBoard]);
+  el.innerHTML = `
+    <div class="chips">${boards.map(([k, l]) => `<span class="chip ${STATE.leaderBoard === k ? "on" : ""}" data-lb="${k}">${l}</span>`).join("")}</div>
+    <div class="card">
+      ${rows.map((x, i) => {
+        const a = x.a;
+        let val = "", sub = "";
+        if (STATE.leaderBoard === "goals") { val = a.goals + " 球"; sub = "场均 " + fmt(a.goals / (a.mins / 90), 2) + "/90 · " + a.assists + " 助"; }
+        else if (STATE.leaderBoard === "assists") { val = a.assists + " 助"; sub = "场均 " + fmt(a.assists / (a.mins / 90), 2) + "/90 · " + a.goals + " 球"; }
+        else if (STATE.leaderBoard === "mom") { val = a.mom + " 次"; sub = "出场 " + a.n + " 场"; }
+        else if (STATE.leaderBoard === "rating") { val = fmt(a.rating); sub = "按分钟加权 · 出场 " + a.n + " 场"; }
+        else if (STATE.leaderBoard === "winrate") { val = pct(a.wins / a.n * 100); sub = a.wins + "胜" + a.draws + "平" + a.losses + "负"; }
+        else { val = a.n + " 场"; sub = "共 " + Math.round(a.mins) + " 分钟"; }
+        return `<div class="lead-row">
+          <div class="lead-num ${i === 0 ? "gold" : ""}">${i + 1}</div>
+          <div class="lead-name">${esc(x.p.name)}<div class="hint">${esc(x.p.position)} · ${esc(x.p.pro_name)}</div></div>
+          <div style="text-align:right"><div class="lead-val">${val}</div><div class="lead-sub">${sub}</div></div>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="hint" style="padding:0 4px">榜单基于归档逐场数据实时计算；评分榜按出场分钟加权。</div>`;
+  el.querySelectorAll("[data-lb]").forEach(c => c.addEventListener("click", () => { STATE.leaderBoard = c.dataset.lb; renderLeaders(); }));
 }
 
 function renderGrounds() {

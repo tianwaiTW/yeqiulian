@@ -195,3 +195,18 @@ details.g-fold > summary { cursor:pointer; font-size:13px; color:var(--accent); 
 /* ---- 自动战报 ---- */
 .report-card { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
 .report-text { font-size: 13px; line-height: 1.75; color: var(--text); word-break: break-word; }
+
+/* ---- 近期状态条 ---- */
+.form-strip { display:flex; gap:5px; flex-wrap:wrap; margin:4px 0 6px; }
+.form-sq { width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#00131f; }
+.form-sq.W { background:var(--win); } .form-sq.D { background:var(--tie, #eab308); } .form-sq.L { background:var(--loss); }
+/* ---- 榜单 ---- */
+.lead-row { display:flex; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px dashed var(--border); }
+.lead-num { width:26px; height:26px; border-radius:50%; background:var(--card2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+.lead-num.gold { background:linear-gradient(135deg,#f5d05e,#b8860b); color:#1a1200; border:none; }
+.lead-name { flex:1; font-weight:600; font-size:14px; }
+.lead-val { font-weight:800; font-size:16px; }
+.lead-sub { font-size:10.5px; color:var(--text2); text-align:right; }
+/* ---- 雷达图卡片 ---- */
+.radar-card { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; }
+.radar-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
