@@ -801,7 +801,7 @@ function gLightUpdate(kind, value) {
 }
 
 /* ---------------- 球员雷达图 ---------------- */
-function playerRadarVals(name) {
+function rawRadarVals(name) {
   const rows = STATE.playerMatches.filter(x => x.player === name);
   const n = rows.length; if (!n) return null;
   const mins = rows.reduce((s, r) => s + (Number(r.minutes) || 0), 0) || 1;
@@ -813,31 +813,47 @@ function playerRadarVals(name) {
   const tk = rows.reduce((s, r) => s + (Number(r.tackle_pct) || 0), 0) / n;
   const wins = rows.filter(r => r.result === "W").length;
   return [
-    { label: "评分", value: Math.min(100, rating * 10), disp: fmt(rating) },
-    { label: "进球", value: Math.min(100, g90 / 1.5 * 100), disp: fmt(g90, 2) + "/90" },
-    { label: "助攻", value: Math.min(100, a90 / 1.0 * 100), disp: fmt(a90, 2) + "/90" },
-    { label: "传球", value: pass, disp: (Math.round(pass * 10) / 10) + "%" },
-    { label: "抢断", value: tk, disp: (Math.round(tk * 10) / 10) + "%" },
-    { label: "胜率", value: n ? wins / n * 100 : 0, disp: (Math.round((n ? wins / n * 100 : 0) * 10) / 10) + "%" },
+    { label: "评分", raw: Math.min(100, rating * 10), disp: fmt(rating) },
+    { label: "进球", raw: Math.min(100, g90 / 1.5 * 100), disp: fmt(g90, 2) + "/90" },
+    { label: "助攻", raw: Math.min(100, a90 / 1.0 * 100), disp: fmt(a90, 2) + "/90" },
+    { label: "传球", raw: pass, disp: (Math.round(pass * 10) / 10) + "%" },
+    { label: "抢断", raw: tk, disp: (Math.round(tk * 10) / 10) + "%" },
+    { label: "胜率", raw: n ? wins / n * 100 : 0, disp: (Math.round((n ? wins / n * 100 : 0) * 10) / 10) + "%" },
   ];
+}
+function buildRadars() {
+  const raws = STATE.players.map(p => ({ p, v: rawRadarVals(p.name) })).filter(x => x.v);
+  if (!raws.length) return [];
+  const dims = raws[0].v.map((_, i) => {
+    const arr = raws.map(r => r.v[i].raw);
+    const mean = arr.reduce((s, x) => s + x, 0) / arr.length;
+    const maxDev = Math.max(...arr.map(x => Math.abs(x - mean)), 0.0001);
+    return { mean, maxDev };
+  });
+  return raws.map(r => ({
+    p: r.p,
+    vals: r.v.map((d, i) => ({
+      label: d.label, disp: d.disp,
+      value: Math.max(0, Math.min(100, 50 + (d.raw - dims[i].mean) / dims[i].maxDev * 50)),
+    })),
+  }));
 }
 function radarSvg(vals, size) {
   const cx = size / 2, cy = size / 2, R = size / 2 - 34;
   const pt = (i, f) => { const ang = -Math.PI / 2 + i * Math.PI / 3; return (cx + Math.cos(ang) * R * f).toFixed(1) + "," + (cy + Math.sin(ang) * R * f).toFixed(1); };
-  const grid = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${vals.map((v, i) => pt(i, f)).join(" ")}" fill="none" stroke="var(--border)" stroke-width="1"/>`).join("");
+  const grid = [0.25, 0.75, 1].map(f => `<polygon points="${vals.map((v, i) => pt(i, f)).join(" ")}" fill="none" stroke="var(--border)" stroke-width="1"/>`).join("");
+  const refRing = `<polygon points="${vals.map((v, i) => pt(i, 0.5)).join(" ")}" fill="none" stroke="var(--text2)" stroke-width="1.1" stroke-dasharray="4 3"/>`;
   const area = vals.map((v, i) => pt(i, Math.max(0.02, v.value / 100))).join(" ");
   const dots = vals.map((v, i) => { const [x, y] = pt(i, Math.max(0.02, v.value / 100)).split(","); return `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--accent)"/>`; }).join("");
   const labels = vals.map((v, i) => { const ang = -Math.PI / 2 + i * Math.PI / 3; const lx = cx + Math.cos(ang) * (R + 24), ly = cy + Math.sin(ang) * (R + 24); return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--text2)">${esc(v.label)} ${esc(v.disp)}</text>`; }).join("");
-  return `<svg viewBox="0 0 ${size} ${size}" style="width:100%;max-width:250px;display:block;margin:0 auto">${grid}<polygon points="${area}" fill="rgba(56,189,248,.25)" stroke="var(--accent)" stroke-width="1.6"/>${dots}${labels}</svg>`;
+  return `<svg viewBox="0 0 ${size} ${size}" style="width:100%;max-width:250px;display:block;margin:0 auto">${grid}${refRing}<polygon points="${area}" fill="rgba(56,189,248,.25)" stroke="var(--accent)" stroke-width="1.6"/>${dots}${labels}</svg>`;
 }
 function renderRadars(body) {
-  body.innerHTML = STATE.players.map(p => {
-    const vals = playerRadarVals(p.name);
-    return `<div class="radar-card">
-      <div class="radar-head"><b>${esc(p.name)}</b><span class="hint">${esc(p.position)} · 出场 ${STATE.playerMatches.filter(x => x.player === p.name).length} 场</span></div>
-      ${vals ? radarSvg(vals, 240) : `<div class="empty">暂无数据</div>`}
-    </div>`;
-  }).join("") + `<div class="hint">口径：评分×10；进球/助攻按每90分钟折算（上限1.5/1.0）；传球、抢断为成功率；胜率为出场场次胜率。</div>`;
+  const data = buildRadars();
+  body.innerHTML = data.map(x => `<div class="radar-card">
+      <div class="radar-head"><b>${esc(x.p.name)}</b><span class="hint">${esc(x.p.position)} · 出场 ${STATE.playerMatches.filter(m => m.player === x.p.name).length} 场</span></div>
+      ${radarSvg(x.vals, 240)}
+    </div>`).join("") + `<div class="hint">图形以队内平均值为基准：虚线六边形＝队内均值（50%环），比均值高向外凸、低向内凹，队友间差异一眼可见。实际数值见各轴标签（评分×10；进球/助攻为每90分钟；传球、抢断、胜率为%）。</div>`;
 }
 
 /* ---------------- 榜单 ---------------- */
