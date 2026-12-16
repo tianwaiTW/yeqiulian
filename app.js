@@ -230,6 +230,10 @@ function renderOverview() {
     </div>
 
     <div class="card">
+      ${(() => { const lm = STATE.matches[STATE.matches.length - 1]; const lp = STATE.playerMatches.filter(x => x.match_id === lm.match_id); return reportCardHtml(lm, lp); })()}
+    </div>
+
+    <div class="card">
       <h2>球员综合排名 <span class="hint">（随数据自动更新）</span></h2>
       <div class="rank-list">${(STATE.ranking.ranking || []).map((r, i) => `
         <div class="rank-row">
@@ -253,6 +257,7 @@ function renderOverview() {
     STATE.matchWindow = ch.dataset.win;
     renderOverview();
   }));
+  bindCopyReport(el);
   const chk = el.querySelector("#btnCheckUpdate");
   if (chk) chk.addEventListener("click", () => checkAppUpdate(true));
 }
@@ -286,6 +291,68 @@ function renderMatches() {
   el.querySelectorAll(".match-row").forEach(row => row.addEventListener("click", e => { if (e.target.closest(".chip")) return; toggleMatchDetail(row.dataset.id); }));
 }
 
+/* ---------------- 自动战报 ---------------- */
+function genMatchReportLines(m, pl) {
+  const L = [];
+  const verb = m.result === "W" ? "战胜" : m.result === "D" ? "战平" : "不敌";
+  L.push(`【${m.date_bj} · ${m.match_type}】野球连 ${m.score_for}:${m.score_against} ${verb} ${m.opponent}。`);
+  L.push(`全队控球率 ${pct(m.possession_pct)}，传球成功率 ${pct(m.pass_pct)}（对手 ${pct(m.opp_pass_pct)}），射门 ${m.shots_for} 次（转化率 ${pct(m.shot_conv_pct)}）。`);
+  const scorers = pl.filter(p => (p.goals || 0) > 0).map(p => `${p.player}（${p.goals}球${p.assists ? "，" + p.assists + "助攻" : ""}）`);
+  if (scorers.length) L.push(`进球：${scorers.join("、")}。`);
+  const mom = pl.filter(p => p.mom).map(p => p.player);
+  if (mom.length) L.push(`本场最佳：${mom.join("、")}。`);
+  const rated = pl.filter(p => p.rating != null);
+  if (rated.length) {
+    const best = rated.reduce((a, b) => (Number(b.rating) > Number(a.rating) ? b : a));
+    L.push(`全队最高评分 ${best.player}（${fmt(best.rating)}）。`);
+  }
+  if (Number(m.score_against) === 0) L.push("后防线完成零封，防守端表现出色。");
+  if (Number(m.possession_pct) >= 60) L.push("球队牢牢掌控比赛节奏。");
+  if (pl.some(p => (p.goals || 0) >= 3)) L.push("上演帽子戏法！");
+  if (m.result === "L" && Math.abs(Number(m.goal_diff)) === 1) L.push("一球惜败，把握机会能力有待提升。");
+  if (m.result === "W" && Number(m.goal_diff) >= 3) L.push("一场大胜，进攻端多点开花。");
+  if (m.result === "D") L.push("双方势均力敌，握手言和。");
+  const idx = STATE.matches.findIndex(x => x.match_id === m.match_id);
+  const recent = STATE.matches.slice(Math.max(0, idx - 4), idx + 1).map(x => x.result);
+  const w = recent.filter(r => r === "W").length, d = recent.filter(r => r === "D").length, l = recent.filter(r => r === "L").length;
+  L.push(`近5场 ${w}胜${d}平${l}负。`);
+  return L;
+}
+function reportCardHtml(m, pl) {
+  if (!m) return `<div class="empty">暂无比赛数据</div>`;
+  const lines = genMatchReportLines(m, pl);
+  return `<div class="report-card">
+    <div class="g-sec-head" style="margin-bottom:4px"><b style="font-size:13px">赛后战报 · ${esc(m.date_bj)} ${esc(m.match_type)} · ${esc(m.opponent)} ${m.score_for}:${m.score_against}</b>
+      <span class="chip" data-copyreport="${esc(m.match_id)}">复制战报</span></div>
+    <div class="report-text">${lines.map(l => esc(l)).join("<br>")}</div>
+  </div>`;
+}
+function fallbackCopy(text, done) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    done();
+  } catch (e) {}
+}
+function copyText(text, tipEl) {
+  const done = () => { if (tipEl) { const o = tipEl.textContent; tipEl.textContent = "已复制"; setTimeout(() => { tipEl.textContent = o; }, 1500); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function bindCopyReport(scopeEl) {
+  scopeEl.querySelectorAll("[data-copyreport]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const id = e.target.dataset.copyreport;
+    const m = STATE.matches.find(x => x.match_id === id);
+    const pl = STATE.playerMatches.filter(x => x.match_id === id);
+    if (m) copyText(genMatchReportLines(m, pl).join("\n"), e.target);
+  }));
+}
+
 function toggleMatchDetail(id) {
   const box = $("#md-" + id);
   if (!box) return;
@@ -294,6 +361,7 @@ function toggleMatchDetail(id) {
   const m = STATE.matches.find(x => x.match_id === id);
   const pl = STATE.playerMatches.filter(x => x.match_id === id);
   box.innerHTML = `
+    ${reportCardHtml(m, pl)}
     <h3>球队数据</h3>
     <div class="table-scroll"><table><tbody>
       <tr><td>控球率</td><td>${pct(m.possession_pct)}</td></tr>

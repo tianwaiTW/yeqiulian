@@ -191,3 +191,7 @@ details.g-fold > summary { cursor:pointer; font-size:13px; color:var(--accent); 
 @keyframes spin { to { transform: rotate(360deg); } }
 .fade-in { animation: fadeIn .28s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* ---- 自动战报 ---- */
+.report-card { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.report-text { font-size: 13px; line-height: 1.75; color: var(--text); word-break: break-word; }
