@@ -539,7 +539,7 @@ function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (S
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 
 /* ---------------- 加点模拟器（The Grounds） ---------------- */
-const GROUNDS = { archetype: null, level: 55, targets: {}, mastery: {}, height: null, weight: null, facilities: {}, clubLevel: 10, folds: { body: false, mastery: true, facilities: false, playstyles: true } };
+const GROUNDS = { archetype: null, level: 55, targets: {}, mastery: {}, height: null, weight: null, facilities: {}, clubLevel: 10, showBonus: true, folds: { body: false, mastery: true, facilities: false, playstyles: true } };
 
 const G = () => STATE.grounds || null;
 const gArchetype = () => { const g = G(); return g ? (g.archetypes || []).find(a => a.key === GROUNDS.archetype) : null; };
@@ -622,6 +622,12 @@ function gFacilityBonus() {
   }
   return out;
 }
+function gShown(key) {
+  const v = gAttrValues(key);
+  if (!v) return 0;
+  return GROUNDS.showBonus ? v.match : v.base;
+}
+
 function gAttrValues(key) {
   const a = gAttrDef(key); if (!a) return null;
   const base = gTarget(key);
@@ -653,8 +659,7 @@ function gPlaystatuses() {
     if (reqs.some(([k]) => !attrs[k])) continue; // 该原型不适用
     let ok = true, worst = null;
     for (const [k, min] of reqs) {
-      const v = gAttrValues(k);
-      const diff = (v ? v.match : 0) - Number(min);
+      const diff = gShown(k) - Number(min);
       if (diff < 0) { ok = false; if (!worst || diff < worst.diff) worst = { k, min, diff }; }
     }
     out.push({ p, ok, worst });
@@ -737,13 +742,15 @@ function renderGrounds() {
     for (const k of present) {
       const cu = (costOf.attributes || {})[k] || {};
       const v = gAttrValues(k);
-      const over = v.overflow > 0;
+      const over = GROUNDS.showBonus && v.overflow > 0;
+      const leftVal = GROUNDS.showBonus ? v.base : attrs[k].start;
+      const rightVal = GROUNDS.showBonus ? v.match : v.base;
       rows += `<div class="g-attr-row">
         <div class="g-attr-name">${esc(gAttrZh(k))}<div class="g-tier-tag ${tierCls[cu.tier] || ""}">${esc(cu.displayTier || "")}</div></div>
         <button class="g-btn" data-gm="${k}" data-d="-1" ${gTarget(k) <= attrs[k].start || gRefund(k) <= 0 ? "disabled" : ""}>−</button>
-        <div class="g-attr-val">${v.base}${over ? '<span style="color:var(--loss)">⚠</span>' : ""}</div>
+        <div class="g-attr-val">${leftVal}${over ? '<span style="color:var(--loss)">⚠</span>' : ""}</div>
         <div class="g-attr-arrow">→</div>
-        <div class="g-attr-val">${v.match}</div>
+        <div class="g-attr-val">${rightVal}</div>
         <button class="g-btn" data-gm="${k}" data-d="1" ${gTarget(k) >= attrs[k].cap || left < gPointCost(k) ? "disabled" : ""}>＋</button>
         <div class="g-row-foot">${gPointCost(k) > 0 ? "+1需" + gPointCost(k) + "AP" : ""}</div>
       </div>`;
@@ -812,7 +819,7 @@ function renderGrounds() {
   const psSec = `<details class="g-fold" id="gfold-playstyles" ${GROUNDS.folds.playstyles ? "open" : ""}><summary>比赛风格（数值影响解锁）</summary>
     ${ps.map(x => {
       if (x.ok) return `<div class="kv"><span class="k">${esc(x.p.zh || x.p.name)} <span class="g-badge-ok">已解锁</span></span><span class="v">${Object.entries(x.p.requirements || {}).map(([k, v]) => esc(gAttrZh(k)) + "≥" + v).join(" · ")}</span></div>`;
-      return `<div class="kv"><span class="k">${esc(x.p.zh || x.p.name)} <span class="g-badge-no">还差${x.worst.min - (gAttrValues(x.worst.k) ? gAttrValues(x.worst.k).match : 0)}</span></span><span class="v">${esc(gAttrZh(x.worst.k))} ${gAttrValues(x.worst.k) ? gAttrValues(x.worst.k).match : 0}/${x.worst.min}</span></div>`;
+      return `<div class="kv"><span class="k">${esc(x.p.zh || x.p.name)} <span class="g-badge-no">还差${x.worst.min - gShown(x.worst.k)}</span></span><span class="v">${esc(gAttrZh(x.worst.k))} ${gShown(x.worst.k)}/${x.worst.min}</span></div>`;
     }).join("")}
   </details>`;
 
@@ -837,9 +844,11 @@ function renderGrounds() {
     </div>
 
     <div class="card">
-      <h2>属性加点 <span class="hint">（左＝修正前 · 右＝修正后）</span></h2>
+      <div class="g-sec-head"><h2 style="margin:0">属性加点 <span class="hint">（${GROUNDS.showBonus ? "左＝加完点 · 右＝加成后" : "左＝原始 · 右＝加完点"}）</span></h2>
+        <span class="chip" id="gBonusToggle">${GROUNDS.showBonus ? "加成显示：开" : "加成显示：关"}</span>
+      </div>
       ${rows}
-      <div class="hint" style="margin-top:6px">档位：<span class="tier-high">高价</span> <span class="tier-medium">中价</span> <span class="tier-low">低价</span> <span class="tier-discount">折扣</span>；⚠=达到原型上限（溢出）</div>
+      <div class="hint" style="margin-top:6px">档位：<span class="tier-high">高价</span> <span class="tier-medium">中价</span> <span class="tier-low">低价</span> <span class="tier-discount">折扣</span>；⚠=达到原型上限（溢出）。“加成显示：开”＝计入精通/身高体重/设施；“关”＝只看原始与加点数值。</div>
     </div>
 
     <div class="card">${bodySec}</div>
@@ -852,6 +861,8 @@ function renderGrounds() {
   // 事件
   el.querySelector("#gArch").addEventListener("change", e => { GROUNDS.archetype = e.target.value; GROUNDS.targets = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; /* 精通投资保留：全原型共享 */ renderGrounds(); });
   el.querySelector("#gReset").addEventListener("click", () => { GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
+  const bt = el.querySelector("#gBonusToggle");
+  if (bt) bt.addEventListener("click", () => { GROUNDS.showBonus = !GROUNDS.showBonus; renderGrounds(); });
   el.querySelectorAll("[data-glevel]").forEach(x => {
     x.addEventListener("input", e => gLightUpdate("level", Number(e.target.value)));
     x.addEventListener("change", () => renderGrounds());
