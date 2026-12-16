@@ -124,6 +124,7 @@ function switchView(v) {
   $$(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
   if (v === "compare") renderCompare();
   if (v === "grounds") renderGrounds();
+  fadeInActiveView();
 }
 function initTabs() { $$(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view))); }
 
@@ -519,7 +520,7 @@ function drawChart(sel) {
 
 /* ---------------- 刷新 & SW ---------------- */
 async function refresh() {
-  const btn = $("#btnRefresh"); btn.style.opacity = ".4";
+  const btn = $("#btnRefresh"); btn.style.opacity = ".4"; btn.classList.add("spinning");
   try {
     if (SAME_ORIGIN) {
       applyData(await fetchAll(REMOTE_BASE), "remote"); renderAll();
@@ -533,7 +534,7 @@ async function refresh() {
       }
     }
   } catch (e) { $("#lastUpdated").textContent = "刷新失败，展示上次数据"; console.error(e); }
-  finally { btn.style.opacity = "1"; }
+  finally { btn.style.opacity = "1"; btn.classList.remove("spinning"); }
 }
 function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (STATE.view === "compare") renderCompare(); else switchView(STATE.view); }
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
@@ -679,7 +680,7 @@ async function loadGroundsData() {
     }
     STATE.grounds = out;
     if (!GROUNDS.archetype) GROUNDS.archetype = (out.archetypes || [])[0] ? out.archetypes[0].key : null;
-    if (STATE.view === "grounds") renderGrounds();
+    if (STATE.view === "grounds") { renderGrounds(); fadeInActiveView(); }
   } catch (e) { console.error("[grounds] 数据加载失败", e); }
 }
 
@@ -909,6 +910,35 @@ function renderGrounds() {
 
 /* ---------------- 加点模拟器 end ---------------- */
 
+/* ---------------- 骨架屏与动效 ---------------- */
+function skelOverview() {
+  const nums = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px">' + '<div class="skel skel-num"></div>'.repeat(4) + '</div>';
+  return `<div class="card"><div class="skel skel-line" style="width:42%"></div>${nums}<div class="skel skel-line" style="width:72%"></div><div class="skel skel-line" style="width:56%"></div></div>
+    <div class="card"><div class="skel skel-line" style="width:42%"></div>${nums}<div class="skel skel-line" style="width:82%"></div><div class="skel skel-line" style="width:62%"></div></div>
+    <div class="card"><div class="skel skel-line" style="width:42%"></div>${'<div class="skel skel-line" style="width:94%"></div>'.repeat(4)}</div>`;
+}
+function skelList() {
+  return Array.from({ length: 6 }).map(() => `<div class="card"><div class="skel skel-line" style="width:55%"></div><div class="skel skel-line" style="width:34%"></div></div>`).join("");
+}
+function skelGrounds() {
+  return `<div class="card"><div class="skel skel-line" style="width:46%"></div><div class="skel skel-line" style="width:76%"></div><div class="skel skel-line" style="width:58%"></div></div>
+    <div class="card">${'<div class="skel skel-line" style="width:92%"></div>'.repeat(10)}</div>`;
+}
+function showSkeletons() {
+  const map = { overview: skelOverview(), matches: skelList(), players: skelList(), grounds: skelGrounds() };
+  for (const [k, html] of Object.entries(map)) {
+    const el = $("#view-" + k);
+    if (el) el.innerHTML = html;
+  }
+}
+function fadeInActiveView() {
+  const v = document.querySelector(".view.active");
+  if (!v) return;
+  v.classList.remove("fade-in");
+  void v.offsetWidth;
+  v.classList.add("fade-in");
+}
+
 /* ---------------- App 版本更新 ---------------- */
 function initVersionBadge() {
   const el = $("#appVer");
@@ -1073,6 +1103,7 @@ async function boot() {
   initTheme(); initTabs(); applySafeAreaTop(); initVersionBadge();
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
   $("#btnRefresh").addEventListener("click", refresh);
+  showSkeletons();
   try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "数据加载失败"; console.error(e); }
   initSW();
   setTimeout(() => { try { checkAppUpdate(false); } catch (e) {} }, 800);
