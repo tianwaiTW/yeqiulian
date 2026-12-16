@@ -1,10 +1,10 @@
 {
- "versionCode": 20,
- "versionName": "1.19",
+ "versionCode": 21,
+ "versionName": "1.20",
  "apkUrl": "https://tianwaitw.github.io/yeqiulian/yequilian.apk",
  "notes": [
-  "加点模拟器：精通勾选改为级联",
-  "- 勾选 Lv55 自动带上 Lv10/Lv30，无需重复点击",
-  "- 取消 Lv10 连带取消 Lv30/Lv55"
+  "加点模拟器：展开/收起状态修复",
+  "- 点击俱乐部设施等区块内的按钮不再导致该区块自动收回",
+  "- 各折叠区块记住展开/收起状态"
  ]
 }

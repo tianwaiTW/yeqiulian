@@ -539,7 +539,7 @@ function renderAll() { renderOverview(); renderMatches(); renderPlayers(); if (S
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
 
 /* ---------------- 加点模拟器（The Grounds） ---------------- */
-const GROUNDS = { archetype: null, level: 55, targets: {}, mastery: {}, height: null, weight: null, facilities: {}, clubLevel: 10 };
+const GROUNDS = { archetype: null, level: 55, targets: {}, mastery: {}, height: null, weight: null, facilities: {}, clubLevel: 10, folds: { body: false, mastery: true, facilities: false, playstyles: true } };
 
 const G = () => STATE.grounds || null;
 const gArchetype = () => { const g = G(); return g ? (g.archetypes || []).find(a => a.key === GROUNDS.archetype) : null; };
@@ -755,7 +755,7 @@ function renderGrounds() {
   let bodySec = "";
   if (r) {
     if (GROUNDS.height == null) { GROUNDS.height = r.hDefault; GROUNDS.weight = r.wDefault; }
-    bodySec = `<details class="g-fold"><summary>身体（身高体重）· 加速类型：<span id="gAccelText">${gAccelerate()}</span></summary>
+    bodySec = `<details class="g-fold" id="gfold-body" ${GROUNDS.folds.body ? "open" : ""}><summary>身体（身高体重）· 加速类型：<span id="gAccelText">${gAccelerate()}</span></summary>
       <div class="hint">默认 ${r.hDefault}cm / ${r.wDefault}kg；身高 4cm 一档、体重 8kg 一档</div>
       <div class="kv"><span class="k">身高</span><span class="v" id="gHeightText">${GROUNDS.height}cm</span></div>
       <input class="g-range" type="range" min="${r.h[0]}" max="${r.h[1]}" value="${GROUNDS.height}" data-gbody="height">
@@ -784,7 +784,7 @@ function renderGrounds() {
           <b style="font-size:13px">${esc(m.zh || k)}</b>
         </div>${chips}</div>`;
     }).join("");
-    masterySec = `<details class="g-fold" open><summary>精通（全部原型 · 数值通用 · 按钮直接勾选）</summary>
+    masterySec = `<details class="g-fold" id="gfold-mastery" ${GROUNDS.folds.mastery ? "open" : ""}><summary>精通（全部原型 · 数值通用 · 按钮直接勾选）</summary>
       <div class="hint">列出全部原型的 Lv10/30/55 精通模板，点击按钮投入/取消。勾选高等级会自动带上低等级（如勾 Lv55＝自动投入 Lv10+30+55）；取消低等级会连带取消更高等级。已投入的模板全局生效。</div>
       ${rows}
     </details>`;
@@ -794,7 +794,7 @@ function renderGrounds() {
   const facItems = (g.facilities && g.facilities.items) || [];
   const budgets = (g.meta && g.meta.club_budgets) || {};
   const budget = Math.round(gFacilityBudget() * 10) / 10;
-  const facilitySec = `<details class="g-fold"><summary>俱乐部设施（<span id="gFacSummary">${Object.keys(GROUNDS.facilities || {}).filter(k => GROUNDS.facilities[k]).length} 项已选 · 费用 ${budget}M</span>）</summary>
+  const facilitySec = `<details class="g-fold" id="gfold-facilities" ${GROUNDS.folds.facilities ? "open" : ""}><summary>俱乐部设施（<span id="gFacSummary">${Object.keys(GROUNDS.facilities || {}).filter(k => GROUNDS.facilities[k]).length} 项已选 · 费用 ${budget}M</span>）</summary>
     <div class="hint">设施费用按俱乐部等级 ×${budgets[String(GROUNDS.clubLevel)] || 1}</div>
     <div class="kv"><span class="k">俱乐部等级</span><span class="v" id="gClubText">Lv${GROUNDS.clubLevel}</span></div>
     <input class="g-range" type="range" min="1" max="10" value="${GROUNDS.clubLevel}" data-gclub="level">
@@ -809,7 +809,7 @@ function renderGrounds() {
 
   // 比赛风格
   const ps = gPlaystatuses();
-  const psSec = `<details class="g-fold" open><summary>比赛风格（数值影响解锁）</summary>
+  const psSec = `<details class="g-fold" id="gfold-playstyles" ${GROUNDS.folds.playstyles ? "open" : ""}><summary>比赛风格（数值影响解锁）</summary>
     ${ps.map(x => {
       if (x.ok) return `<div class="kv"><span class="k">${esc(x.p.zh || x.p.name)} <span class="g-badge-ok">已解锁</span></span><span class="v">${Object.entries(x.p.requirements || {}).map(([k, v]) => esc(gAttrZh(k)) + "≥" + v).join(" · ")}</span></div>`;
       return `<div class="kv"><span class="k">${esc(x.p.zh || x.p.name)} <span class="g-badge-no">还差${x.worst.min - (gAttrValues(x.worst.k) ? gAttrValues(x.worst.k).match : 0)}</span></span><span class="v">${esc(gAttrZh(x.worst.k))} ${gAttrValues(x.worst.k) ? gAttrValues(x.worst.k).match : 0}/${x.worst.min}</span></div>`;
@@ -870,6 +870,10 @@ function renderGrounds() {
     GROUNDS.targets[k] = Math.max(a.start, Math.min(a.cap, gTarget(k) + d));
     renderGrounds();
   }));
+  ["body", "mastery", "facilities", "playstyles"].forEach(k => {
+    const d = $("#gfold-" + k);
+    if (d) d.addEventListener("toggle", () => { GROUNDS.folds = GROUNDS.folds || {}; GROUNDS.folds[k] = d.open; });
+  });
   el.querySelectorAll("[data-gmastt]").forEach(ch => ch.addEventListener("click", e => {
     const [akey, node] = e.target.dataset.gmastt.split(":");
     GROUNDS.mastery = GROUNDS.mastery || {};
