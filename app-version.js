@@ -1,1 +1,1 @@
-window.WF_APP_VERSION = {"code": 27, "name": "1.26"};
+window.WF_APP_VERSION = {"code": 28, "name": "1.27"};

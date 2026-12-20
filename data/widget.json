@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 15:34:30",
+ "updated_at": "2026-12-20 20:12:55",
  "team": "wild football",
  "season": {
   "games_played": 81,
@@ -38,5 +38,82 @@
  "top_rating": {
   "player": "tianwaiwt",
   "rating": 7.9
- }
+ },
+ "players": [
+  {
+   "name": "tianwaiwt",
+   "pro_name": "a. terumi",
+   "position": "中场",
+   "apps": 72,
+   "goals": 38,
+   "assists": 37,
+   "mom": 21,
+   "rating": 7.9,
+   "pass_pct": 80.9,
+   "tackle_pct": 30.7,
+   "winrate": 27.8,
+   "goals90": 0.55,
+   "assists90": 0.54
+  },
+  {
+   "name": "yVedera",
+   "pro_name": "F. DIVK",
+   "position": "前锋",
+   "apps": 54,
+   "goals": 28,
+   "assists": 12,
+   "mom": 7,
+   "rating": 7.1,
+   "pass_pct": 74.5,
+   "tackle_pct": 15.6,
+   "winrate": 29.6,
+   "goals90": 0.54,
+   "assists90": 0.23
+  },
+  {
+   "name": "yeyehu",
+   "pro_name": "CreedHu",
+   "position": "前锋",
+   "apps": 50,
+   "goals": 22,
+   "assists": 9,
+   "mom": 5,
+   "rating": 6.8,
+   "pass_pct": 71.5,
+   "tackle_pct": 44.5,
+   "winrate": 24.0,
+   "goals90": 0.48,
+   "assists90": 0.2
+  },
+  {
+   "name": "OrlandoZCR",
+   "pro_name": "S. SIU",
+   "position": "中场",
+   "apps": 58,
+   "goals": 16,
+   "assists": 24,
+   "mom": 3,
+   "rating": 7.2,
+   "pass_pct": 75.4,
+   "tackle_pct": 18.0,
+   "winrate": 29.3,
+   "goals90": 0.3,
+   "assists90": 0.45
+  },
+  {
+   "name": "Taurugoat",
+   "pro_name": "A. Nimei",
+   "position": "中场",
+   "apps": 48,
+   "goals": 3,
+   "assists": 5,
+   "mom": 4,
+   "rating": 7.2,
+   "pass_pct": 74.3,
+   "tackle_pct": 28.1,
+   "winrate": 31.2,
+   "goals90": 0.07,
+   "assists90": 0.11
+  }
+ ]
 }
