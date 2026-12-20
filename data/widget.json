@@ -1,0 +1,42 @@
+{
+ "updated_at": "2026-12-20 15:34:30",
+ "team": "wild football",
+ "season": {
+  "games_played": 81,
+  "wins": 24,
+  "draws": 17,
+  "losses": 40,
+  "goals_for": 141,
+  "goals_against": 178,
+  "points": 89,
+  "skill_rating": 1399,
+  "division": 6
+ },
+ "last_match": {
+  "date": "2026-12-13",
+  "type": "联赛",
+  "opponent": "Missis Men",
+  "score": "2:1",
+  "result": "W",
+  "possession": 85.0,
+  "shot_conv": 33.0,
+  "avg_rating": 7.3,
+  "report": "【2026-12-13 · 联赛】野球连 2:1 战胜 Missis Men。"
+ },
+ "form": [
+  "L",
+  "L",
+  "L",
+  "W",
+  "W"
+ ],
+ "streak": "2连胜",
+ "top_scorer": {
+  "player": "tianwaiwt",
+  "goals": 38
+ },
+ "top_rating": {
+  "player": "tianwaiwt",
+  "rating": 7.9
+ }
+}
