@@ -79,23 +79,26 @@ const IS_NATIVE = !!(CAP && typeof CAP.isNativePlatform === "function" && CAP.is
 function capPlugin(name) { try { return (CAP && CAP.Plugins && CAP.Plugins[name]) || null; } catch (e) { return null; } }
 function haptic(style) {
   if (!IS_NATIVE) return;
-  const H = capPlugin("Haptics");
-  if (H && H.impact) { try { H.impact({ style: style || "LIGHT" }).catch(() => {}); } catch (e) {} }
+  try {
+    const H = capPlugin("Haptics");
+    if (H && H.impact) { const r = H.impact({ style: style || "LIGHT" }); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) {}
 }
 function syncStatusBar(theme) {
   if (!IS_NATIVE) return;
   const SB = capPlugin("StatusBar");
   if (!SB) return;
   try {
-    if (SB.setStyle) SB.setStyle({ style: theme === "light" ? "LIGHT" : "DARK" }).catch(() => {});
-    if (SB.setBackgroundColor) SB.setBackgroundColor({ color: theme === "light" ? "#f5f7fa" : "#0b0e14" }).catch(() => {});
+    if (SB.setStyle) { const r = SB.setStyle({ style: theme === "light" ? "LIGHT" : "DARK" }); if (r && r.catch) r.catch(() => {}); }
+    if (SB.setBackgroundColor) { const r2 = SB.setBackgroundColor({ color: theme === "light" ? "#f5f7fa" : "#0b0e14" }); if (r2 && r2.catch) r2.catch(() => {}); }
   } catch (e) {}
 }
 function nativeShare(title, text) {
   const S = IS_NATIVE ? capPlugin("Share") : null;
   if (S && S.share) {
     try {
-      S.share({ title: title, text: text, dialogTitle: "分享战报" }).then(() => haptic("LIGHT")).catch(() => { copyText(text, null); });
+      const r = S.share({ title: title, text: text, dialogTitle: "分享战报" });
+      if (r && r.then) r.then(() => haptic("LIGHT")).catch(() => { copyText(text, null); });
       return true;
     } catch (e) {}
   }
@@ -805,18 +808,19 @@ function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.re
 
 /* ---------------- 原生：返回键 / 状态栏 ---------------- */
 function initNative() {
-  syncStatusBar(document.documentElement.getAttribute("data-theme") || "dark");
+  try { syncStatusBar(document.documentElement.getAttribute("data-theme") || "dark"); } catch (e) {}
   if (!IS_NATIVE) return;
   const App = capPlugin("App");
-  if (App && App.addListener) {
+  if (!App || !App.addListener) return;
+  try {
     App.addListener("backButton", () => {
       if (!$("#modal").classList.contains("hidden")) { closeModal(); return; }
       const openDetail = document.querySelector(".match-detail.open");
       if (openDetail) { openDetail.classList.remove("open"); openDetail.innerHTML = ""; return; }
       if (STATE.view !== "overview") { switchView("overview"); return; }
       try { App.exitApp(); } catch (e) {}
-    }).catch(() => {});
-  }
+    });
+  } catch (e) { console.error("[native] backButton listener failed", e); }
 }
 
 /* ---------------- 回到顶部 ---------------- */
@@ -1608,9 +1612,15 @@ async function boot() {
   $("#btnRefresh").addEventListener("click", refresh);
   const nr = $("#netRetry");
   if (nr) nr.addEventListener("click", () => refresh());
-  initNative(); initToTop(); initPullToRefresh(); initSwipeTabs(); initModalDrag();
   showSkeletons();
-  try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "数据加载失败"; console.error(e); }
+  for (const fn of [initNative, initToTop, initPullToRefresh, initSwipeTabs, initModalDrag]) {
+    try { fn(); } catch (e) { console.error("[init]", fn.name, e); }
+  }
+  try { await loadData(); renderAll(); } catch (e) {
+    $("#lastUpdated").textContent = "数据加载失败";
+    setNetBanner("数据加载失败，请检查网络后重试");
+    console.error(e);
+  }
   initSW();
   setTimeout(() => { try { checkAppUpdate(false); } catch (e) {} }, 800);
   initUpdateWatchers();
