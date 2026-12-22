@@ -71,10 +71,10 @@
     "pctGe8": 39
    },
    "percentiles": {
-    "goals": 7,
-    "assists": 5,
+    "goals": 9,
+    "assists": 8,
     "rating": 19,
-    "motm": 2,
+    "motm": 3,
     "goalsPerGame": 45
    },
    "by_position": [
@@ -551,10 +551,10 @@
     "pctGe8": 19
    },
    "percentiles": {
-    "goals": 11,
-    "assists": 21,
+    "goals": 13,
+    "assists": 23,
     "rating": 63,
-    "motm": 12,
+    "motm": 14,
     "goalsPerGame": 46
    },
    "by_position": [
@@ -836,7 +836,7 @@
     }
    ],
    "power": {
-    "score": 20,
+    "score": 19,
     "tier": "base",
     "micro": "FWD",
     "macro": "FWD",
@@ -927,10 +927,10 @@
     "pctGe8": 11
    },
    "percentiles": {
-    "goals": 16,
-    "assists": 31,
-    "rating": 88,
-    "motm": 18,
+    "goals": 19,
+    "assists": 34,
+    "rating": 89,
+    "motm": 21,
     "goalsPerGame": 54
    },
    "by_position": [
@@ -1303,10 +1303,10 @@
     "pctGe8": 21
    },
    "percentiles": {
-    "goals": 19,
-    "assists": 11,
+    "goals": 22,
+    "assists": 14,
     "rating": 63,
-    "motm": 23,
+    "motm": 26,
     "goalsPerGame": 64
    },
    "by_position": [
@@ -1660,7 +1660,7 @@
     }
    ],
    "power": {
-    "score": 24,
+    "score": 22,
     "tier": "base",
     "micro": "CM",
     "macro": "MID",
@@ -1730,13 +1730,352 @@
    "red_cards": 0
   },
   "detail": {
-   "archetype_id": null,
-   "per90": null,
-   "consistency": null,
-   "percentiles": null,
-   "by_position": null,
-   "trend": null,
-   "power": null
+   "archetype_id": 5,
+   "per90": {
+    "matches": 47,
+    "minutes": 3955,
+    "goals90": 0.07,
+    "assists90": 0.11,
+    "shots90": 0.34,
+    "passes90": 15.66,
+    "tackles90": 1.52,
+    "saves90": 0,
+    "avgRating": 7.14
+   },
+   "consistency": {
+    "matches": 47,
+    "avg": 7.14,
+    "best": 9.3,
+    "worst": 5.9,
+    "pctGe7": 60,
+    "pctGe8": 13
+   },
+   "percentiles": {
+    "goals": 68,
+    "assists": 50,
+    "rating": 63,
+    "motm": 26,
+    "goalsPerGame": 84
+   },
+   "by_position": [
+    {
+     "pos": "mid",
+     "matches": 47,
+     "share": 100,
+     "minutes": 3955,
+     "goals": 3,
+     "assists": 5,
+     "shots": 15,
+     "passesMade": 688,
+     "tacklesMade": 67,
+     "saves": 0,
+     "avgRating": 7.14
+    }
+   ],
+   "trend": [
+    {
+     "captured_at": "2026-12-02T01:25:29.979Z",
+     "goals": 0,
+     "assists": 0,
+     "games_played": 0,
+     "rating_ave": 0,
+     "man_of_the_match": 0
+    },
+    {
+     "captured_at": "2026-12-02T14:55:47.220Z",
+     "goals": 0,
+     "assists": 0,
+     "games_played": 3,
+     "rating_ave": 7.3,
+     "man_of_the_match": 1
+    },
+    {
+     "captured_at": "2026-12-02T15:15:39.414Z",
+     "goals": 0,
+     "assists": 0,
+     "games_played": 4,
+     "rating_ave": 7.2,
+     "man_of_the_match": 1
+    },
+    {
+     "captured_at": "2026-12-02T15:35:38.437Z",
+     "goals": 0,
+     "assists": 0,
+     "games_played": 5,
+     "rating_ave": 7,
+     "man_of_the_match": 1
+    },
+    {
+     "captured_at": "2026-12-02T15:55:11.322Z",
+     "goals": 0,
+     "assists": 0,
+     "games_played": 6,
+     "rating_ave": 6.9,
+     "man_of_the_match": 1
+    },
+    {
+     "captured_at": "2026-12-02T16:16:01.748Z",
+     "goals": 0,
+     "assists": 1,
+     "games_played": 7,
+     "rating_ave": 6.9,
+     "man_of_the_match": 1
+    },
+    {
+     "captured_at": "2026-12-04T15:20:30.468Z",
+     "goals": 0,
+     "assists": 1,
+     "games_played": 8,
+     "rating_ave": 7.2,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-04T16:00:49.154Z",
+     "goals": 0,
+     "assists": 1,
+     "games_played": 9,
+     "rating_ave": 7.2,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-04T16:20:51.054Z",
+     "goals": 0,
+     "assists": 1,
+     "games_played": 10,
+     "rating_ave": 7.2,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-04T16:40:29.492Z",
+     "goals": 0,
+     "assists": 1,
+     "games_played": 11,
+     "rating_ave": 7.2,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T06:45:09.962Z",
+     "goals": 0,
+     "assists": 1,
+     "games_played": 12,
+     "rating_ave": 7.2,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T07:05:18.454Z",
+     "goals": 0,
+     "assists": 1,
+     "games_played": 13,
+     "rating_ave": 7.2,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T07:25:37.204Z",
+     "goals": 0,
+     "assists": 1,
+     "games_played": 15,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T07:45:39.750Z",
+     "goals": 1,
+     "assists": 1,
+     "games_played": 16,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T07:58:40.552Z",
+     "goals": 1,
+     "assists": 1,
+     "games_played": 17,
+     "rating_ave": 7.2,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T08:35:50.730Z",
+     "goals": 1,
+     "assists": 1,
+     "games_played": 18,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T08:55:20.939Z",
+     "goals": 1,
+     "assists": 1,
+     "games_played": 20,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T09:15:26.877Z",
+     "goals": 1,
+     "assists": 2,
+     "games_played": 21,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T09:35:20.238Z",
+     "goals": 1,
+     "assists": 2,
+     "games_played": 22,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-06T09:55:22.485Z",
+     "goals": 1,
+     "assists": 2,
+     "games_played": 23,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-07T13:35:07.412Z",
+     "goals": 2,
+     "assists": 2,
+     "games_played": 28,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-07T13:50:57.272Z",
+     "goals": 2,
+     "assists": 2,
+     "games_played": 29,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-10T15:25:10.780Z",
+     "goals": 2,
+     "assists": 2,
+     "games_played": 29,
+     "rating_ave": 7.1,
+     "man_of_the_match": 2
+    },
+    {
+     "captured_at": "2026-12-12T07:00:11.080Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 34,
+     "rating_ave": 7.2,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-12T07:20:50.037Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 35,
+     "rating_ave": 7.2,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-12T07:40:47.439Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 36,
+     "rating_ave": 7.1,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-12T14:30:23.691Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 42,
+     "rating_ave": 7,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-12T14:50:36.842Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 43,
+     "rating_ave": 7,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-12T15:10:39.257Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 44,
+     "rating_ave": 7,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-13T12:35:24.995Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 45,
+     "rating_ave": 7,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-13T12:55:30.529Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 46,
+     "rating_ave": 7,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-13T13:16:23.728Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 47,
+     "rating_ave": 7,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-13T13:35:47.369Z",
+     "goals": 3,
+     "assists": 4,
+     "games_played": 48,
+     "rating_ave": 7,
+     "man_of_the_match": 3
+    },
+    {
+     "captured_at": "2026-12-13T14:16:02.903Z",
+     "goals": 3,
+     "assists": 5,
+     "games_played": 49,
+     "rating_ave": 7.1,
+     "man_of_the_match": 4
+    },
+    {
+     "captured_at": "2026-12-16T15:55:28.033Z",
+     "goals": 3,
+     "assists": 5,
+     "games_played": 49,
+     "rating_ave": 7.1,
+     "man_of_the_match": 4
+    },
+    {
+     "captured_at": "2026-12-19T16:50:04.977Z",
+     "goals": 3,
+     "assists": 5,
+     "games_played": 49,
+     "rating_ave": 7.1,
+     "man_of_the_match": 4
+    }
+   ],
+   "power": {
+    "score": 26,
+    "tier": "base",
+    "micro": "DM",
+    "macro": "MID",
+    "roles": [
+     {
+      "role": "MID",
+      "share": 100
+     }
+    ],
+    "matches": 44,
+    "provisional": false
+   }
   }
  }
 ]

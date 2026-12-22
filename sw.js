@@ -1,4 +1,4 @@
-const CACHE = "wf-board-v34";
+const CACHE = "wf-board-v35";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./config.js", "./manifest.webmanifest", "./icon.svg"];
 const DATA_PREFIX = "./data/";
 

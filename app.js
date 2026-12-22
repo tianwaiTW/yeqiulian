@@ -12,10 +12,99 @@ const STATE = {
   meta: null, club: null, players: [], matches: [], playerMatches: [], ranking: null,
   view: "overview", compareSel: [], compareMode: "table", compareMetric: "rating",
   matchFilter: "all", playerFilter: "all", dataSource: "remote", offlineHint: "", matchWindow: "all",
-  playersMode: "list", leaderBoard: "goals",
+  playersMode: "list", leaderBoard: "goals", scrollPos: {},
 };
 
 const COLORS = ["#00c2ff", "#34d399", "#f59e0b", "#f472b6", "#a78bfa", "#fb7185", "#22d3ee"];
+
+const ICONS = {
+  "activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>",
+  "arrow-left": "<path d=\"m12 19-7-7 7-7\"/> <path d=\"M19 12H5\"/>",
+  "arrow-right": "<path d=\"M5 12h14\"/> <path d=\"m12 5 7 7-7 7\"/>",
+  "arrow-up": "<path d=\"m5 12 7-7 7 7\"/> <path d=\"M12 19V5\"/>",
+  "bar-chart-3": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/> <path d=\"M18 17V9\"/> <path d=\"M13 17V5\"/> <path d=\"M8 17v-3\"/>",
+  "calendar-days": "<path d=\"M8 2v3\"/> <path d=\"M16 2v3\"/> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/> <path d=\"M3 9h18\"/> <path d=\"M8 13h.01\"/> <path d=\"M12 13h.01\"/> <path d=\"M16 13h.01\"/> <path d=\"M8 17h.01\"/> <path d=\"M12 17h.01\"/> <path d=\"M16 17h.01\"/>",
+  "chart-line": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/> <path d=\"m19 9-5 5-4-4-3 3\"/>",
+  "check": "<path d=\"M20 6 9 17l-5-5\"/>",
+  "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
+  "chevron-up": "<path d=\"m18 15-6-6-6 6\"/>",
+  "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>",
+  "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m16 9-5.5 5.5L8 12\"/>",
+  "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 6v6l4 2\"/>",
+  "cloud-off": "<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/> <path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/> <path d=\"m2 2 20 20\"/>",
+  "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>",
+  "crown": "<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"/> <path d=\"M5 21h14\"/>",
+  "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\"/> <path d=\"m2.5 21.5 1.4-1.4\"/> <path d=\"m20.1 3.9 1.4-1.4\"/> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\"/> <path d=\"m9.6 14.4 4.8-4.8\"/>",
+  "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/> <path d=\"M10 9H8\"/> <path d=\"M16 13H8\"/> <path d=\"M16 17H8\"/>",
+  "filter": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>",
+  "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>",
+  "goal": "<path d=\"M12 13V2l8 4-8 4\"/> <path d=\"M20.561 10.222a9 9 0 1 1-12.55-5.29\"/> <path d=\"M8.002 9.997a5 5 0 1 0 8.9 2.02\"/>",
+  "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+  "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 16v-4\"/> <path d=\"M12 8h.01\"/>",
+  "list": "<path d=\"M3 5h.01\"/> <path d=\"M3 12h.01\"/> <path d=\"M3 19h.01\"/> <path d=\"M8 5h13\"/> <path d=\"M8 12h13\"/> <path d=\"M8 19h13\"/>",
+  "medal": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"/> <path d=\"M11 12 5.12 2.2\"/> <path d=\"m13 12 5.88-9.8\"/> <path d=\"M8 7h8\"/> <circle cx=\"12\" cy=\"17\" r=\"5\"/> <path d=\"M12 18v-2h-.5\"/>",
+  "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>",
+  "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>",
+  "newspaper": "<path d=\"M15 18h-5\"/> <path d=\"M18 14h-8\"/> <path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2\"/> <rect width=\"8\" height=\"4\" x=\"10\" y=\"6\" rx=\"1\"/>",
+  "radar": "<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/> <path d=\"M4 6h.01\"/> <path d=\"M2.29 9.62a10 10 0 1 0 19.02-1.27\"/> <path d=\"M16.24 7.76a6 6 0 1 0-8.01 8.91\"/> <path d=\"M12 18h.01\"/> <path d=\"M17.99 11.66a6 6 0 0 1-2.22 5.01\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/> <path d=\"m13.41 10.59 5.66-5.66\"/>",
+  "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/> <path d=\"M21 3v5h-5\"/> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/> <path d=\"M8 16H3v5\"/>",
+  "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/> <path d=\"M3 3v5h5\"/>",
+  "search": "<path d=\"m21 21-4.34-4.34\"/> <circle cx=\"11\" cy=\"11\" r=\"8\"/>",
+  "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\"/> <circle cx=\"6\" cy=\"12\" r=\"3\"/> <circle cx=\"18\" cy=\"19\" r=\"3\"/> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>",
+  "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>",
+  "shirt": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\"/>",
+  "sliders-horizontal": "<path d=\"M10 5H3\"/> <path d=\"M12 19H3\"/> <path d=\"M14 3v4\"/> <path d=\"M16 17v4\"/> <path d=\"M21 12h-9\"/> <path d=\"M21 19h-5\"/> <path d=\"M21 5h-7\"/> <path d=\"M8 10v4\"/> <path d=\"M8 12H3\"/>",
+  "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/> <path d=\"M20 2v4\"/> <path d=\"M22 4h-4\"/> <circle cx=\"4\" cy=\"20\" r=\"2\"/>",
+  "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\"/>",
+  "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/> <path d=\"M12 2v2\"/> <path d=\"M12 20v2\"/> <path d=\"m4.93 4.93 1.41 1.41\"/> <path d=\"m17.66 17.66 1.41 1.41\"/> <path d=\"M2 12h2\"/> <path d=\"M20 12h2\"/> <path d=\"m6.34 17.66-1.41 1.41\"/> <path d=\"m19.07 4.93-1.41 1.41\"/>",
+  "table": "<path d=\"M12 3v18\"/> <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/> <path d=\"M3 9h18\"/> <path d=\"M3 15h18\"/>",
+  "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <circle cx=\"12\" cy=\"12\" r=\"6\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+  "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>",
+  "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/> <path d=\"M4 22h16\"/> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>",
+  "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/> <circle cx=\"12\" cy=\"7\" r=\"4\"/>",
+  "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/> <circle cx=\"9\" cy=\"7\" r=\"4\"/>",
+  "wifi": "<path d=\"M12 20h.01\"/> <path d=\"M2 8.82a15 15 0 0 1 20 0\"/> <path d=\"M5 12.859a10 10 0 0 1 14 0\"/> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>",
+  "x": "<path d=\"M18 6 6 18\"/> <path d=\"m6 6 12 12\"/>",
+  "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\"/>",
+};
+
+function ic(name, size = 18) {
+  const body = ICONS[name] || "";
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+/* ---------------- 原生能力（Capacitor 官方插件，仅原生端生效） ---------------- */
+const CAP = (typeof window !== "undefined" && window.Capacitor) || null;
+const IS_NATIVE = !!(CAP && typeof CAP.isNativePlatform === "function" && CAP.isNativePlatform());
+function capPlugin(name) { try { return (CAP && CAP.Plugins && CAP.Plugins[name]) || null; } catch (e) { return null; } }
+function haptic(style) {
+  if (!IS_NATIVE) return;
+  const H = capPlugin("Haptics");
+  if (H && H.impact) { try { H.impact({ style: style || "LIGHT" }).catch(() => {}); } catch (e) {} }
+}
+function syncStatusBar(theme) {
+  if (!IS_NATIVE) return;
+  const SB = capPlugin("StatusBar");
+  if (!SB) return;
+  try {
+    if (SB.setStyle) SB.setStyle({ style: theme === "light" ? "LIGHT" : "DARK" }).catch(() => {});
+    if (SB.setBackgroundColor) SB.setBackgroundColor({ color: theme === "light" ? "#f5f7fa" : "#0b0e14" }).catch(() => {});
+  } catch (e) {}
+}
+function nativeShare(title, text) {
+  const S = IS_NATIVE ? capPlugin("Share") : null;
+  if (S && S.share) {
+    try {
+      S.share({ title: title, text: text, dialogTitle: "分享战报" }).then(() => haptic("LIGHT")).catch(() => { copyText(text, null); });
+      return true;
+    } catch (e) {}
+  }
+  return false;
+}
+const TAB_ICONS = { overview: "home", matches: "calendar-days", players: "users", leaders: "trophy", grounds: "sliders-horizontal" };
+const TAB_ORDER = ["overview", "matches", "players", "leaders", "grounds"];
+
+
 
 const fmt = (v, d = 1) => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : v);
 const pct = (v) => (v === null || v === undefined || v === "") ? "—" : v + "%";
@@ -64,6 +153,18 @@ function updateStatusBar() {
   if (STATE.dataSource === "local") extra += " · 内置数据";
   if (STATE.offlineHint) extra += " · " + STATE.offlineHint;
   $("#lastUpdated").textContent = "wild football · " + shortTime(m.updated_at) + " · " + m.archived_matches + " 场" + extra;
+  setNetBanner(STATE.offlineHint ? (STATE.offlineHint + "，当前展示上次数据") : "");
+}
+
+function setNetBanner(msg) {
+  const b = $("#netBanner");
+  if (!b) return;
+  if (!msg) { b.classList.add("hidden"); return; }
+  b.classList.remove("hidden");
+  const tb = document.querySelector(".topbar");
+  if (tb) b.style.top = Math.round(tb.getBoundingClientRect().bottom) + "px";
+  const tx = b.querySelector(".nb-text");
+  if (tx) tx.innerHTML = ic("cloud-off", 15) + " " + esc(msg);
 }
 
 // 先用内置/本地数据快速显示（APK 离线也可用），再后台联网刷新最新
@@ -111,23 +212,42 @@ function applySafeAreaTop() {
 }
 
 /* ---------------- 主题 ---------------- */
-function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("wf_theme", t); }
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem("wf_theme", t);
+  const tb = $("#btnTheme");
+  if (tb) { tb.innerHTML = ic(t === "dark" ? "sun" : "moon", 18); tb.title = t === "dark" ? "切换浅色" : "切换深色"; tb.setAttribute("aria-label", tb.title); }
+  syncStatusBar(t);
+}
 function initTheme() {
   const saved = localStorage.getItem("wf_theme") || "dark";
   applyTheme(saved);
-  $("#btnTheme").addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+  $("#btnTheme").addEventListener("click", () => { haptic("LIGHT"); applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); });
 }
 
 /* ---------------- 导航 ---------------- */
 function switchView(v) {
+  const prev = STATE.view;
+  if (prev) { STATE.scrollPos = STATE.scrollPos || {}; STATE.scrollPos[prev] = window.scrollY || 0; }
   STATE.view = v;
   $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === v));
   $$(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
   if (v === "leaders") renderLeaders();
   if (v === "grounds") renderGrounds();
+  if (prev !== v) {
+    const y = (STATE.scrollPos || {})[v] || 0;
+    requestAnimationFrame(() => window.scrollTo(0, y));
+  }
   fadeInActiveView();
+  updateToTop();
 }
-function initTabs() { $$(".tab").forEach(t => t.addEventListener("click", () => switchView(t.dataset.view))); }
+function initTabs() {
+  $$(".tab").forEach(t => {
+    const label = t.textContent.trim();
+    t.innerHTML = `${ic(TAB_ICONS[t.dataset.view] || "circle-alert", 20)}<span class="tab-lb">${esc(label)}</span>`;
+    t.addEventListener("click", () => { haptic("LIGHT"); switchView(t.dataset.view); });
+  });
+}
 
 function kv(k, v) { return `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
 
@@ -192,21 +312,41 @@ function renderOverview() {
   const win = STATE.matchWindow || "all";
   const a = computeAgg(windowRows(win)) || c.archived;
   const el = $("#view-overview");
+  // 近期状态（近 10 场）
+  const lastN = STATE.matches.slice(-10);
+  const fw = lastN.filter(m => m.result === "W").length, fd = lastN.filter(m => m.result === "D").length, fl = lastN.filter(m => m.result === "L").length;
+  let streak = 0; const tail = lastN[lastN.length - 1];
+  if (tail) { for (let i = lastN.length - 1; i >= 0 && lastN[i].result === tail.result; i--) streak++; }
+  const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "场不败") : "";
   el.innerHTML = `
-    <div class="card">
-      <h2>赛季战绩（网站）</h2>
-      <div class="statline">
-        <div><div class="num">${s.wins}-${s.draws}-${s.losses}</div><div class="lbl">胜-平-负</div></div>
-        <div><div class="num">${s.goals_for}:${s.goals_against}</div><div class="lbl">进:失</div></div>
-        <div><div class="num">${s.points}</div><div class="lbl">积分</div></div>
-        <div><div class="num">${s.skill_rating}</div><div class="lbl">Skill Rating</div></div>
+    <div class="hero-card">
+      <div class="hero-top">
+        <span class="hero-kicker">赛季战绩</span>
+        <span class="hero-badge">第 ${s.current_division} 级${s.best_division && s.best_division !== s.current_division ? " · 最佳第 " + s.best_division + " 级" : ""}</span>
+        <span class="hero-minis">
+          <span class="hero-mini">积分 <b>${s.points}</b></span>
+          <span class="hero-mini">SR <b>${s.skill_rating}</b></span>
+        </span>
       </div>
-      ${kv("赛季场次 / 级别", `${s.games_played} 场 · 第 ${s.current_division} 级（最佳第 ${s.best_division} 级）`)}
-      ${kv("联赛 / 季后赛", `${s.league_appearances} / ${s.playoff_appearances}`)}
+      <div class="hero-record">
+        <span class="hero-w">${s.wins}</span><span class="hero-sep">-</span><span class="hero-d">${s.draws}</span><span class="hero-sep">-</span><span class="hero-l">${s.losses}</span>
+        <span class="hero-goals">进 <b>${s.goals_for}</b> : 失 <b>${s.goals_against}</b></span>
+      </div>
+      <div class="hero-sub">胜-平-负 · ${s.games_played} 场 · 联赛 ${s.league_appearances} 场 · 季后赛 ${s.playoff_appearances} 场</div>
+      <div class="hero-form-row">
+        <div class="form-strip">${lastN.map(m => `<span class="form-sq ${m.result}" title="${esc(m.date_bj)} ${esc(m.opponent)} ${m.score_for}-${m.score_against}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>`).join("")}</div>
+        <span class="hint">近 ${lastN.length} 场 ${fw}胜${fd}平${fl}负${streakTxt ? " · " + streakTxt : ""}</span>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <div class="quick-tile" data-go="players">${ic("users", 20)}<b>球员</b><span>档案 · 对比 · 雷达</span></div>
+      <div class="quick-tile" data-go="leaders">${ic("trophy", 20)}<b>榜单</b><span>进球/评分/胜率</span></div>
+      <div class="quick-tile" data-go="grounds">${ic("sliders-horizontal", 20)}<b>加点</b><span>The Grounds 模拟器</span></div>
     </div>
 
     <div class="card">
-      <h2>归档数据 <span class="hint">（${windowLabel(win, total)}）</span></h2>
+      <h2 class="h-ic">${ic("bar-chart-3", 16)} 归档数据 <span class="hint">（${windowLabel(win, total)}）</span></h2>
       <div class="chips" id="winChips">
         ${WIN_OPTS.map(([k, label]) => `<span class="chip ${win === k ? "on" : ""}" data-win="${k}">${label}</span>`).join("")}
       </div>
@@ -226,24 +366,11 @@ function renderOverview() {
     </div>
 
     <div class="card">
-      ${(() => {
-        const lastN = STATE.matches.slice(-10);
-        const w = lastN.filter(m => m.result === "W").length, d = lastN.filter(m => m.result === "D").length, l = lastN.filter(m => m.result === "L").length;
-        let streak = 0; const tail = lastN[lastN.length - 1];
-        if (tail) { const r = tail.result; for (let i = lastN.length - 1; i >= 0 && lastN[i].result === r; i--) streak++; }
-        const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "场不败") : "";
-        return `<h2>近期状态 <span class="hint">（近 ${lastN.length} 场）</span></h2>
-        <div class="form-strip">${lastN.map(m => `<span class="form-sq ${m.result}" title="${esc(m.date_bj)} ${esc(m.opponent)} ${m.score_for}-${m.score_against}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>`).join("")}</div>
-        <div class="hint">${w}胜${d}平${l}负${streakTxt ? " · " + streakTxt : ""}</div>`;
-      })()}
-    </div>
-
-    <div class="card">
       ${(() => { const lm = STATE.matches[STATE.matches.length - 1]; const lp = STATE.playerMatches.filter(x => x.match_id === lm.match_id); return reportCardHtml(lm, lp); })()}
     </div>
 
     <div class="card">
-      <h2>球员综合排名 <span class="hint">（随数据自动更新）</span></h2>
+      <h2 class="h-ic">${ic("medal", 16)} 球员综合排名 <span class="hint">（随数据自动更新）</span></h2>
       <div class="rank-list">${(STATE.ranking.ranking || []).map((r, i) => `
         <div class="rank-row">
           <div class="rank-num ${i === 0 ? "gold" : ""}">${i + 1}</div>
@@ -263,9 +390,11 @@ function renderOverview() {
       </div>
     </div>`;
   el.querySelectorAll("#winChips .chip").forEach(ch => ch.addEventListener("click", () => {
+    haptic("LIGHT");
     STATE.matchWindow = ch.dataset.win;
     renderOverview();
   }));
+  el.querySelectorAll(".quick-tile").forEach(q => q.addEventListener("click", () => { haptic("LIGHT"); switchView(q.dataset.go); }));
   bindCopyReport(el);
   const chk = el.querySelector("#btnCheckUpdate");
   if (chk) chk.addEventListener("click", () => checkAppUpdate(true));
@@ -283,21 +412,22 @@ function renderMatches() {
     <div id="matchList">
       ${filtered.map(m => `
         <div class="card match-row" data-id="${m.match_id}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div class="match-head">
             <div>
               <div class="opp">${esc(m.opponent)}</div>
               <div class="hint">${m.date_bj} ${m.time_bj} · ${m.match_type} · ${m.players_for}v${m.players_against}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <div style="font-weight:800;font-size:16px">${m.score_for}-${m.score_against}</div>
+            <div class="match-score">
+              <div class="ms-num">${m.score_for}-${m.score_against}</div>
               <span class="badge ${m.result}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>
+              <span class="m-chev">${ic("chevron-down", 17)}</span>
             </div>
           </div>
           <div class="match-detail" id="md-${m.match_id}"></div>
         </div>`).join("")}
     </div>`;
   el.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => { STATE.matchFilter = ch.dataset.f; renderMatches(); }));
-  el.querySelectorAll(".match-row").forEach(row => row.addEventListener("click", e => { if (e.target.closest(".chip")) return; toggleMatchDetail(row.dataset.id); }));
+  el.querySelectorAll(".match-row").forEach(row => row.addEventListener("click", e => { if (e.target.closest(".chip")) return; haptic("LIGHT"); toggleMatchDetail(row.dataset.id); }));
 }
 
 /* ---------------- 自动战报 ---------------- */
@@ -330,9 +460,13 @@ function genMatchReportLines(m, pl) {
 function reportCardHtml(m, pl) {
   if (!m) return `<div class="empty">暂无比赛数据</div>`;
   const lines = genMatchReportLines(m, pl);
+  const id = esc(m.match_id);
   return `<div class="report-card">
-    <div class="g-sec-head" style="margin-bottom:4px"><b style="font-size:13px">赛后战报 · ${esc(m.date_bj)} ${esc(m.match_type)} · ${esc(m.opponent)} ${m.score_for}:${m.score_against}</b>
-      <span class="chip" data-copyreport="${esc(m.match_id)}">复制战报</span></div>
+    <div class="g-sec-head" style="margin-bottom:6px"><b class="rp-title">${ic("newspaper", 15)} 赛后战报 · ${esc(m.date_bj)} ${esc(m.match_type)} · ${esc(m.opponent)} ${m.score_for}:${m.score_against}</b>
+      <span class="rp-actions">
+        <span class="chip chip-ic" data-copyreport="${id}">${ic("copy", 13)} 复制</span>
+        <span class="chip chip-ic" data-sharereport="${id}">${ic("share-2", 13)} 分享</span>
+      </span></div>
     <div class="report-text">${lines.map(l => esc(l)).join("<br>")}</div>
   </div>`;
 }
@@ -347,7 +481,10 @@ function fallbackCopy(text, done) {
   } catch (e) {}
 }
 function copyText(text, tipEl) {
-  const done = () => { if (tipEl) { const o = tipEl.textContent; tipEl.textContent = "已复制"; setTimeout(() => { tipEl.textContent = o; }, 1500); } };
+  const done = () => {
+    haptic("LIGHT");
+    if (tipEl) { const o = tipEl.innerHTML; tipEl.innerHTML = ic("check", 13) + " 已复制"; setTimeout(() => { tipEl.innerHTML = o; }, 1500); }
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
   } else fallbackCopy(text, done);
@@ -355,18 +492,37 @@ function copyText(text, tipEl) {
 function bindCopyReport(scopeEl) {
   scopeEl.querySelectorAll("[data-copyreport]").forEach(b => b.addEventListener("click", e => {
     e.stopPropagation();
-    const id = e.target.dataset.copyreport;
+    const el = e.target.closest("[data-copyreport]");
+    if (!el) return;
+    const id = el.dataset.copyreport;
     const m = STATE.matches.find(x => x.match_id === id);
     const pl = STATE.playerMatches.filter(x => x.match_id === id);
-    if (m) copyText(genMatchReportLines(m, pl).join("\n"), e.target);
+    if (m) copyText(genMatchReportLines(m, pl).join("\n"), el);
+  }));
+  scopeEl.querySelectorAll("[data-sharereport]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const el = e.target.closest("[data-sharereport]");
+    if (!el) return;
+    const id = el.dataset.sharereport;
+    const m = STATE.matches.find(x => x.match_id === id);
+    const pl = STATE.playerMatches.filter(x => x.match_id === id);
+    if (!m) return;
+    const text = genMatchReportLines(m, pl).join("\n");
+    if (!nativeShare("野球连战报", text)) copyText(text, el);
   }));
 }
 
 function toggleMatchDetail(id) {
   const box = $("#md-" + id);
   if (!box) return;
-  if (box.classList.contains("open")) { box.classList.remove("open"); box.innerHTML = ""; return; }
+  const row = box.closest(".match-row");
+  if (box.classList.contains("open")) {
+    box.classList.remove("open"); box.innerHTML = "";
+    if (row) row.classList.remove("open");
+    return;
+  }
   box.classList.add("open");
+  if (row) row.classList.add("open");
   const m = STATE.matches.find(x => x.match_id === id);
   const pl = STATE.playerMatches.filter(x => x.match_id === id);
   box.innerHTML = `
@@ -420,19 +576,36 @@ function renderPlayerList(body) {
         <div><div class="num">${p.season.power_score}</div><div class="lbl">Power</div></div>
       </div>
     </div>`).join("");
-  body.querySelectorAll(".player-card").forEach(c => c.addEventListener("click", () => openPlayer(c.dataset.name)));
+  body.querySelectorAll(".player-card").forEach(c => c.addEventListener("click", () => { haptic("LIGHT"); openPlayer(c.dataset.name); }));
+}
+
+function playerFormStrip(name) {
+  const rows = STATE.playerMatches.filter(x => x.player === name).slice(-10);
+  if (!rows.length) return `<div class="hint">暂无出场数据</div>`;
+  let streak = 0; const tail = rows[rows.length - 1];
+  if (tail) { for (let i = rows.length - 1; i >= 0 && rows[i].result === tail.result; i--) streak++; }
+  const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "场不败") : "";
+  const w = rows.filter(r => r.result === "W").length, d = rows.filter(r => r.result === "D").length, l = rows.filter(r => r.result === "L").length;
+  return `<div class="form-strip">${rows.map(m => `<span class="form-sq ${m.result}" title="${esc(m.date_bj)} ${esc(m.opponent)} ${m.score_for}-${m.score_against}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>`).join("")}</div>
+    <div class="hint">近 ${rows.length} 场 ${w}胜${d}平${l}负${streakTxt ? " · " + streakTxt : ""}</div>`;
 }
 
 function openPlayer(name) {
   const p = STATE.players.find(x => x.name === name);
+  if (!p) return;
   const s = p.season, t = p.tracked, d = p.detail || {};
   const pctile = d.percentiles || {};
   const cons = d.consistency || {};
   const p90 = d.per90 || {};
   const tr = (d.trend || []).slice(-6);
   const byp = d.by_position || [];
+  const rows = STATE.playerMatches.filter(x => x.player === name);
+  const mom = rows.filter(r => r.mom).length;
+  const radar = (buildRadars().find(x => x.p.name === name) || {}).vals || null;
+  const tbl = (inner) => `<div class="table-scroll"><table><tbody>${inner}</tbody></table></div>`;
   $("#modalBox").innerHTML = `
-    <button class="modal-close" id="modalClose">✕</button>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <button class="modal-close" id="modalClose" aria-label="关闭">${ic("x", 18)}</button>
     <div class="player-head">
       <div class="avatar">${esc(p.name).slice(0, 2).toUpperCase()}</div>
       <div class="player-meta">
@@ -440,56 +613,53 @@ function openPlayer(name) {
         <div class="player-sub">${p.position} · 总评 ${p.overall} · 身高 ${p.height}cm · 原型 ${ARCH[d.archetype_id] || d.archetype_id || "—"}</div>
       </div>
     </div>
-
-    <h3>赛季（${s.games} 场）</h3>
-    <div class="table-scroll"><table><tbody>
+    <div class="p-stats">
+      <div><div class="num">${s.goals}</div><div class="lbl">进球</div></div>
+      <div><div class="num">${s.assists}</div><div class="lbl">助攻</div></div>
+      <div><div class="num">${fmt(s.rating)}</div><div class="lbl">评分</div></div>
+      <div><div class="num">${mom}</div><div class="lbl">MOTM</div></div>
+    </div>
+    <div class="p-block"><h3>${ic("activity", 14)} 近期状态</h3>${playerFormStrip(name)}</div>
+    ${radar ? `<div class="p-block"><h3>${ic("radar", 14)} 六维雷达 <span class="hint">（虚线＝队内均值）</span></h3><div class="radar-card">${radarSvg(radar, 240)}</div></div>` : ""}
+    <details class="g-fold" open><summary>赛季数据（${s.games} 场）</summary>${tbl(`
       <tr><td>进球 / 助攻</td><td>${s.goals} / ${s.assists}</td><td>场均 G+A</td><td>${fmt((s.goals + s.assists) / Math.max(1, s.games), 2)}</td></tr>
       <tr><td>场均评分</td><td>${fmt(s.rating)}</td><td>MOTM</td><td>${s.motm}</td></tr>
       <tr><td>传球成功率</td><td>${pct(s.pass_pct)}</td><td>射门成功率</td><td>${pct(s.shot_pct)}</td></tr>
       <tr><td>抢断成功率</td><td>${pct(s.tackle_pct)}</td><td>胜率</td><td>${pct(s.win_pct)}</td></tr>
       <tr><td>传球数</td><td>${s.passes_made}（${fmt(s.passes_per_game)}/场）</td><td>抢断数</td><td>${s.tackles_made}（${fmt(s.tackles_per_game)}/场）</td></tr>
-      <tr><td>Player Power</td><td>${s.power_score}（${s.power_tier}）</td><td>红牌</td><td>${s.red_cards}</td></tr>
-    </tbody></table></div>
-
-    <h3>归档窗口（${t.matches} 场 / ${t.minutes} 分钟）</h3>
-    <div class="table-scroll"><table><tbody>
+      <tr><td>Player Power</td><td>${s.power_score}（${s.power_tier}）</td><td>红牌</td><td>${s.red_cards}</td></tr>`)}</details>
+    <details class="g-fold"><summary>归档窗口（${t.matches} 场 / ${t.minutes} 分钟）</summary>${tbl(`
       <tr><td>进球 / 助攻</td><td>${t.goals} / ${t.assists}</td><td>G+A</td><td>${t.g_plus_a}</td></tr>
       <tr><td>每90进球 / 助攻</td><td>${fmt(t.goals_per90, 2)} / ${fmt(t.assists_per90, 2)}</td><td>射门</td><td>${t.shots}</td></tr>
       <tr><td>传球</td><td>${t.passes_made}/${t.passes_att}</td><td>传球成功率</td><td>${pct(t.pass_pct)}</td></tr>
       <tr><td>抢断</td><td>${t.tackles_made}/${t.tackle_att}</td><td>抢断成功率</td><td>${pct(t.tackle_pct)}</td></tr>
       <tr><td>场均评分</td><td>${fmt(t.avg_rating, 2)}</td><td>最佳 / 最差</td><td>${fmt(t.best)} / ${fmt(t.worst)}</td></tr>
-      <tr><td>MOTM</td><td>${t.motm}</td><td>红牌</td><td>${t.red_cards}</td></tr>
-    </tbody></table></div>
-
-    <h3>每 90 分钟</h3>
-    <div class="table-scroll"><table><tbody>
+      <tr><td>MOTM</td><td>${t.motm}</td><td>红牌</td><td>${t.red_cards}</td></tr>`)}</details>
+    <details class="g-fold"><summary>每 90 分钟</summary>${tbl(`
       <tr><td>进球</td><td>${fmt(p90.goals90, 2)}</td><td>助攻</td><td>${fmt(p90.assists90, 2)}</td></tr>
       <tr><td>射门</td><td>${fmt(p90.shots90, 2)}</td><td>传球</td><td>${fmt(p90.passes90, 2)}</td></tr>
-      <tr><td>抢断</td><td>${fmt(p90.tackles90, 2)}</td><td>场均评分</td><td>${fmt(p90.avgRating, 2)}</td></tr>
-    </tbody></table></div>
-
-    <h3>稳定性 / 百分位</h3>
-    <div class="table-scroll"><table><tbody>
+      <tr><td>抢断</td><td>${fmt(p90.tackles90, 2)}</td><td>场均评分</td><td>${fmt(p90.avgRating, 2)}</td></tr>`)}</details>
+    <details class="g-fold"><summary>稳定性 / 百分位</summary>${tbl(`
       <tr><td>最高 / 最低评分</td><td>${fmt(cons.best)} / ${fmt(cons.worst)}</td><td>≥7 / ≥8 场次比</td><td>${pct(cons.pctGe7)} / ${pct(cons.pctGe8)}</td></tr>
       <tr><td>进球百分位</td><td>Top ${fmt(pctile.goals, 0)}%</td><td>助攻百分位</td><td>Top ${fmt(pctile.assists, 0)}%</td></tr>
       <tr><td>评分百分位</td><td>Top ${fmt(pctile.rating, 0)}%</td><td>MOTM 百分位</td><td>Top ${fmt(pctile.motm, 0)}%</td></tr>
-      <tr><td>场均进球百分位</td><td>Top ${fmt(pctile.goalsPerGame, 0)}%</td><td></td><td></td></tr>
-    </tbody></table></div>
-
-    ${byp.length ? `<h3>位置分布</h3><div class="table-scroll"><table><thead><tr><th>位置</th><th>场次</th><th>分钟</th><th>球</th><th>助</th><th>评分</th></tr></thead>
-    <tbody>${byp.map(b => `<tr><td>${posCn(b.pos)}</td><td>${b.matches}</td><td>${b.minutes}</td><td>${b.goals}</td><td>${b.assists}</td><td>${fmt(b.avgRating, 2)}</td></tr>`).join("")}</tbody></table></div>` : ""}
-
-    ${tr.length ? `<h3>趋势</h3><div class="table-scroll"><table><thead><tr><th>场次</th><th>进球</th><th>助攻</th><th>评分</th><th>MOTM</th></tr></thead>
-    <tbody>${tr.map(x => `<tr><td>${x.games_played}</td><td>${x.goals}</td><td>${x.assists}</td><td>${fmt(x.rating_ave)}</td><td>${x.man_of_the_match}</td></tr>`).join("")}</tbody></table></div>` : ""}
-
-    <h3>逐场记录</h3>
-    <div class="table-scroll"><table><thead><tr><th>日期</th><th>对手</th><th>结果</th><th>位置</th><th>分钟</th><th>评分</th><th>球</th><th>助</th><th>射</th><th>传球</th><th>抢断</th></tr></thead>
-    <tbody>${STATE.playerMatches.filter(x => x.player === name).slice().reverse().map(x => `<tr><td>${x.date_bj}</td><td>${esc(x.opponent)}</td><td><span class="badge ${x.result}">${x.result}</span></td><td>${posCn(x.pos)}</td><td>${x.minutes}</td><td>${fmt(x.rating)}</td><td>${x.goals}</td><td>${x.assists}</td><td>${x.shots}</td><td>${x.passes_made}/${x.passes_att}</td><td>${x.tackles_made}/${x.tackle_att}</td></tr>`).join("")}</tbody></table></div>`;
+      <tr><td>场均进球百分位</td><td>Top ${fmt(pctile.goalsPerGame, 0)}%</td><td></td><td></td></tr>`)}</details>
+    ${byp.length ? `<details class="g-fold"><summary>位置分布</summary><div class="table-scroll"><table><thead><tr><th>位置</th><th>场次</th><th>分钟</th><th>球</th><th>助</th><th>评分</th></tr></thead>
+    <tbody>${byp.map(b => `<tr><td>${posCn(b.pos)}</td><td>${b.matches}</td><td>${b.minutes}</td><td>${b.goals}</td><td>${b.assists}</td><td>${fmt(b.avgRating, 2)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    ${tr.length ? `<details class="g-fold"><summary>趋势</summary><div class="table-scroll"><table><thead><tr><th>场次</th><th>进球</th><th>助攻</th><th>评分</th><th>MOTM</th></tr></thead>
+    <tbody>${tr.map(x => `<tr><td>${x.games_played}</td><td>${x.goals}</td><td>${x.assists}</td><td>${fmt(x.rating_ave)}</td><td>${x.man_of_the_match}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    <details class="g-fold"><summary>逐场记录（${rows.length} 场）</summary><div class="table-scroll"><table><thead><tr><th>日期</th><th>对手</th><th>结果</th><th>位置</th><th>分钟</th><th>评分</th><th>球</th><th>助</th><th>射</th><th>传球</th><th>抢断</th></tr></thead>
+    <tbody>${rows.slice().reverse().map(x => `<tr><td>${x.date_bj}</td><td>${esc(x.opponent)}</td><td><span class="badge ${x.result}">${x.result}</span></td><td>${posCn(x.pos)}</td><td>${x.minutes}</td><td>${fmt(x.rating)}</td><td>${x.goals}</td><td>${x.assists}</td><td>${x.shots}</td><td>${x.passes_made}/${x.passes_att}</td><td>${x.tackles_made}/${x.tackle_att}</td></tr>`).join("")}</tbody></table></div></details>`;
   $("#modal").classList.remove("hidden");
   $("#modalClose").addEventListener("click", closeModal);
 }
 
-function closeModal() { $("#modal").classList.add("hidden"); $("#modalBox").innerHTML = ""; }
+function closeModal() {
+  const box = $("#modalBox");
+  box.style.transition = ""; box.style.transform = "";
+  $("#modal").classList.add("hidden");
+  box.innerHTML = "";
+}
 
 /* ---------------- 对比 ---------------- */
 const COMPARE_METRICS = [
@@ -607,7 +777,9 @@ function drawChart(sel) {
 
 /* ---------------- 刷新 & SW ---------------- */
 async function refresh() {
-  const btn = $("#btnRefresh"); btn.style.opacity = ".4"; btn.classList.add("spinning");
+  const btn = $("#btnRefresh");
+  btn.style.opacity = ".4"; btn.classList.add("spinning");
+  haptic("LIGHT");
   try {
     if (SAME_ORIGIN) {
       applyData(await fetchAll(REMOTE_BASE), "remote"); renderAll();
@@ -620,11 +792,144 @@ async function refresh() {
         renderAll();
       }
     }
-  } catch (e) { $("#lastUpdated").textContent = "刷新失败，展示上次数据"; console.error(e); }
+    haptic("LIGHT");
+  } catch (e) {
+    STATE.offlineHint = "刷新失败";
+    updateStatusBar();
+    console.error(e);
+  }
   finally { btn.style.opacity = "1"; btn.classList.remove("spinning"); }
 }
 function renderAll() { renderOverview(); renderMatches(); renderPlayers(); switchView(STATE.view); }
 function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
+
+/* ---------------- 原生：返回键 / 状态栏 ---------------- */
+function initNative() {
+  syncStatusBar(document.documentElement.getAttribute("data-theme") || "dark");
+  if (!IS_NATIVE) return;
+  const App = capPlugin("App");
+  if (App && App.addListener) {
+    App.addListener("backButton", () => {
+      if (!$("#modal").classList.contains("hidden")) { closeModal(); return; }
+      const openDetail = document.querySelector(".match-detail.open");
+      if (openDetail) { openDetail.classList.remove("open"); openDetail.innerHTML = ""; return; }
+      if (STATE.view !== "overview") { switchView("overview"); return; }
+      try { App.exitApp(); } catch (e) {}
+    }).catch(() => {});
+  }
+}
+
+/* ---------------- 回到顶部 ---------------- */
+function updateToTop() {
+  const b = $("#toTop");
+  if (b) b.classList.toggle("show", (window.scrollY || 0) > 420);
+}
+function initToTop() {
+  const btn = $("#toTop");
+  if (!btn) return;
+  btn.innerHTML = ic("arrow-up", 20);
+  window.addEventListener("scroll", updateToTop, { passive: true });
+  btn.addEventListener("click", () => { haptic("LIGHT"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+}
+
+/* ---------------- 下拉刷新 ---------------- */
+function initPullToRefresh() {
+  const ptr = $("#ptr"); if (!ptr) return;
+  const tx = ptr.querySelector(".ptr-tx");
+  const icEl = ptr.querySelector(".ptr-ic");
+  if (icEl) icEl.innerHTML = ic("refresh-cw", 16);
+  let startY = 0, pulling = false, moved = 0, active = false;
+  const THRESH = 60;
+  const reset = () => { ptr.classList.remove("show", "ready", "loading"); };
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || (window.scrollY || 0) > 0) { pulling = false; return; }
+    const t = e.target;
+    if (t.closest(".table-scroll,.modal,input,select,textarea")) { pulling = false; return; }
+    startY = e.touches[0].clientY; pulling = true; moved = 0; active = false;
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (!pulling) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy <= 0 || (window.scrollY || 0) > 0) { if (active) { reset(); active = false; } return; }
+    moved = Math.min(90, dy * 0.5);
+    if (moved > 8) {
+      active = true;
+      ptr.classList.add("show");
+      const ready = moved >= THRESH;
+      ptr.classList.toggle("ready", ready);
+      if (tx) tx.textContent = ready ? "松开刷新" : "下拉刷新";
+      e.preventDefault();
+    }
+  }, { passive: false });
+  const end = () => {
+    if (!pulling) return;
+    pulling = false;
+    if (active && moved >= THRESH) {
+      ptr.classList.add("loading");
+      ptr.classList.remove("ready");
+      if (tx) tx.textContent = "正在刷新…";
+      Promise.resolve(refresh()).finally(() => { reset(); });
+    } else { reset(); }
+    active = false; moved = 0;
+  };
+  document.addEventListener("touchend", end);
+  document.addEventListener("touchcancel", end);
+}
+
+/* ---------------- 左右滑动切 Tab ---------------- */
+function initSwipeTabs() {
+  let sx = 0, sy = 0, tracking = false;
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) { tracking = false; return; }
+    const t = e.target;
+    if (t.closest(".table-scroll,.modal,.chart-box,input,select,textarea,.tabbar,details")) { tracking = false; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (!tracking) return;
+    tracking = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 55) return;
+    const i = TAB_ORDER.indexOf(STATE.view);
+    if (i < 0) return;
+    const ni = dx < 0 ? i + 1 : i - 1;
+    if (ni >= 0 && ni < TAB_ORDER.length) { haptic("LIGHT"); switchView(TAB_ORDER[ni]); }
+  }, { passive: true });
+}
+
+/* ---------------- 弹窗下滑关闭 ---------------- */
+function initModalDrag() {
+  const modal = $("#modal"), box = $("#modalBox");
+  if (!modal || !box) return;
+  let sy = 0, dy = 0, dragging = false;
+  box.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) { dragging = false; return; }
+    if (box.scrollTop > 0) { dragging = false; return; }
+    sy = e.touches[0].clientY; dy = 0; dragging = true;
+  }, { passive: true });
+  box.addEventListener("touchmove", e => {
+    if (!dragging) return;
+    dy = e.touches[0].clientY - sy;
+    if (dy > 0) {
+      if (box.scrollTop > 0) { dragging = false; return; }
+      box.style.transition = "none";
+      box.style.transform = "translateY(" + Math.min(dy * 0.8, 260) + "px)";
+      if (dy > 10) e.preventDefault();
+    }
+  }, { passive: false });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    box.style.transition = "transform .2s ease";
+    if (dy > 90) { closeModal(); }
+    else { box.style.transform = ""; }
+    setTimeout(() => { box.style.transition = ""; box.style.transform = ""; }, 220);
+    dy = 0;
+  };
+  box.addEventListener("touchend", end);
+  box.addEventListener("touchcancel", end);
+}
 
 /* ---------------- 加点模拟器（The Grounds） ---------------- */
 const GROUNDS = { archetype: null, level: 55, targets: {}, mastery: {}, height: null, weight: null, facilities: {}, clubLevel: 10, showBonus: true, folds: { body: false, mastery: true, facilities: false, playstyles: true } };
@@ -1024,7 +1329,7 @@ function renderGrounds() {
     <div class="card">
       <div class="g-sec-head">
         <h2 style="margin:0">加点模拟 <span class="hint">The Grounds</span></h2>
-        <span class="chip" id="gReset">重置</span>
+        <span class="chip chip-ic" id="gReset">${ic("rotate-ccw", 13)} 重置</span>
       </div>
       <div class="kv"><span class="k">原型</span><span class="v">
         <select class="g-input" id="gArch">
@@ -1057,7 +1362,7 @@ function renderGrounds() {
 
   // 事件
   el.querySelector("#gArch").addEventListener("change", e => { GROUNDS.archetype = e.target.value; GROUNDS.targets = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; /* 精通投资保留：全原型共享 */ renderGrounds(); });
-  el.querySelector("#gReset").addEventListener("click", () => { GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
+  el.querySelector("#gReset").addEventListener("click", () => { haptic("LIGHT"); GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
   const bt = el.querySelector("#gBonusToggle");
   if (bt) bt.addEventListener("click", () => { GROUNDS.showBonus = !GROUNDS.showBonus; renderGrounds(); });
   el.querySelectorAll("[data-glevel]").forEach(x => {
@@ -1075,6 +1380,7 @@ function renderGrounds() {
   el.querySelectorAll("[data-gm]").forEach(b => b.addEventListener("click", e => {
     const k = e.target.dataset.gm, d = Number(e.target.dataset.d);
     const a = gAttrDef(k);
+    haptic("LIGHT");
     GROUNDS.targets[k] = Math.max(a.start, Math.min(a.cap, gTarget(k) + d));
     renderGrounds();
   }));
@@ -1099,6 +1405,7 @@ function renderGrounds() {
 
   el.querySelectorAll("[data-gfac]").forEach(ch => ch.addEventListener("click", e => {
     const id = e.target.dataset.gfac, lv = Number(e.target.dataset.gfl);
+    haptic("LIGHT");
     if (lv === 0) delete GROUNDS.facilities[id]; else GROUNDS.facilities[id] = lv;
     renderGrounds();
   }));
@@ -1299,6 +1606,9 @@ async function boot() {
   initTheme(); initTabs(); applySafeAreaTop(); initVersionBadge();
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
   $("#btnRefresh").addEventListener("click", refresh);
+  const nr = $("#netRetry");
+  if (nr) nr.addEventListener("click", () => refresh());
+  initNative(); initToTop(); initPullToRefresh(); initSwipeTabs(); initModalDrag();
   showSkeletons();
   try { await loadData(); renderAll(); } catch (e) { $("#lastUpdated").textContent = "数据加载失败"; console.error(e); }
   initSW();
