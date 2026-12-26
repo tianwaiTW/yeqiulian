@@ -922,7 +922,37 @@ async function refresh() {
   finally { btn.style.opacity = "1"; btn.classList.remove("spinning"); }
 }
 function renderAll() { renderOverview(); renderMatches(); renderPlayers(); switchView(STATE.view); }
-function initSW() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); }
+function initSW() {
+  if (!("serviceWorker" in navigator)) return;
+  // 原生 APK：页面资源随安装包打包，不需要 SW；同时清理历史 SW 缓存，避免升级后仍显示旧版本
+  if (IS_NATIVE) {
+    try {
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+      if (window.caches && caches.keys) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
+    } catch (e) {}
+    return;
+  }
+  // 网页版：SW 接管新版本后自动刷新一次，避免“升级后仍显示旧版本”
+  let swReloaded = false;
+  try {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (swReloaded) return;
+      try { if (sessionStorage.getItem("wf_sw_reloaded")) return; sessionStorage.setItem("wf_sw_reloaded", "1"); } catch (e) {}
+      swReloaded = true;
+      location.reload();
+    });
+  } catch (e) {}
+  navigator.serviceWorker.register("./sw.js").then(reg => {
+    try { reg.update(); } catch (e) {}
+    try {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") { try { reg.update(); } catch (e) {} }
+      });
+    } catch (e) {}
+    // 允许本会话后续再次触发更新接管
+    setTimeout(() => { try { sessionStorage.removeItem("wf_sw_reloaded"); } catch (e) {} }, 4000);
+  }).catch(() => {});
+}
 
 /* ---------------- 原生：返回键 / 状态栏 ---------------- */
 function initNative() {
