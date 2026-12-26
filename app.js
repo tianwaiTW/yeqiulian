@@ -12,7 +12,8 @@ const STATE = {
   meta: null, club: null, players: [], matches: [], playerMatches: [], ranking: null,
   view: "overview", compareSel: [], compareMode: "table", compareMetric: "rating",
   matchFilter: "all", playerFilter: "all", dataSource: "remote", offlineHint: "", matchWindow: "all",
-  playersMode: "list", leaderBoard: "goals", scrollPos: {},
+  playersMode: "list", leaderBoard: "goals", scrollPos: {}, matchQuery: "", matchResult: "all",
+  myPlayer: (() => { try { return localStorage.getItem("wf_my_player") || ""; } catch (e) { return ""; } })(),
 };
 
 const COLORS = ["#00c2ff", "#34d399", "#f59e0b", "#f472b6", "#a78bfa", "#fb7185", "#22d3ee"];
@@ -61,6 +62,7 @@ const ICONS = {
   "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <circle cx=\"12\" cy=\"12\" r=\"6\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/>",
   "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>",
   "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/> <path d=\"M4 22h16\"/> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>",
+  "trash-2": "<path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
   "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/> <circle cx=\"12\" cy=\"7\" r=\"4\"/>",
   "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/> <circle cx=\"9\" cy=\"7\" r=\"4\"/>",
   "wifi": "<path d=\"M12 20h.01\"/> <path d=\"M2 8.82a15 15 0 0 1 20 0\"/> <path d=\"M5 12.859a10 10 0 0 1 14 0\"/> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>",
@@ -93,12 +95,12 @@ function syncStatusBar(theme) {
     if (SB.setBackgroundColor) { const r2 = SB.setBackgroundColor({ color: theme === "light" ? "#f5f7fa" : "#0b0e14" }); if (r2 && r2.catch) r2.catch(() => {}); }
   } catch (e) {}
 }
-function nativeShare(title, text) {
+function nativeShare(title, text, tipEl) {
   const S = IS_NATIVE ? capPlugin("Share") : null;
   if (S && S.share) {
     try {
-      const r = S.share({ title: title, text: text, dialogTitle: "分享战报" });
-      if (r && r.then) r.then(() => haptic("LIGHT")).catch(() => { copyText(text, null); });
+      const r = S.share({ title: title, text: text, dialogTitle: "分享" });
+      if (r && r.then) r.then(() => haptic("LIGHT")).catch(() => { copyText(text, tipEl || null); });
       return true;
     } catch (e) {}
   }
@@ -109,10 +111,10 @@ const TAB_ORDER = ["overview", "matches", "players", "leaders", "grounds"];
 
 
 
-const fmt = (v, d = 1) => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : v);
-const pct = (v) => (v === null || v === undefined || v === "") ? "—" : v + "%";
-
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const fmt = (v, d = 1) => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : esc(v));
+const pct = (v) => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? v : esc(v)) + "%";
+const num = (v) => (typeof v === "number" && isFinite(v)) ? v : "—";
 
 async function fetchJSONFrom(base, name) {
   // 远端数据加时间戳穿透 CDN 缓存（GitHub Pages max-age=600），确保拿到最新
@@ -130,17 +132,30 @@ async function fetchJSONFrom(base, name) {
 }
 
 async function fetchAll(base) {
-  const [meta, club, players, matches, playerMatches, ranking] = await Promise.all([
-    fetchJSONFrom(base, "meta.json"), fetchJSONFrom(base, "club.json"), fetchJSONFrom(base, "players.json"),
-    fetchJSONFrom(base, "matches.json"), fetchJSONFrom(base, "player_matches.json"), fetchJSONFrom(base, "ranking.json"),
-  ]);
-  return { meta, club, players, matches, playerMatches, ranking };
+  // 核心数据（meta/club/matches）失败才整体失败；其余缺失时降级为空，页面仍可用
+  const names = ["meta", "club", "players", "matches", "player_matches", "ranking", "check"];
+  const res = await Promise.allSettled(names.map(n => fetchJSONFrom(base, n + ".json")));
+  const get = (i, fallback) => res[i].status === "fulfilled" ? res[i].value : fallback;
+  if (res[0].status !== "fulfilled" || res[1].status !== "fulfilled" || res[3].status !== "fulfilled") {
+    throw (res.find(r => r.status === "rejected") || {}).reason || new Error("core data failed");
+  }
+  const d = { meta: get(0), club: get(1), players: get(2, []), matches: get(3),
+    playerMatches: get(4, []), ranking: get(5, { ranking: [] }), check: get(6, null) };
+  d.partial = res.slice(0, 6).some(r => r.status !== "fulfilled");
+  return d;
+}
+function cacheLastGood(d) {
+  try { localStorage.setItem("wf_last_good", JSON.stringify(d)); } catch (e) { /* 配额不足则跳过 */ }
+}
+function readLastGood() {
+  try { const raw = localStorage.getItem("wf_last_good"); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
 }
 
 function applyData(d, source) {
   Object.assign(STATE, d);
   STATE.dataSource = source;
-  STATE.offlineHint = "";
+  STATE.offlineHint = d.partial ? "部分数据加载失败" : "";
+  if (source === "remote" && !d.partial) cacheLastGood(d);
   updateStatusBar();
 }
 
@@ -155,7 +170,17 @@ function updateStatusBar() {
   let extra = "";
   if (STATE.dataSource === "local") extra += " · 内置数据";
   if (STATE.offlineHint) extra += " · " + STATE.offlineHint;
-  $("#lastUpdated").textContent = "wild football · " + shortTime(m.updated_at) + " · " + m.archived_matches + " 场" + extra;
+  let stale = "";
+  const nowMs = Date.now();
+  const parseTs = (v) => Date.parse(String(v || "").replace(" ", "T") + "+08:00");
+  const upd = parseTs(m.updated_at);
+  const chk = STATE.check && STATE.check.checked_at ? parseTs(STATE.check.checked_at) : NaN;
+  if (isFinite(chk)) {
+    if (nowMs - chk > 48 * 3600 * 1000) stale = " · 数据待补录";
+  } else if (isFinite(upd) && nowMs - upd > 48 * 3600 * 1000) {
+    stale = " · 数据 " + Math.max(1, Math.round((nowMs - upd) / 86400000)) + " 天前更新";
+  }
+  $("#lastUpdated").textContent = "wild football · " + shortTime(m.updated_at) + " · 已录入 " + m.archived_matches + " 场" + stale + extra;
   setNetBanner(STATE.offlineHint ? (STATE.offlineHint + "，当前展示上次数据") : "");
 }
 
@@ -173,8 +198,12 @@ function setNetBanner(msg) {
 // 先用内置/本地数据快速显示（APK 离线也可用），再后台联网刷新最新
 async function loadData() {
   if (SAME_ORIGIN) {
-    applyData(await fetchAll(REMOTE_BASE), "remote");
-    return "remote";
+    try { applyData(await fetchAll(REMOTE_BASE), "remote"); return "remote"; }
+    catch (e) {
+      const cached = readLastGood();
+      if (cached) { applyData(cached, "local"); STATE.offlineHint = "联网失败"; updateStatusBar(); return "local"; }
+      throw e;
+    }
   }
   let d = null, source = "remote";
   try { d = await fetchAll(LOCAL_BASE); source = "local"; } catch (e) { /* 无内置数据 */ }
@@ -252,7 +281,7 @@ function initTabs() {
   });
 }
 
-function kv(k, v) { return `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
+function kv(k, v) { return `<div class="kv"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>`; }
 
 /* ---------------- 总览 ---------------- */
 const WIN_OPTS = [["all", "全部"], ["20", "近20场"], ["10", "近10场"], ["5", "近5场"]];
@@ -321,10 +350,44 @@ function renderOverview() {
   let streak = 0; const tail = lastN[lastN.length - 1];
   if (tail) { for (let i = lastN.length - 1; i >= 0 && lastN[i].result === tail.result; i--) streak++; }
   const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "场不败") : "";
+  const lm0 = STATE.matches[STATE.matches.length - 1];
+  const lmPl = lm0 ? STATE.playerMatches.filter(x => x.match_id === lm0.match_id) : [];
+  const scorers0 = lmPl.filter(x => (x.goals || 0) > 0).map(x => esc(x.player) + " " + x.goals + "球").join(" · ");
+  const mom0 = lmPl.filter(x => x.mom).map(x => esc(x.player)).join("、");
+  const latestCard = lm0 ? `
+    <div class="card latest-card clickable" data-openmatch="${esc(lm0.match_id)}" title="点击查看比赛详情">
+      <div class="g-sec-head" style="margin-bottom:6px"><b>${ic("zap", 15)} 最新一场</b><span class="hint">${esc(lm0.date_bj)} ${esc(lm0.time_bj)} · ${esc(lm0.match_type)} <span class="lc-go">详情 ›</span></span></div>
+      <div class="latest-score">野球连 <b>${num(lm0.score_for)} : ${num(lm0.score_against)}</b> ${esc(lm0.opponent)}
+        <span class="badge ${["W","D","L"].includes(lm0.result) ? lm0.result : ""}">${lm0.result === "W" ? "胜" : lm0.result === "D" ? "平" : "负"}</span></div>
+      <div class="hint">${scorers0 ? "进球：" + scorers0 : "本场无进球"}${mom0 ? " · 本场最佳：" + mom0 : ""}</div>
+    </div>` : "";
+  const myP = STATE.players.find(x => x.name === STATE.myPlayer) || null;
+  const myRank = myP ? (STATE.ranking.ranking || []).findIndex(r => r.player === myP.name) : -1;
+  const myTotal = myRank >= 0 ? ((STATE.ranking.ranking || [])[myRank] || {}).total : null;
+  const personalCard = `
+    <div class="card">
+      <div class="g-sec-head" style="margin-bottom:6px"><b>${ic("user", 15)} 我的速览</b>
+        <select class="g-input" id="myPlayerSel" aria-label="选择我的球员">
+          <option value="">选择我是谁</option>
+          ${STATE.players.map(x => `<option value="${esc(x.name)}" ${myP && x.name === myP.name ? "selected" : ""}>${esc(x.name)}</option>`).join("")}
+        </select></div>
+      ${myP ? `<div class="statline">
+        <div><div class="num">${num(myP.season.goals)}</div><div class="lbl">赛季进球</div></div>
+        <div><div class="num">${num(myP.season.assists)}</div><div class="lbl">赛季助攻</div></div>
+        <div><div class="num">${fmt(myP.season.rating)}</div><div class="lbl">场均评分</div></div>
+        <div><div class="num">${myRank >= 0 ? "第" + (myRank + 1) : "—"}</div><div class="lbl">队内实力榜</div></div>
+      </div>${playerFormStrip(myP.name)}
+      <div class="p-actions" style="margin-top:8px">
+        <span class="hint" style="flex:1;align-self:center">实力榜综合分 ${fmt(myTotal)}</span>
+        <span class="chip chip-ic" id="myOpenCard">${ic("user", 13)} 查看我的档案</span>
+      </div>` : `<div class="hint">选一次你是谁，下次打开直接看自己的数据和队内位次。</div>`}
+    </div>`;
   el.innerHTML = `
+    ${latestCard}
+    ${personalCard}
     <div class="hero-card">
       <div class="hero-top">
-        <span class="hero-kicker">赛季战绩</span>
+        <span class="hero-kicker">本赛季战绩</span>
         <span class="hero-badge">第 ${s.current_division} 级${s.best_division && s.best_division !== s.current_division ? " · 最佳第 " + s.best_division + " 级" : ""}</span>
         <span class="hero-minis">
           <span class="hero-mini">积分 <b>${s.points}</b></span>
@@ -335,7 +398,7 @@ function renderOverview() {
         <span class="hero-w">${s.wins}</span><span class="hero-sep">-</span><span class="hero-d">${s.draws}</span><span class="hero-sep">-</span><span class="hero-l">${s.losses}</span>
         <span class="hero-goals">进 <b>${s.goals_for}</b> : 失 <b>${s.goals_against}</b></span>
       </div>
-      <div class="hero-sub">胜-平-负 · ${s.games_played} 场 · 联赛 ${s.league_appearances} 场 · 季后赛 ${s.playoff_appearances} 场</div>
+      <div class="hero-sub">胜-平-负 · 赛季共 ${num(s.games_played)} 场（联赛 ${num(s.league_appearances)} · 季后赛 ${num(s.playoff_appearances)}）· 已录入逐场数据 ${total} 场${s.games_played !== total ? "，差额为未归档场次，下方统计按已录入场次计算" : ""}</div>
       <div class="hero-form-row">
         <div class="form-strip">${lastN.map(m => `<span class="form-sq ${m.result}" title="${esc(m.date_bj)} ${esc(m.opponent)} ${m.score_for}-${m.score_against}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>`).join("")}</div>
         <span class="hint">近 ${lastN.length} 场 ${fw}胜${fd}平${fl}负${streakTxt ? " · " + streakTxt : ""}</span>
@@ -373,7 +436,7 @@ function renderOverview() {
     </div>
 
     <div class="card">
-      <h2 class="h-ic">${ic("medal", 16)} 球员综合排名 <span class="hint">（随数据自动更新）</span></h2>
+      <h2 class="h-ic">${ic("medal", 16)} 队内实力榜 <span class="hint">（综合评分，随数据自动更新）</span></h2>
       <div class="rank-list">${(STATE.ranking.ranking || []).map((r, i) => `
         <div class="rank-row">
           <div class="rank-num ${i === 0 ? "gold" : ""}">${i + 1}</div>
@@ -399,38 +462,83 @@ function renderOverview() {
   }));
   el.querySelectorAll(".quick-tile").forEach(q => q.addEventListener("click", () => { haptic("LIGHT"); switchView(q.dataset.go); }));
   bindCopyReport(el);
+  const mySel = el.querySelector("#myPlayerSel");
+  if (mySel) mySel.addEventListener("change", () => {
+    haptic("LIGHT");
+    STATE.myPlayer = mySel.value;
+    try { localStorage.setItem("wf_my_player", mySel.value); } catch (e) {}
+    renderOverview();
+  });
+  const myOpen = el.querySelector("#myOpenCard");
+  if (myOpen) myOpen.addEventListener("click", () => { haptic("LIGHT"); openPlayer(STATE.myPlayer); });
+  el.querySelectorAll("[data-openmatch]").forEach(c => c.addEventListener("click", () => { haptic("LIGHT"); openMatchFromLatest(c.dataset.openmatch); }));
   const chk = el.querySelector("#btnCheckUpdate");
   if (chk) chk.addEventListener("click", () => checkAppUpdate(true));
 }
 
 /* ---------------- 比赛 ---------------- */
-function renderMatches() {
-  const el = $("#view-matches");
-  const list = STATE.matches.slice().reverse();
-  const filtered = STATE.matchFilter === "all" ? list : list.filter(m => m.match_type === STATE.matchFilter);
-  el.innerHTML = `
-    <div class="chips">
-      ${["all", "联赛", "季后赛"].map(t => `<span class="chip ${STATE.matchFilter === t ? "on" : ""}" data-f="${t}">${t === "all" ? "全部" : t}</span>`).join("")}
-    </div>
-    <div id="matchList">
-      ${filtered.map(m => `
-        <div class="card match-row" data-id="${m.match_id}">
+function openMatchFromLatest(id) {
+  STATE.matchFilter = "all"; STATE.matchResult = "all"; STATE.matchQuery = "";
+  renderMatches();
+  switchView("matches");
+  setTimeout(() => {
+    toggleMatchDetail(id);
+    const box = $("#md-" + id);
+    if (box) { const row = box.closest(".match-row"); if (row && row.scrollIntoView) row.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }, 80);
+}
+function matchRowHtml(m) {
+  const res = ["W", "D", "L"].includes(m.result) ? m.result : "";
+  return `
+        <div class="card match-row" data-id="${esc(m.match_id)}">
           <div class="match-head">
             <div>
               <div class="opp">${esc(m.opponent)}</div>
-              <div class="hint">${m.date_bj} ${m.time_bj} · ${m.match_type} · ${m.players_for}v${m.players_against}</div>
+              <div class="hint">${esc(m.date_bj)} ${esc(m.time_bj)} · ${esc(m.match_type)} · ${num(m.players_for)}v${num(m.players_against)}</div>
             </div>
             <div class="match-score">
-              <div class="ms-num">${m.score_for}-${m.score_against}</div>
-              <span class="badge ${m.result}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>
+              <div class="ms-num">${num(m.score_for)}-${num(m.score_against)}</div>
+              <span class="badge ${res}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>
               <span class="m-chev">${ic("chevron-down", 17)}</span>
             </div>
           </div>
-          <div class="match-detail" id="md-${m.match_id}"></div>
-        </div>`).join("")}
-    </div>`;
-  el.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => { STATE.matchFilter = ch.dataset.f; renderMatches(); }));
-  el.querySelectorAll(".match-row").forEach(row => row.addEventListener("click", e => { if (e.target.closest(".chip")) return; haptic("LIGHT"); toggleMatchDetail(row.dataset.id); }));
+          <div class="match-detail" id="md-${esc(m.match_id)}"></div>
+        </div>`;
+}
+function filteredMatches() {
+  const q = (STATE.matchQuery || "").trim().toLowerCase();
+  const r = STATE.matchResult || "all";
+  return STATE.matches.slice().reverse().filter(m =>
+    (STATE.matchFilter === "all" || m.match_type === STATE.matchFilter) &&
+    (r === "all" || m.result === r) &&
+    (!q || String(m.opponent || "").toLowerCase().includes(q) ||
+      String(m.date_bj || "").includes(q) || String(m.match_type || "").includes(q)));
+}
+function renderMatchList() {
+  const box = $("#matchList"); if (!box) return;
+  const filtered = filteredMatches();
+  box.innerHTML = (filtered.length ? filtered.map(matchRowHtml).join("")
+    : `<div class="empty">没有符合条件的比赛，换个关键词试试</div>`)
+    + `<div class="hint" style="text-align:center;padding:6px 0">共 ${filtered.length} 场</div>`;
+  box.querySelectorAll(".match-row").forEach(row => row.addEventListener("click", e => {
+    if (e.target.closest(".chip")) return; haptic("LIGHT"); toggleMatchDetail(row.dataset.id);
+  }));
+}
+function renderMatches() {
+  const el = $("#view-matches");
+  el.innerHTML = `
+    <div class="search-row">${ic("search", 16)}<input id="matchSearch" type="search" placeholder="搜对手 / 日期，如 Missis 或 2026-12" value="${esc(STATE.matchQuery || "")}" aria-label="搜索比赛"></div>
+    <div class="chips">
+      ${["all", "联赛", "季后赛"].map(t => `<span class="chip ${STATE.matchFilter === t ? "on" : ""}" data-f="${t}">${t === "all" ? "全部" : t}</span>`).join("")}
+      <span class="chip-sep" aria-hidden="true"></span>
+      ${[["all", "全部"], ["W", "胜"], ["D", "平"], ["L", "负"]].map(([k, l]) => `<span class="chip ${STATE.matchResult === k ? "on" : ""}" data-r="${k}">${l}</span>`).join("")}
+    </div>
+    <div id="matchList"></div>`;
+  el.querySelectorAll(".chip[data-f]").forEach(ch => ch.addEventListener("click", () => { haptic("LIGHT"); STATE.matchFilter = ch.dataset.f; renderMatches(); }));
+  el.querySelectorAll(".chip[data-r]").forEach(ch => ch.addEventListener("click", () => { haptic("LIGHT"); STATE.matchResult = ch.dataset.r; renderMatches(); }));
+  const inp = el.querySelector("#matchSearch");
+  if (inp) inp.addEventListener("input", () => { STATE.matchQuery = inp.value; renderMatchList(); });
+  renderMatchList();
 }
 
 /* ---------------- 自动战报 ---------------- */
@@ -511,7 +619,7 @@ function bindCopyReport(scopeEl) {
     const pl = STATE.playerMatches.filter(x => x.match_id === id);
     if (!m) return;
     const text = genMatchReportLines(m, pl).join("\n");
-    if (!nativeShare("野球连战报", text)) copyText(text, el);
+    if (!nativeShare("野球连战报", text, el)) copyText(text, el);
   }));
 }
 
@@ -548,7 +656,7 @@ function toggleMatchDetail(id) {
     <tbody>${pl.map(p => `<tr><td>${esc(p.player)}</td><td>${posCn(p.pos)}</td><td>${p.minutes}</td><td>${fmt(p.rating)}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.shots}</td><td>${p.passes_made}/${p.passes_att}</td><td>${pct(p.pass_pct)}</td><td>${p.tackles_made}/${p.tackle_att}</td><td>${pct(p.tackle_pct)}</td><td>${p.mom ? "★" : ""}</td><td>${p.red_cards || ""}</td><td>${ARCH[p.archetype_id] || p.archetype_id || "—"}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
-function posCn(p) { return p === "forward" ? "前锋" : p === "midfielder" ? "中场" : p === "defender" ? "后卫" : (p || "—"); }
+function posCn(p) { return p === "forward" ? "前锋" : p === "midfielder" ? "中场" : p === "defender" ? "后卫" : esc(p || "—"); }
 
 /* ---------------- 球员 ---------------- */
 function renderPlayers() {
@@ -569,7 +677,7 @@ function renderPlayerList(body) {
         <div class="avatar">${esc(p.name).slice(0, 2).toUpperCase()}</div>
         <div class="player-meta">
           <div class="player-name">${esc(p.name)} <span class="hint">${esc(p.pro_name)}</span></div>
-          <div class="player-sub">${p.position} · ${p.overall} 总评 · ${p.height}cm</div>
+          <div class="player-sub">${esc(p.position)} · ${num(p.overall)} 总评 · ${num(p.height)}cm</div>
         </div>
       </div>
       <div class="statline">
@@ -613,9 +721,10 @@ function openPlayer(name) {
       <div class="avatar">${esc(p.name).slice(0, 2).toUpperCase()}</div>
       <div class="player-meta">
         <div class="player-name">${esc(p.name)} <span class="hint">${esc(p.pro_name)}</span></div>
-        <div class="player-sub">${p.position} · 总评 ${p.overall} · 身高 ${p.height}cm · 原型 ${ARCH[d.archetype_id] || d.archetype_id || "—"}</div>
+        <div class="player-sub">${esc(p.position)} · 总评 ${num(p.overall)} · 身高 ${num(p.height)}cm · 原型 ${esc(ARCH[d.archetype_id] || d.archetype_id || "—")}</div>
       </div>
     </div>
+    <div class="p-actions"><span class="chip chip-ic" id="btnSetMy">${ic("user", 13)} ${p.name === STATE.myPlayer ? "已是我的球员" : "设为我的球员"}</span></div>
     <div class="p-stats">
       <div><div class="num">${s.goals}</div><div class="lbl">进球</div></div>
       <div><div class="num">${s.assists}</div><div class="lbl">助攻</div></div>
@@ -623,14 +732,14 @@ function openPlayer(name) {
       <div><div class="num">${mom}</div><div class="lbl">MOTM</div></div>
     </div>
     <div class="p-block"><h3>${ic("activity", 14)} 近期状态</h3>${playerFormStrip(name)}</div>
-    ${radar ? `<div class="p-block"><h3>${ic("radar", 14)} 六维雷达 <span class="hint">（虚线＝队内均值）</span></h3><div class="radar-card">${radarSvg(radar, 240)}</div></div>` : ""}
+    ${radar ? `<div class="p-block"><h3>${ic("radar", 14)} 个人能力图 <span class="hint">（虚线＝队内均值）</span></h3><div class="radar-card">${radarSvg(radar, 240)}</div></div>` : ""}
     <details class="g-fold" open><summary>赛季数据（${s.games} 场）</summary>${tbl(`
       <tr><td>进球 / 助攻</td><td>${s.goals} / ${s.assists}</td><td>场均 G+A</td><td>${fmt((s.goals + s.assists) / Math.max(1, s.games), 2)}</td></tr>
       <tr><td>场均评分</td><td>${fmt(s.rating)}</td><td>MOTM</td><td>${s.motm}</td></tr>
       <tr><td>传球成功率</td><td>${pct(s.pass_pct)}</td><td>射门成功率</td><td>${pct(s.shot_pct)}</td></tr>
       <tr><td>抢断成功率</td><td>${pct(s.tackle_pct)}</td><td>胜率</td><td>${pct(s.win_pct)}</td></tr>
       <tr><td>传球数</td><td>${s.passes_made}（${fmt(s.passes_per_game)}/场）</td><td>抢断数</td><td>${s.tackles_made}（${fmt(s.tackles_per_game)}/场）</td></tr>
-      <tr><td>Player Power</td><td>${s.power_score}（${s.power_tier}）</td><td>红牌</td><td>${s.red_cards}</td></tr>`)}</details>
+      <tr><td>Player Power</td><td>${num(s.power_score)}（${esc(s.power_tier)}）</td><td>红牌</td><td>${s.red_cards}</td></tr>`)}</details>
     <details class="g-fold"><summary>归档窗口（${t.matches} 场 / ${t.minutes} 分钟）</summary>${tbl(`
       <tr><td>进球 / 助攻</td><td>${t.goals} / ${t.assists}</td><td>G+A</td><td>${t.g_plus_a}</td></tr>
       <tr><td>每90进球 / 助攻</td><td>${fmt(t.goals_per90, 2)} / ${fmt(t.assists_per90, 2)}</td><td>射门</td><td>${t.shots}</td></tr>
@@ -655,6 +764,15 @@ function openPlayer(name) {
     <tbody>${rows.slice().reverse().map(x => `<tr><td>${x.date_bj}</td><td>${esc(x.opponent)}</td><td><span class="badge ${x.result}">${x.result}</span></td><td>${posCn(x.pos)}</td><td>${x.minutes}</td><td>${fmt(x.rating)}</td><td>${x.goals}</td><td>${x.assists}</td><td>${x.shots}</td><td>${x.passes_made}/${x.passes_att}</td><td>${x.tackles_made}/${x.tackle_att}</td></tr>`).join("")}</tbody></table></div></details>`;
   $("#modal").classList.remove("hidden");
   $("#modalClose").addEventListener("click", closeModal);
+  const bs = $("#btnSetMy");
+  if (bs) bs.addEventListener("click", () => {
+    haptic("LIGHT");
+    STATE.myPlayer = name;
+    try { localStorage.setItem("wf_my_player", name); } catch (e) {}
+    showToast("已设为我的球员");
+    closeModal();
+    if (STATE.view === "overview") renderOverview();
+  });
 }
 
 function closeModal() {
@@ -773,7 +891,7 @@ function drawChart(sel) {
     grid += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="var(--border)"/><text x="${L - 6}" y="${y + 3}" fill="var(--text2)" font-size="10" text-anchor="end">${val === Math.round(val) ? val : val.toFixed(1)}</text>`; }
   const paths = series.map(s => `<path d="${s.pts.map((p, i) => `${i === 0 ? "M" : "L"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
   const dots = series.map(s => s.pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.6" fill="${s.color}"/>`).join("")).join("");
-  const xlabels = `<text x="${X(0)}" y="${H - 10}" fill="var(--text2)" font-size="10">${STATE.matches[0].date_bj}</text><text x="${X(order.length - 1)}" y="${H - 10}" fill="var(--text2)" font-size="10" text-anchor="end">${STATE.matches[order.length - 1].date_bj}</text>`;
+  const xlabels = `<text x="${X(0)}" y="${H - 10}" fill="var(--text2)" font-size="10">${esc(STATE.matches[0].date_bj)}</text><text x="${X(order.length - 1)}" y="${H - 10}" fill="var(--text2)" font-size="10" text-anchor="end">${esc(STATE.matches[order.length - 1].date_bj)}</text>`;
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="300" preserveAspectRatio="none">${grid}${paths}${dots}${xlabels}</svg>`;
   $("#chartLegend").innerHTML = series.map(s => `<span class="item"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</span>`).join("");
 }
@@ -937,6 +1055,44 @@ function initModalDrag() {
 
 /* ---------------- 加点模拟器（The Grounds） ---------------- */
 const GROUNDS = { archetype: null, level: 55, targets: {}, mastery: {}, height: null, weight: null, facilities: {}, clubLevel: 10, showBonus: true, folds: { body: false, mastery: true, facilities: false, playstyles: true } };
+function gSnapshot() {
+  return { a: GROUNDS.archetype, l: GROUNDS.level, t: GROUNDS.targets, m: GROUNDS.mastery,
+    h: GROUNDS.height, w: GROUNDS.weight, f: GROUNDS.facilities, cl: GROUNDS.clubLevel };
+}
+function gApplySnapshot(o) {
+  if (!o || typeof o !== "object") return false;
+  if (typeof o.a === "string") GROUNDS.archetype = o.a;
+  if (isFinite(o.l)) GROUNDS.level = Math.max(1, Math.min(70, Number(o.l)));
+  GROUNDS.targets = (o.t && typeof o.t === "object") ? o.t : {};
+  GROUNDS.mastery = (o.m && typeof o.m === "object") ? o.m : {};
+  GROUNDS.height = isFinite(o.h) ? Number(o.h) : null;
+  GROUNDS.weight = isFinite(o.w) ? Number(o.w) : null;
+  GROUNDS.facilities = (o.f && typeof o.f === "object") ? o.f : {};
+  if (isFinite(o.cl)) GROUNDS.clubLevel = Math.max(1, Math.min(10, Number(o.cl)));
+  return true;
+}
+function gSaveLocal() { try { localStorage.setItem("wf_grounds_build", JSON.stringify(gSnapshot())); } catch (e) {} }
+function gRestoreLocal() {
+  try { const raw = localStorage.getItem("wf_grounds_build"); if (raw) gApplySnapshot(JSON.parse(raw)); } catch (e) {}
+}
+function gEncodeBuild() {
+  const json = JSON.stringify(gSnapshot());
+  return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function gDecodeBuild(code) {
+  try {
+    const b64 = code.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  } catch (e) { return null; }
+}
+function gShareBuild() {
+  const code = gEncodeBuild();
+  const url = "https://tianwaitw.github.io/yeqiulian/#build=" + code;
+  const arch = gArchetype();
+  const text = "野球连加点方案 · " + ((arch && arch.zh) || GROUNDS.archetype || "") + " Lv." + GROUNDS.level + "（已用 " + gTotalAP() + " AP）\n" + url;
+  if (nativeShare("野球连加点方案", text, $("#gShare"))) return;
+  copyText(text, $("#gShare"));
+}
 
 const G = () => STATE.grounds || null;
 const gArchetype = () => { const g = G(); return g ? (g.archetypes || []).find(a => a.key === GROUNDS.archetype) : null; };
@@ -1075,7 +1231,7 @@ async function loadGroundsData() {
         .catch(() => fetchJSONFrom(LOCAL_BASE, "grounds_" + n + ".json"));
     }
     STATE.grounds = out;
-    if (!GROUNDS.archetype) GROUNDS.archetype = (out.archetypes || [])[0] ? out.archetypes[0].key : null;
+    if (!GROUNDS.archetype || !(out.archetypes || []).some(a => a.key === GROUNDS.archetype)) GROUNDS.archetype = (out.archetypes || [])[0] ? out.archetypes[0].key : null;
     if (STATE.view === "grounds") { renderGrounds(); fadeInActiveView(); }
   } catch (e) { console.error("[grounds] 数据加载失败", e); }
 }
@@ -1085,8 +1241,10 @@ function gLightUpdate(kind, value) {
     GROUNDS.level = value;
     const lvEl = $("#gLevelText"); if (lvEl) lvEl.textContent = "Lv." + value;
     const used = gTotalAP(), total = Number(gApTable()[String(value)] || 0), left = total - used;
-    [["gApUsed", used], ["gApTotal", total], ["gApLeft", left]].forEach(([id, v]) => { const e = $("#" + id); if (e) e.textContent = v; });
+    [["gApUsed", used], ["gApTotal", total], ["gApLeft", left], ["gsUsed", used], ["gsTotal", total], ["gsLeft", left]].forEach(([id, v]) => { const e = $("#" + id); if (e) e.textContent = v; });
     const le = $("#gApLeft"); if (le) le.style.color = left < 0 ? "var(--loss)" : "inherit";
+    const sle = $("#gsLeft"); if (sle) sle.style.color = left < 0 ? "var(--loss)" : "inherit";
+    const gsl = $("#gsLv"); if (gsl) gsl.textContent = "Lv." + value;
     return;
   }
   if (kind === "height" || kind === "weight") {
@@ -1154,8 +1312,14 @@ function radarSvg(vals, size) {
   const refRing = `<polygon points="${vals.map((v, i) => pt(i, 0.5)).join(" ")}" fill="none" stroke="var(--text2)" stroke-width="1.1" stroke-dasharray="4 3"/>`;
   const area = vals.map((v, i) => pt(i, Math.max(0.02, v.value / 100))).join(" ");
   const dots = vals.map((v, i) => { const [x, y] = pt(i, Math.max(0.02, v.value / 100)).split(","); return `<circle cx="${x}" cy="${y}" r="2.4" fill="var(--accent)"/>`; }).join("");
-  const labels = vals.map((v, i) => { const ang = -Math.PI / 2 + i * Math.PI / 3; const lx = cx + Math.cos(ang) * (R + 24), ly = cy + Math.sin(ang) * (R + 24); return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--text2)">${esc(v.label)} ${esc(v.disp)}</text>`; }).join("");
-  return `<svg viewBox="0 0 ${size} ${size}" style="width:100%;max-width:250px;display:block;margin:0 auto">${grid}${refRing}<polygon points="${area}" fill="rgba(56,189,248,.25)" stroke="var(--accent)" stroke-width="1.6"/>${dots}${labels}</svg>`;
+  const labels = vals.map((v, i) => {
+    const ang = -Math.PI / 2 + i * Math.PI / 3;
+    const lx = cx + Math.cos(ang) * (R + 20), ly = cy + Math.sin(ang) * (R + 20);
+    const anchor = lx < cx - 8 ? "end" : lx > cx + 8 ? "start" : "middle";
+    return `<text x="${lx.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="${anchor}" font-size="10" fill="var(--text2)">${esc(v.label)}</text>`
+      + `<text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${anchor}" font-size="9.5" fill="var(--text)">${esc(v.disp)}</text>`;
+  }).join("");
+  return `<svg viewBox="-34 -6 ${size + 68} ${size + 12}" style="width:100%;max-width:280px;display:block;margin:0 auto">${grid}${refRing}<polygon points="${area}" fill="rgba(56,189,248,.25)" stroke="var(--accent)" stroke-width="1.6"/>${dots}${labels}</svg>`;
 }
 function renderRadars(body) {
   const data = buildRadars();
@@ -1333,8 +1497,11 @@ function renderGrounds() {
     <div class="card">
       <div class="g-sec-head">
         <h2 style="margin:0">加点模拟 <span class="hint">The Grounds</span></h2>
-        <span class="chip chip-ic" id="gReset">${ic("rotate-ccw", 13)} 重置</span>
+        <span class="g-actions"><span class="chip chip-ic" id="gShare">${ic("share-2", 13)} 分享方案</span>
+        <span class="chip chip-ic" id="gReset">${ic("rotate-ccw", 13)} 重置属性</span>
+        <span class="chip chip-ic" id="gClear">${ic("trash-2", 13)} 清空</span></span>
       </div>
+      <div class="hint" style="margin-bottom:6px">方案自动保存在本机，刷新不丢；「重置属性」只清加点/设施/身体（保留精通），「清空」清除全部；点「分享方案」把链接发给队友，对方打开即可加载同一套加点。</div>
       <div class="kv"><span class="k">原型</span><span class="v">
         <select class="g-input" id="gArch">
           ${(g.meta && g.meta.model_order || []).map(([zh, keys]) => `<optgroup label="${esc(zh)}">${keys.map(k => `<option value="${esc(k)}" ${k === GROUNDS.archetype ? "selected" : ""}>${esc((g.archetypes.find(a => a.key === k) || {}).zh || k)}</option>`).join("")}</optgroup>`).join("")}
@@ -1362,11 +1529,21 @@ function renderGrounds() {
     <div class="card">${facilitySec}</div>
     <div class="card">${psSec}</div>
 
+    <div class="g-sticky" id="gSticky">
+      <span class="gs-arch">${esc(arch.zh || arch.key || "")} <span class="hint" id="gsLv">Lv.${GROUNDS.level}</span></span>
+      <span class="gs-stat">已用 <b id="gsUsed">${apUsed}</b> / <span id="gsTotal">${apTotal}</span> · 剩余 <b id="gsLeft" style="${left < 0 ? "color:var(--loss)" : ""}">${left}</b></span>
+    </div>
+
     <div class="card" style="padding:10px 14px"><span class="hint">数据来源：7FCLAB 社区实测（非 EA 官方），版本 2026-12-14；修正链：基础＋AP加点 → ＋精通＋身体 → 原型上限 → ＋设施 → 实战数值（上限99）。</span></div>`;
 
   // 事件
   el.querySelector("#gArch").addEventListener("change", e => { GROUNDS.archetype = e.target.value; GROUNDS.targets = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; /* 精通投资保留：全原型共享 */ renderGrounds(); });
-  el.querySelector("#gReset").addEventListener("click", () => { haptic("LIGHT"); GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
+  el.querySelector("#gReset").addEventListener("click", () => { haptic("LIGHT"); GROUNDS.targets = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; renderGrounds(); });
+  const gclr = el.querySelector("#gClear");
+  if (gclr) gclr.addEventListener("click", () => { haptic("LIGHT"); GROUNDS.targets = {}; GROUNDS.mastery = {}; GROUNDS.facilities = {}; GROUNDS.height = null; GROUNDS.weight = null; GROUNDS.clubLevel = 10; renderGrounds(); showToast("已清空方案"); });
+  const gsh = el.querySelector("#gShare");
+  if (gsh) gsh.addEventListener("click", () => { haptic("LIGHT"); gShareBuild(); });
+  gSaveLocal();
   const bt = el.querySelector("#gBonusToggle");
   if (bt) bt.addEventListener("click", () => { GROUNDS.showBonus = !GROUNDS.showBonus; renderGrounds(); });
   el.querySelectorAll("[data-glevel]").forEach(x => {
@@ -1624,6 +1801,14 @@ async function boot() {
   initSW();
   setTimeout(() => { try { checkAppUpdate(false); } catch (e) {} }, 800);
   initUpdateWatchers();
+  gRestoreLocal();
+  const buildMatch = /#build=([A-Za-z0-9_-]+)/.exec(location.hash || "");
+  if (buildMatch && gApplySnapshot(gDecodeBuild(buildMatch[1]))) {
+    gSaveLocal();
+    switchView("grounds");
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    showToast("已加载分享的加点方案");
+  }
   loadGroundsData();
 }
 boot();

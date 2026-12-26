@@ -337,3 +337,26 @@ html[data-theme="light"] tbody tr:nth-child(even) td { background: rgba(20,40,80
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* V1.30 改进 */
+.search-row { display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:9px 12px; margin-bottom:4px; color:var(--text2); }
+.search-row input { flex:1; border:none; outline:none; background:transparent; color:var(--text); font-size:14px; min-width:0; }
+.latest-card { border-color:var(--accent); }
+.latest-score { font-size:17px; margin:4px 0 6px; }
+.latest-score b { font-size:20px; }
+.tabbar { max-width:720px; margin:0 auto; left:0; right:0; }
+@media (min-width:760px) {
+  .tabbar { border-left:1px solid var(--border); border-right:1px solid var(--border); border-radius:14px 14px 0 0; }
+}
+
+/* ===== V1.31：交互增强 ===== */
+.chip-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; align-self: center; }
+.latest-card.clickable { cursor: pointer; transition: transform .15s, border-color .15s; }
+.latest-card.clickable:active { transform: scale(.985); }
+.lc-go { color: var(--accent); margin-left: 2px; }
+.p-actions { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; flex-wrap: wrap; }
+.g-actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.g-sticky { position: sticky; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 9px 14px; background: rgba(13, 20, 32, .93); border: 1px solid var(--border); border-radius: 12px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(0,0,0,.35); font-size: 12px; }
+html[data-theme="light"] .g-sticky { background: rgba(255,255,255,.95); box-shadow: 0 6px 18px rgba(20,40,80,.12); }
+.g-sticky b { font-size: 13.5px; }
+.g-sticky .gs-arch { font-weight: 700; }

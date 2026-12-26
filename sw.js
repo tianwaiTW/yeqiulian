@@ -1,5 +1,5 @@
-const CACHE = "wf-board-v36";
-const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./config.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "wf-board-v38";
+const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./config.js", "./app-version.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const DATA_PREFIX = "./data/";
 
 self.addEventListener("install", e => {
