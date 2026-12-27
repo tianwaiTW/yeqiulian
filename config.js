@@ -1,1 +1,1 @@
-window.WF_CONFIG = { dataBase: "https://tianwaiTW.github.io/yeqiulian/data/" };
+window.WF_CONFIG = { dataBase: "https://tianwaitw.github.io/yeqiulian/data/" };

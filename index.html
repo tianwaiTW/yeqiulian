@@ -15,17 +15,23 @@
       <span class="brand-mark">野</span>
       <div>
         <div class="brand-name">野球连</div>
-        <div class="brand-sub" id="lastUpdated">加载中…</div>
+        <div class="brand-sub" id="lastUpdated">wild football</div>
       </div>
     </div>
     <div class="top-actions">
       <span class="ver-badge" id="appVer">V—</span>
-      <button class="icon-btn" id="btnRefresh" title="刷新数据">⟳</button>
-      <button class="icon-btn" id="btnTheme" title="切换深浅色">◐</button>
+      <button class="icon-btn" id="btnRefresh" title="刷新数据" aria-label="刷新数据">⟳</button>
+      <button class="icon-btn" id="btnTheme" title="切换深浅色" aria-label="切换深浅色">◐</button>
     </div>
   </header>
 
   <div id="netBanner" class="net-banner hidden"><span class="nb-text"></span><button class="nb-retry" id="netRetry">重试</button></div>
+  <div class="data-strip" id="dataStatus" aria-live="polite" aria-label="数据状态">
+    <span class="ds-item">最新比赛 <b id="dsLatest">—</b></span>
+    <span class="ds-item">检查 <b id="dsChecked">—</b></span>
+    <span class="ds-item">已录入 <b id="dsCoverage">—</b></span>
+    <span class="ds-badge" id="dsBadge" hidden></span>
+  </div>
 
   <main class="app">
     <section id="view-overview" class="view"></section>
@@ -46,7 +52,7 @@
   <button id="toTop" class="fab" aria-label="回到顶部" title="回到顶部"></button>
   <div id="ptr" class="ptr"><span class="ptr-ic"></span><span class="ptr-tx">下拉刷新</span></div>
 
-  <div id="modal" class="modal hidden">
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" tabindex="-1">
     <div class="modal-box" id="modalBox"></div>
   </div>
 

@@ -1,5 +1,7 @@
 {
  "name": "wild football",
+ "name_zh": "野球连",
+ "name_en": "wild football",
  "club_id": "892471",
  "season": {
   "games_played": 81,
@@ -41,8 +43,8 @@
   "tackle_pct": 29.0,
   "tackles_per_game": 4.18,
   "possession_pct": 59.4,
-  "avg_rating": 7.23,
-  "opp_avg_rating": 7.48
+  "avg_rating": 7.32,
+  "opp_avg_rating": 7.54
  },
  "recent_5": [
   "W",

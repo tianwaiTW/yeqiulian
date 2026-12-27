@@ -6,13 +6,53 @@
   "stab": 10,
   "win": 30
  },
+ "formula_version": "v3.1",
+ "updated_at": "2026-12-27 11:55:21",
+ "scope": "archived_appearances",
+ "rating_method": "minutes_weighted",
+ "sample_n": {
+  "tianwaiwt": 72,
+  "yVedera": 53,
+  "yeyehu": 47,
+  "OrlandoZCR": 57,
+  "Taurugoat": 47
+ },
+ "dims": {
+  "attack": {
+   "weight": 20,
+   "label": "进攻贡献",
+   "desc": "出场 (进球+助攻)/90，队内最高=100"
+  },
+  "rating": {
+   "weight": 30,
+   "label": "场均评分",
+   "desc": "出场分钟加权 avg_rating×10，封顶 100"
+  },
+  "eff": {
+   "weight": 10,
+   "label": "传球与抢断综合",
+   "desc": "合计成功率与出场每90次数归一各占一半"
+  },
+  "stab": {
+   "weight": 10,
+   "label": "表现稳定性",
+   "desc": "出场场次评分≥7占60% + ≥8占40%"
+  },
+  "win": {
+   "weight": 30,
+   "label": "胜率",
+   "desc": "出场场次胜率（%）"
+  }
+ },
  "ranking": [
   {
    "player": "tianwaiwt",
-   "total": 66.5,
+   "total": 66.6,
+   "sample_n": 72,
+   "appearances": 72,
    "dims": {
     "attack": 100.0,
-    "rating": 78.5,
+    "rating": 79.0,
     "eff": 78.6,
     "stab": 67.2,
     "win": 27.8
@@ -20,46 +60,54 @@
   },
   {
    "player": "yVedera",
-   "total": 54.7,
+   "total": 55.1,
+   "sample_n": 53,
+   "appearances": 53,
    "dims": {
     "attack": 70.9,
-    "rating": 70.9,
+    "rating": 71.5,
     "eff": 60.3,
-    "stab": 43.0,
-    "win": 29.6
+    "stab": 43.8,
+    "win": 30.2
    }
   },
   {
    "player": "OrlandoZCR",
-   "total": 54.2,
+   "total": 54.7,
+   "sample_n": 57,
+   "appearances": 57,
    "dims": {
     "attack": 68.8,
-    "rating": 70.9,
+    "rating": 72.0,
     "eff": 61.1,
-    "stab": 42.4,
-    "win": 29.3
+    "stab": 43.2,
+    "win": 29.8
    }
   },
   {
    "player": "yeyehu",
    "total": 48.1,
+   "sample_n": 47,
+   "appearances": 47,
    "dims": {
     "attack": 62.3,
-    "rating": 65.6,
+    "rating": 67.7,
     "eff": 62.2,
-    "stab": 25.6,
-    "win": 24.0
+    "stab": 27.2,
+    "win": 21.3
    }
   },
   {
    "player": "Taurugoat",
    "total": 45.0,
+   "sample_n": 47,
+   "appearances": 47,
    "dims": {
     "attack": 16.7,
-    "rating": 70.6,
+    "rating": 72.0,
     "eff": 70.8,
-    "stab": 40.0,
-    "win": 31.2
+    "stab": 40.9,
+    "win": 29.8
    }
   }
  ]

@@ -14,7 +14,11 @@ const STATE = {
   matchFilter: "all", playerFilter: "all", dataSource: "remote", offlineHint: "", matchWindow: "all",
   playersMode: "list", leaderBoard: "goals", scrollPos: {}, matchQuery: "", matchResult: "all",
   myPlayer: (() => { try { return localStorage.getItem("wf_my_player") || ""; } catch (e) { return ""; } })(),
+  missing: [], usedCache: [], openMatchId: null, groundsError: "", groundsLoading: false,
+  _openTimer: null, _lastFocus: null,
 };
+
+const TEAM_ZH = "野球连", TEAM_EN = "wild football";
 
 const COLORS = ["#00c2ff", "#34d399", "#f59e0b", "#f472b6", "#a78bfa", "#fb7185", "#22d3ee"];
 
@@ -100,7 +104,11 @@ function nativeShare(title, text, tipEl) {
   if (S && S.share) {
     try {
       const r = S.share({ title: title, text: text, dialogTitle: "分享" });
-      if (r && r.then) r.then(() => haptic("LIGHT")).catch(() => { copyText(text, tipEl || null); });
+      if (r && r.then) r.then(() => haptic("LIGHT")).catch((err) => {
+        const msg = String((err && (err.message || err)) || "");
+        if (/cancel|取消/i.test(msg)) return; // user cancelled: do not copy / overwrite clipboard
+        copyText(text, tipEl || null);
+      });
       return true;
     } catch (e) {}
   }
@@ -113,8 +121,75 @@ const TAB_ORDER = ["overview", "matches", "players", "leaders", "grounds"];
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 const fmt = (v, d = 1) => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d)) : esc(v));
-const pct = (v) => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? v : esc(v)) + "%";
+const pct = (v) => (v === null || v === undefined || v === "") ? "—" : (typeof v === "number" ? (Number.isFinite(v) ? Math.round(v * 10) / 10 : "—") : esc(v)) + "%";
 const num = (v) => (typeof v === "number" && isFinite(v)) ? v : "—";
+
+/* ---------- 数据口径 / DNP helpers (V1.33) ---------- */
+const SCOPE_ARCH = "已录入·实际出场";
+const SCOPE_OFFICIAL = "官方赛季";
+const isPlayed = (r) => !!r && Number(r.minutes) > 0;
+function allRowsOf(name) { return (STATE.playerMatches || []).filter(x => x.player === name); }
+function playedRowsOf(name) { return allRowsOf(name).filter(isPlayed); }
+function scopeTag(text, title) {
+  return `<span class="scope-tag"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</span>`;
+}
+function rowSum(rows, fn) { return rows.reduce((s, r) => s + (Number(fn(r)) || 0), 0); }
+function weightedRating(rows) {
+  const mins = rowSum(rows, r => r.minutes);
+  if (!mins) return null;
+  return rowSum(rows, r => (Number(r.rating) || 0) * (Number(r.minutes) || 0)) / mins;
+}
+function aggregateRatio(rows, madeKey, attKey) {
+  const att = rowSum(rows, r => r[attKey]);
+  return att ? rowSum(rows, r => r[madeKey]) / att * 100 : null;
+}
+function canonicalStats(name) {
+  const p = (STATE.players || []).find(x => x.name === name) || {};
+  const t = p.tracked || {};
+  const all = allRowsOf(name);
+  const rows = all.filter(isPlayed);
+  const mins = rowSum(rows, r => r.minutes);
+  const computed = {
+    matches: rows.length, appearances: rows.length, records: all.length, dnp: all.length - rows.length,
+    minutes: mins, goals: rowSum(rows, r => r.goals), assists: rowSum(rows, r => r.assists),
+    shots: rowSum(rows, r => r.shots), passes_made: rowSum(rows, r => r.passes_made),
+    passes_att: rowSum(rows, r => r.passes_att), tackles_made: rowSum(rows, r => r.tackles_made),
+    tackle_att: rowSum(rows, r => r.tackle_att), motm: rows.filter(r => r.mom).length,
+    red_cards: rowSum(rows, r => r.red_cards),
+    avg_rating: weightedRating(rows),
+    pass_pct: aggregateRatio(rows, "passes_made", "passes_att"),
+    tackle_pct: aggregateRatio(rows, "tackles_made", "tackle_att"),
+    wins: rows.filter(r => r.result === "W").length,
+    draws: rows.filter(r => r.result === "D").length,
+    losses: rows.filter(r => r.result === "L").length,
+    goals_per90: mins ? rowSum(rows, r => r.goals) / (mins / 90) : null,
+    assists_per90: mins ? rowSum(rows, r => r.assists) / (mins / 90) : null,
+  };
+  const played = rows.filter(r => r.rating != null && r.rating !== "");
+  computed.best = played.length ? Math.max(...played.map(r => Number(r.rating))) : null;
+  computed.worst = played.length ? Math.min(...played.map(r => Number(r.rating))) : null;
+  computed.win_pct = rows.length ? computed.wins / rows.length * 100 : null;
+  // Prefer server-canonical tracked fields when available, fallback to local rows
+  return Object.assign(computed, {
+    matches: Number.isFinite(Number(t.matches)) ? Number(t.matches) : computed.matches,
+    appearances: Number.isFinite(Number(t.matches)) ? Number(t.matches) : computed.matches,
+    records: Number.isFinite(Number(t.records)) ? Number(t.records) : computed.records,
+    dnp: Number.isFinite(Number(t.dnp)) ? Number(t.dnp) : computed.dnp,
+    minutes: Number.isFinite(Number(t.minutes)) ? Number(t.minutes) : computed.minutes,
+    avg_rating: (t.avg_rating !== undefined && t.avg_rating !== null) ? Number(t.avg_rating) : computed.avg_rating,
+    pass_pct: (t.pass_pct !== undefined && t.pass_pct !== null) ? Number(t.pass_pct) : computed.pass_pct,
+    tackle_pct: (t.tackle_pct !== undefined && t.tackle_pct !== null) ? Number(t.tackle_pct) : computed.tackle_pct,
+    goals: Number.isFinite(Number(t.goals)) ? Number(t.goals) : computed.goals,
+    assists: Number.isFinite(Number(t.assists)) ? Number(t.assists) : computed.assists,
+    shots: Number.isFinite(Number(t.shots)) ? Number(t.shots) : computed.shots,
+    motm: Number.isFinite(Number(t.motm)) ? Number(t.motm) : computed.motm,
+    red_cards: Number.isFinite(Number(t.red_cards)) ? Number(t.red_cards) : computed.red_cards,
+    best: (t.best !== undefined && t.best !== null) ? Number(t.best) : computed.best,
+    worst: (t.worst !== undefined && t.worst !== null) ? Number(t.worst) : computed.worst,
+    goals_per90: (t.goals_per90 !== undefined && t.goals_per90 !== null) ? Number(t.goals_per90) : computed.goals_per90,
+    assists_per90: (t.assists_per90 !== undefined && t.assists_per90 !== null) ? Number(t.assists_per90) : computed.assists_per90,
+  });
+}
 
 async function fetchJSONFrom(base, name) {
   // 远端数据加时间戳穿透 CDN 缓存（GitHub Pages max-age=600），确保拿到最新
@@ -141,7 +216,10 @@ async function fetchAll(base) {
   }
   const d = { meta: get(0), club: get(1), players: get(2, []), matches: get(3),
     playerMatches: get(4, []), ranking: get(5, { ranking: [] }), check: get(6, null) };
-  d.partial = res.slice(0, 6).some(r => r.status !== "fulfilled");
+  d.failed = names.filter((n, i) => res[i].status !== "fulfilled");
+  d.partial = d.failed.some(n => n !== "check");
+  d.missing = d.failed.filter(n => n !== "check");
+  d.usedCache = [];
   return d;
 }
 function cacheLastGood(d) {
@@ -151,11 +229,57 @@ function readLastGood() {
   try { const raw = localStorage.getItem("wf_last_good"); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
 }
 
-function applyData(d, source) {
+const MISSING_LABELS = { players: "球员", player_matches: "球员逐场", ranking: "实力榜", check: "数据检查" };
+function missingText(names) { return (names || []).map(n => MISSING_LABELS[n] || n).join("、"); }
+function mergeLastGood(d) {
+  if (!d || !d.partial) { if (d) { d.missing = d.missing || []; d.usedCache = d.usedCache || []; } return d; }
+  const lg = readLastGood();
+  const failed = (d.failed || []).filter(n => n !== "check");
+  d.missing = failed.slice();
+  d.usedCache = d.usedCache || [];
+  if (lg) {
+    for (const n of failed) {
+      const key = n === "player_matches" ? "playerMatches" : n;
+      if (lg[key] !== undefined && lg[key] !== null && !(Array.isArray(lg[key]) && !lg[key].length && n === "players")) {
+        d[key] = lg[key];
+        d.missing = d.missing.filter(x => x !== n);
+        d.usedCache.push(n);
+      }
+    }
+    if (d.check == null && lg.check) d.check = lg.check;
+  }
+  return d;
+}
+function buildOfflineHint(d, extra) {
+  const bits = [];
+  if (d && d.missing && d.missing.length) bits.push("部分数据缺失：" + missingText(d.missing) + (d.usedCache && d.usedCache.length ? "（已沿用上次缓存）" : "（暂无缓存）"));
+  else if (d && d.partial) bits.push("部分数据加载失败，已沿用上次缓存");
+  if (extra) bits.push(extra);
+  return bits.join("；");
+}
+
+function normalizeDataOrder(d) {
+  if (!d || !Array.isArray(d.matches)) return d;
+  d.matches = [...d.matches].sort((a, b) => {
+    const ka = `${a.date_bj || ""} ${a.time_bj || ""} ${a.match_id || ""}`;
+    const kb = `${b.date_bj || ""} ${b.time_bj || ""} ${b.match_id || ""}`;
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+  if (Array.isArray(d.playerMatches)) {
+    const order = new Map(d.matches.map((m, i) => [m.match_id, i]));
+    d.playerMatches = [...d.playerMatches].sort((a, b) => (order.has(a.match_id) ? order.get(a.match_id) : 1e9) - (order.has(b.match_id) ? order.get(b.match_id) : 1e9));
+  }
+  return d;
+}
+function applyData(d, source, extraHint) {
+  normalizeDataOrder(d);
   Object.assign(STATE, d);
   STATE.dataSource = source;
-  STATE.offlineHint = d.partial ? "部分数据加载失败" : "";
-  if (source === "remote" && !d.partial) cacheLastGood(d);
+  STATE.missing = d.missing || [];
+  STATE.usedCache = d.usedCache || [];
+  STATE.offlineHint = buildOfflineHint(d, extraHint || "");
+  // Never write a partial payload to the "last good" cache
+  if (source === "remote" && !d.partial && !extraHint) cacheLastGood(d);
   updateStatusBar();
 }
 
@@ -167,21 +291,34 @@ function shortTime(ts) {
 function updateStatusBar() {
   const m = STATE.meta;
   if (!m) return;
-  let extra = "";
-  if (STATE.dataSource === "local") extra += " · 内置数据";
-  if (STATE.offlineHint) extra += " · " + STATE.offlineHint;
-  let stale = "";
-  const nowMs = Date.now();
   const parseTs = (v) => Date.parse(String(v || "").replace(" ", "T") + "+08:00");
-  const upd = parseTs(m.updated_at);
+  const nowMs = Date.now();
+  const last = (STATE.matches || [])[STATE.matches.length - 1];
+  const latest = last ? shortTime(last.date_bj + " " + last.time_bj) : "—";
+  const checkedRaw = (STATE.check && STATE.check.checked_at) || m.updated_at;
+  const checked = checkedRaw ? shortTime(checkedRaw) : "—";
+  const totalSeason = (STATE.club && STATE.club.season && STATE.club.season.games_played) || null;
+  const archived = (STATE.matches || []).length;
+  const coverage = totalSeason ? `${archived} / ${totalSeason}` : String(archived);
   const chk = STATE.check && STATE.check.checked_at ? parseTs(STATE.check.checked_at) : NaN;
-  if (isFinite(chk)) {
-    if (nowMs - chk > 48 * 3600 * 1000) stale = " · 数据待补录";
-  } else if (isFinite(upd) && nowMs - upd > 48 * 3600 * 1000) {
-    stale = " · 数据 " + Math.max(1, Math.round((nowMs - upd) / 86400000)) + " 天前更新";
+  const upd = parseTs(m.updated_at);
+  let stale = "";
+  if (isFinite(chk)) { if (nowMs - chk > 48 * 3600 * 1000) stale = "数据可能未更新（上次检查 " + Math.max(1, Math.round((nowMs - chk) / 86400000)) + " 天前）"; }
+  else if (isFinite(upd) && nowMs - upd > 48 * 3600 * 1000) stale = "数据可能未更新（" + Math.max(1, Math.round((nowMs - upd) / 86400000)) + " 天前导出）";
+  // Header subtitle is the team's English name; live status lives in the separate strip.
+  const lu = $("#lastUpdated"); if (lu) lu.textContent = TEAM_EN;
+  const set = (id, text) => { const e = $("#" + id); if (e) e.textContent = text; };
+  set("dsLatest", latest); set("dsChecked", checked); set("dsCoverage", coverage + " 场");
+  const badge = $("#dsBadge");
+  if (badge) {
+    let txt = "", cls = "";
+    if (stale) { txt = stale; cls = "warn"; }
+    else if (STATE.offlineHint) { txt = "数据已降级"; cls = "warn"; }
+    else if (STATE.dataSource === "local") { txt = "缓存/内置数据"; cls = "muted"; }
+    else { txt = "已检查"; cls = "ok"; }
+    badge.textContent = txt; badge.className = "ds-badge " + cls; badge.hidden = !txt;
   }
-  $("#lastUpdated").textContent = "wild football · " + shortTime(m.updated_at) + " · 已录入 " + m.archived_matches + " 场" + stale + extra;
-  setNetBanner(STATE.offlineHint ? (STATE.offlineHint + "，当前展示上次数据") : "");
+  setNetBanner(STATE.offlineHint || "");
 }
 
 function setNetBanner(msg) {
@@ -198,10 +335,13 @@ function setNetBanner(msg) {
 // 先用内置/本地数据快速显示（APK 离线也可用），再后台联网刷新最新
 async function loadData() {
   if (SAME_ORIGIN) {
-    try { applyData(await fetchAll(REMOTE_BASE), "remote"); return "remote"; }
-    catch (e) {
+    try {
+      const d = mergeLastGood(await fetchAll(REMOTE_BASE));
+      applyData(d, "remote", d.missing && d.missing.length ? "" : "");
+      return "remote";
+    } catch (e) {
       const cached = readLastGood();
-      if (cached) { applyData(cached, "local"); STATE.offlineHint = "联网失败"; updateStatusBar(); return "local"; }
+      if (cached) { cached.missing = []; cached.usedCache = []; cached.partial = false; applyData(cached, "local", "联网失败，当前展示上次数据"); return "local"; }
       throw e;
     }
   }
@@ -215,15 +355,23 @@ async function loadData() {
 
 async function refreshInBackground() {
   try {
-    const d = await fetchAll(REMOTE_BASE);
-    if (!STATE.meta || d.meta.updated_at !== STATE.meta.updated_at) {
+    const d = mergeLastGood(await fetchAll(REMOTE_BASE));
+    const prevMeta = STATE.meta && STATE.meta.updated_at;
+    if (!STATE.meta || d.meta.updated_at !== prevMeta) {
       applyData(d, "remote");
       renderAll();
     } else {
-      STATE.dataSource = "remote"; updateStatusBar();
+      // meta may be unchanged when there is no new match; still apply remote check/partial merge
+      STATE.check = d.check || STATE.check;
+      STATE.missing = d.missing || [];
+      STATE.usedCache = d.usedCache || [];
+      STATE.dataSource = "remote";
+      STATE.offlineHint = buildOfflineHint(d, "");
+      if (typeof updateDataDependentState === "function") updateDataDependentState();
+      updateStatusBar();
     }
   } catch (e) {
-    STATE.offlineHint = "联网失败";
+    STATE.offlineHint = "联网失败，当前展示上次数据";
     updateStatusBar();
   }
 }
@@ -335,59 +483,94 @@ function computeAgg(rows) {
 
 function renderRankNote() {
   const w = (STATE.ranking && STATE.ranking.weights) || { attack: 20, rating: 30, eff: 10, stab: 10, win: 30 };
-  return `<div class="rank-note">评分标准：进攻贡献 ${w.attack}%（进球+助攻/90分钟）＋ 场均评分 ${w.rating}% ＋ 传球与抢断综合 ${w.eff}%（成功率与场均次数各半）＋ 表现稳定性 ${w.stab}%（评分≥7/≥8 场次占比）＋ 胜率 ${w.win}%（出场场次胜率）；满分 100，随数据自动重算。出勤与场上位置不纳入评分。</div>`;
+  const ver = (STATE.ranking && STATE.ranking.formula_version) || "v3.1";
+  const scope = (STATE.ranking && STATE.ranking.scope) || SCOPE_ARCH;
+  return `<div class="rank-note">统计范围：${esc(scope)}（0 分钟 / 未出场不计入；评分按分钟加权）。评分标准（公式 ${esc(ver)}）：进攻贡献 ${w.attack}%（进球+助攻/90分钟，队内相对）＋ 场均评分 ${w.rating}%（分钟加权）＋ 传球与抢断综合 ${w.eff}%（合计成功率与场均次数各半）＋ 表现稳定性 ${w.stab}%（评分≥7/≥8 场次占比，0.6/0.4）＋ 胜率 ${w.win}%（实际出场胜率）；加权分理论 0–100，本队当前约 45–66.6，随数据重算。出勤与场上位置不纳入评分；样本仅 5 人，请当作队内相对参考，不是绝对能力评估。</div>`;
 }
 
 function renderOverview() {
-  const c = STATE.club, s = c.season;
-  const total = (STATE.matches || []).length;
-  const win = STATE.matchWindow || "all";
-  const a = computeAgg(windowRows(win)) || c.archived;
   const el = $("#view-overview");
-  // 近期状态（近 10 场）
-  const lastN = STATE.matches.slice(-10);
+  const c = STATE.club || {};
+  const s = c.season;
+  if (!s) {
+    el.innerHTML = `<div class="card empty">暂无赛季数据：数据可能尚未同步，请稍后重试。</div>`;
+    return;
+  }
+  const matches = Array.isArray(STATE.matches) ? STATE.matches : [];
+  const players = Array.isArray(STATE.players) ? STATE.players : [];
+  const total = matches.length;
+  const win = STATE.matchWindow || "all";
+  const a = computeAgg(windowRows(win)) || c.archived || {
+    w: 0, d: 0, l: 0, gf: 0, ga: 0, gf_per_game: 0, ga_per_game: 0, shots_per_game: 0,
+    shots_against_per_game: 0, shot_diff_per_game: 0, shot_conv_pct: null, possession_pct: null,
+    opp_shot_conv_pct: null, pass_pct: null, opp_pass_pct: null, tackles_per_game: 0,
+    tackle_pct: null, avg_rating: null, opp_avg_rating: null,
+  };
+  const pmMissing = (STATE.missing || []).includes("player_matches");
+  const ranking = (STATE.ranking && Array.isArray(STATE.ranking.ranking)) ? STATE.ranking.ranking : [];
+  // 近期状态（近 10 场；团队口径）
+  const lastN = matches.slice(-10);
   const fw = lastN.filter(m => m.result === "W").length, fd = lastN.filter(m => m.result === "D").length, fl = lastN.filter(m => m.result === "L").length;
   let streak = 0; const tail = lastN[lastN.length - 1];
   if (tail) { for (let i = lastN.length - 1; i >= 0 && lastN[i].result === tail.result; i--) streak++; }
-  const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "场不败") : "";
-  const lm0 = STATE.matches[STATE.matches.length - 1];
-  const lmPl = lm0 ? STATE.playerMatches.filter(x => x.match_id === lm0.match_id) : [];
+  const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "连平") : "";
+  const lm0 = matches[matches.length - 1];
+  const lmPl = lm0 ? (STATE.playerMatches || []).filter(x => x.match_id === lm0.match_id) : [];
   const scorers0 = lmPl.filter(x => (x.goals || 0) > 0).map(x => esc(x.player) + " " + x.goals + "球").join(" · ");
   const mom0 = lmPl.filter(x => x.mom).map(x => esc(x.player)).join("、");
+  const latestBody = pmMissing && !lmPl.length
+    ? "球员数据暂缺"
+    : (scorers0 ? "进球：" + scorers0 : "本场无进球") + (mom0 ? " · 本场最佳：" + mom0 : "");
   const latestCard = lm0 ? `
     <div class="card latest-card clickable" data-openmatch="${esc(lm0.match_id)}" title="点击查看比赛详情">
       <div class="g-sec-head" style="margin-bottom:6px"><b>${ic("zap", 15)} 最新一场</b><span class="hint">${esc(lm0.date_bj)} ${esc(lm0.time_bj)} · ${esc(lm0.match_type)} <span class="lc-go">详情 ›</span></span></div>
-      <div class="latest-score">野球连 <b>${num(lm0.score_for)} : ${num(lm0.score_against)}</b> ${esc(lm0.opponent)}
+      <div class="latest-score">${TEAM_ZH} <b>${num(lm0.score_for)} : ${num(lm0.score_against)}</b> ${esc(lm0.opponent)}
         <span class="badge ${["W","D","L"].includes(lm0.result) ? lm0.result : ""}">${lm0.result === "W" ? "胜" : lm0.result === "D" ? "平" : "负"}</span></div>
-      <div class="hint">${scorers0 ? "进球：" + scorers0 : "本场无进球"}${mom0 ? " · 本场最佳：" + mom0 : ""}</div>
+      <div class="hint">${latestBody}</div>
     </div>` : "";
-  const myP = STATE.players.find(x => x.name === STATE.myPlayer) || null;
-  const myRank = myP ? (STATE.ranking.ranking || []).findIndex(r => r.player === myP.name) : -1;
-  const myTotal = myRank >= 0 ? ((STATE.ranking.ranking || [])[myRank] || {}).total : null;
+  const myP = players.find(x => x.name === STATE.myPlayer) || null;
+  const myRank = myP ? ranking.findIndex(r => r.player === myP.name) : -1;
+  const myTotal = myRank >= 0 ? (ranking[myRank] || {}).total : null;
+  const myT = myP ? Object.assign({}, canonicalStats(myP.name), myP.tracked || {}) : null;
   const personalCard = `
     <div class="card">
-      <div class="g-sec-head" style="margin-bottom:6px"><b>${ic("user", 15)} 我的速览</b>
+      <div class="g-sec-head" style="margin-bottom:6px"><b>${ic("user", 15)} 我的速览 ${scopeTag(SCOPE_ARCH, "已录入归档、且实际出场（minutes>0）的场次；DNP 不计")}</b>
         <select class="g-input" id="myPlayerSel" aria-label="选择我的球员">
           <option value="">选择我是谁</option>
-          ${STATE.players.map(x => `<option value="${esc(x.name)}" ${myP && x.name === myP.name ? "selected" : ""}>${esc(x.name)}</option>`).join("")}
+          ${players.map(x => `<option value="${esc(x.name)}" ${myP && x.name === myP.name ? "selected" : ""}>${esc(x.name)}</option>`).join("")}
         </select></div>
       ${myP ? `<div class="statline">
-        <div><div class="num">${num(myP.season.goals)}</div><div class="lbl">赛季进球</div></div>
-        <div><div class="num">${num(myP.season.assists)}</div><div class="lbl">赛季助攻</div></div>
-        <div><div class="num">${fmt(myP.season.rating)}</div><div class="lbl">场均评分</div></div>
+        <div><div class="num">${num(myT.goals)}</div><div class="lbl">进球</div></div>
+        <div><div class="num">${num(myT.assists)}</div><div class="lbl">助攻</div></div>
+        <div><div class="num">${fmt(myT.avg_rating)}</div><div class="lbl">场均评分</div></div>
         <div><div class="num">${myRank >= 0 ? "第" + (myRank + 1) : "—"}</div><div class="lbl">队内实力榜</div></div>
       </div>${playerFormStrip(myP.name)}
       <div class="p-actions" style="margin-top:8px">
-        <span class="hint" style="flex:1;align-self:center">实力榜综合分 ${fmt(myTotal)}</span>
+        <span class="hint" style="flex:1;align-self:center">已录入 ${num(myT.matches)} 场 · 官方赛季 ${num(myP.season && myP.season.games)} 场 · 实力榜综合分 ${fmt(myTotal)}</span>
         <span class="chip chip-ic" id="myOpenCard">${ic("user", 13)} 查看我的档案</span>
       </div>` : `<div class="hint">选一次你是谁，下次打开直接看自己的数据和队内位次。</div>`}
     </div>`;
+  const rankRows = ranking.map((r, i) => `
+        <div class="rank-row">
+          <div class="rank-num ${i === 0 ? "gold" : ""}">${i + 1}</div>
+          <div class="rank-bar">
+            <div class="rank-name">${esc(r.player)}</div>
+            <div class="rank-progress"><i style="width:${Math.min(100, Number(r.total) || 0)}%"></i></div>
+          </div>
+          <div class="rank-score">${fmt(r.total)}</div>
+        </div>`).join("");
+  const dimsTable = ranking.length ? `
+      <details class="rank-more">
+        <summary>查看分项与样本（公式 ${esc((STATE.ranking && STATE.ranking.formula_version) || "v3.1")} · ${esc((STATE.ranking && STATE.ranking.scope) || SCOPE_ARCH)}）</summary>
+        <div class="table-scroll"><table><thead><tr><th>球员</th><th>进攻</th><th>评分</th><th>效率</th><th>稳定</th><th>胜率</th><th>样本</th></tr></thead>
+        <tbody>${ranking.map(r => `<tr><td>${esc(r.player)}</td><td>${fmt(r.dims && r.dims.attack)}</td><td>${fmt(r.dims && r.dims.rating)}</td><td>${fmt(r.dims && r.dims.eff)}</td><td>${fmt(r.dims && r.dims.stab)}</td><td>${fmt(r.dims && r.dims.win)}%</td><td>${num(r.sample_n)} 场</td></tr>`).join("")}</tbody></table></div>
+      </details>` : "";
   el.innerHTML = `
     ${latestCard}
     ${personalCard}
     <div class="hero-card">
       <div class="hero-top">
-        <span class="hero-kicker">本赛季战绩</span>
+        <span class="hero-kicker">${scopeTag(SCOPE_OFFICIAL, "FCClub 官方赛季数据，含未归档场次")} 战绩</span>
         <span class="hero-badge">第 ${s.current_division} 级${s.best_division && s.best_division !== s.current_division ? " · 最佳第 " + s.best_division + " 级" : ""}</span>
         <span class="hero-minis">
           <span class="hero-mini">积分 <b>${s.points}</b></span>
@@ -398,7 +581,7 @@ function renderOverview() {
         <span class="hero-w">${s.wins}</span><span class="hero-sep">-</span><span class="hero-d">${s.draws}</span><span class="hero-sep">-</span><span class="hero-l">${s.losses}</span>
         <span class="hero-goals">进 <b>${s.goals_for}</b> : 失 <b>${s.goals_against}</b></span>
       </div>
-      <div class="hero-sub">胜-平-负 · 赛季共 ${num(s.games_played)} 场（联赛 ${num(s.league_appearances)} · 季后赛 ${num(s.playoff_appearances)}）· 已录入逐场数据 ${total} 场${s.games_played !== total ? "，差额为未归档场次，下方统计按已录入场次计算" : ""}</div>
+      <div class="hero-sub">胜-平-负 · 官方赛季共 ${num(s.games_played)} 场（联赛 ${num(s.league_appearances)} · 季后赛 ${num(s.playoff_appearances)}）· 已录入逐场 ${total} 场${s.games_played !== total ? "，差额为未归档场次" : ""}；下方逐场分析均使用「${SCOPE_ARCH}」口径。</div>
       <div class="hero-form-row">
         <div class="form-strip">${lastN.map(m => `<span class="form-sq ${m.result}" title="${esc(m.date_bj)} ${esc(m.opponent)} ${m.score_for}-${m.score_against}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>`).join("")}</div>
         <span class="hint">近 ${lastN.length} 场 ${fw}胜${fd}平${fl}负${streakTxt ? " · " + streakTxt : ""}</span>
@@ -412,7 +595,7 @@ function renderOverview() {
     </div>
 
     <div class="card">
-      <h2 class="h-ic">${ic("bar-chart-3", 16)} 归档数据 <span class="hint">（${windowLabel(win, total)}）</span></h2>
+      <h2 class="h-ic">${ic("bar-chart-3", 16)} 已录入数据 ${scopeTag(SCOPE_ARCH, "逐场归档且 minutes>0；不含 0 分钟记录")} <span class="hint">（${windowLabel(win, total)}）</span></h2>
       <div class="chips" id="winChips">
         ${WIN_OPTS.map(([k, label]) => `<span class="chip ${win === k ? "on" : ""}" data-win="${k}">${label}</span>`).join("")}
       </div>
@@ -432,21 +615,14 @@ function renderOverview() {
     </div>
 
     <div class="card">
-      ${(() => { const lm = STATE.matches[STATE.matches.length - 1]; const lp = STATE.playerMatches.filter(x => x.match_id === lm.match_id); return reportCardHtml(lm, lp); })()}
+      ${lm0 ? reportCardHtml(lm0, lmPl, pmMissing) : `<div class="empty">暂无比赛数据</div>`}
     </div>
 
     <div class="card">
-      <h2 class="h-ic">${ic("medal", 16)} 队内实力榜 <span class="hint">（综合评分，随数据自动更新）</span></h2>
-      <div class="rank-list">${(STATE.ranking.ranking || []).map((r, i) => `
-        <div class="rank-row">
-          <div class="rank-num ${i === 0 ? "gold" : ""}">${i + 1}</div>
-          <div class="rank-bar">
-            <div class="rank-name">${esc(r.player)}</div>
-            <div class="rank-progress"><i style="width:${Math.min(100, r.total)}%"></i></div>
-          </div>
-          <div class="rank-score">${r.total}</div>
-        </div>`).join("")}</div>
+      <h2 class="h-ic">${ic("medal", 16)} 队内实力榜 ${scopeTag(SCOPE_ARCH, "仅实际出场；权重与算法见下方")} <span class="hint">（综合评分，实验性）</span></h2>
+      <div class="rank-list">${rankRows || `<div class="empty">暂无实力榜数据</div>`}</div>
       ${renderRankNote()}
+      ${dimsTable}
     </div>
 
     <div class="card" style="padding:10px 14px">
@@ -479,18 +655,23 @@ function renderOverview() {
 /* ---------------- 比赛 ---------------- */
 function openMatchFromLatest(id) {
   STATE.matchFilter = "all"; STATE.matchResult = "all"; STATE.matchQuery = "";
+  STATE.openMatchId = null;
   renderMatches();
   switchView("matches");
-  setTimeout(() => {
+  if (STATE._openTimer) clearTimeout(STATE._openTimer);
+  STATE._openTimer = setTimeout(() => {
+    STATE._openTimer = null;
+    if (STATE.view !== "matches") return;
+    if (!STATE.matches.some(m => m.match_id === id)) return;
     toggleMatchDetail(id);
-    const box = $("#md-" + id);
+    const box = document.getElementById("md-" + id);
     if (box) { const row = box.closest(".match-row"); if (row && row.scrollIntoView) row.scrollIntoView({ behavior: "smooth", block: "start" }); }
   }, 80);
 }
 function matchRowHtml(m) {
   const res = ["W", "D", "L"].includes(m.result) ? m.result : "";
   return `
-        <div class="card match-row" data-id="${esc(m.match_id)}">
+        <div class="card match-row" data-id="${esc(m.match_id)}" role="button" tabindex="0" aria-expanded="false">
           <div class="match-head">
             <div>
               <div class="opp">${esc(m.opponent)}</div>
@@ -517,12 +698,27 @@ function filteredMatches() {
 function renderMatchList() {
   const box = $("#matchList"); if (!box) return;
   const filtered = filteredMatches();
+  const filteredIds = new Set(filtered.map(m => m.match_id));
+  if (STATE.openMatchId && !filteredIds.has(STATE.openMatchId)) STATE.openMatchId = null;
   box.innerHTML = (filtered.length ? filtered.map(matchRowHtml).join("")
     : `<div class="empty">没有符合条件的比赛，换个关键词试试</div>`)
     + `<div class="hint" style="text-align:center;padding:6px 0">共 ${filtered.length} 场</div>`;
-  box.querySelectorAll(".match-row").forEach(row => row.addEventListener("click", e => {
-    if (e.target.closest(".chip")) return; haptic("LIGHT"); toggleMatchDetail(row.dataset.id);
-  }));
+  box.querySelectorAll(".match-row").forEach(row => {
+    row.addEventListener("click", e => {
+      if (e.target.closest(".match-detail") || e.target.closest(".chip")) return;
+      haptic("LIGHT"); toggleMatchDetail(row.dataset.id);
+    });
+    row.addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && !e.target.closest("button, a, input, summary")) {
+        e.preventDefault(); haptic("LIGHT"); toggleMatchDetail(row.dataset.id);
+      }
+    });
+  });
+  // Preserve an expanded match across refresh/filter re-render.
+  if (STATE.openMatchId) {
+    const row = Array.from(box.querySelectorAll(".match-row")).find(r => r.dataset.id === STATE.openMatchId);
+    if (row) toggleMatchDetail(STATE.openMatchId);
+  }
 }
 function renderMatches() {
   const el = $("#view-matches");
@@ -542,35 +738,41 @@ function renderMatches() {
 }
 
 /* ---------------- 自动战报 ---------------- */
-function genMatchReportLines(m, pl) {
+function genMatchReportLines(m, pl, playerDataMissing) {
   const L = [];
   const verb = m.result === "W" ? "战胜" : m.result === "D" ? "战平" : "不敌";
-  L.push(`【${m.date_bj} · ${m.match_type}】野球连 ${m.score_for}:${m.score_against} ${verb} ${m.opponent}。`);
+  L.push(`【${m.date_bj} · ${m.match_type}】${TEAM_ZH} ${m.score_for}:${m.score_against} ${verb} ${m.opponent}。`);
   L.push(`全队控球率 ${pct(m.possession_pct)}，传球成功率 ${pct(m.pass_pct)}（对手 ${pct(m.opp_pass_pct)}），射门 ${m.shots_for} 次（转化率 ${pct(m.shot_conv_pct)}）。`);
-  const scorers = pl.filter(p => (p.goals || 0) > 0).map(p => `${p.player}（${p.goals}球${p.assists ? "，" + p.assists + "助攻" : ""}）`);
-  if (scorers.length) L.push(`进球：${scorers.join("、")}。`);
-  const mom = pl.filter(p => p.mom).map(p => p.player);
-  if (mom.length) L.push(`本场最佳：${mom.join("、")}。`);
-  const rated = pl.filter(p => p.rating != null);
-  if (rated.length) {
-    const best = rated.reduce((a, b) => (Number(b.rating) > Number(a.rating) ? b : a));
-    L.push(`全队最高评分 ${best.player}（${fmt(best.rating)}）。`);
+  const noPlayers = !!playerDataMissing && !(pl && pl.length);
+  if (noPlayers) {
+    L.push("球员逐场数据暂缺，本段仅含球队数据。");
+  } else {
+    const scorers = pl.filter(p => (p.goals || 0) > 0).map(p => `${p.player}（${p.goals}球${p.assists ? "，" + p.assists + "助攻" : ""}）`);
+    if (scorers.length) L.push(`进球：${scorers.join("、")}。`);
+    else L.push("本场无进球。");
+    const mom = pl.filter(p => p.mom).map(p => p.player);
+    if (mom.length) L.push(`本场最佳：${mom.join("、")}。`);
+    const rated = pl.filter(p => p.rating != null);
+    if (rated.length) {
+      const best = rated.reduce((a, b) => (Number(b.rating) > Number(a.rating) ? b : a));
+      L.push(`全队最高评分 ${best.player}（${fmt(best.rating)}）。`);
+    }
+    if (pl.some(p => (p.goals || 0) >= 3)) L.push("上演帽子戏法！");
   }
   if (Number(m.score_against) === 0) L.push("后防线完成零封，防守端表现出色。");
   if (Number(m.possession_pct) >= 60) L.push("球队牢牢掌控比赛节奏。");
-  if (pl.some(p => (p.goals || 0) >= 3)) L.push("上演帽子戏法！");
   if (m.result === "L" && Math.abs(Number(m.goal_diff)) === 1) L.push("一球惜败，把握机会能力有待提升。");
   if (m.result === "W" && Number(m.goal_diff) >= 3) L.push("一场大胜，进攻端多点开花。");
   if (m.result === "D") L.push("双方势均力敌，握手言和。");
   const idx = STATE.matches.findIndex(x => x.match_id === m.match_id);
   const recent = STATE.matches.slice(Math.max(0, idx - 4), idx + 1).map(x => x.result);
   const w = recent.filter(r => r === "W").length, d = recent.filter(r => r === "D").length, l = recent.filter(r => r === "L").length;
-  L.push(`近5场 ${w}胜${d}平${l}负。`);
+  L.push(`近${recent.length}场 ${w}胜${d}平${l}负。`);
   return L;
 }
-function reportCardHtml(m, pl) {
+function reportCardHtml(m, pl, playerDataMissing) {
   if (!m) return `<div class="empty">暂无比赛数据</div>`;
-  const lines = genMatchReportLines(m, pl);
+  const lines = genMatchReportLines(m, pl, playerDataMissing);
   const id = esc(m.match_id);
   return `<div class="report-card">
     <div class="g-sec-head" style="margin-bottom:6px"><b class="rp-title">${ic("newspaper", 15)} 赛后战报 · ${esc(m.date_bj)} ${esc(m.match_type)} · ${esc(m.opponent)} ${m.score_for}:${m.score_against}</b>
@@ -581,24 +783,33 @@ function reportCardHtml(m, pl) {
     <div class="report-text">${lines.map(l => esc(l)).join("<br>")}</div>
   </div>`;
 }
-function fallbackCopy(text, done) {
+function fallbackCopy(text) {
+  let ok = false;
   try {
     const ta = document.createElement("textarea");
     ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
-    document.execCommand("copy");
+    ok = document.execCommand("copy") === true;
     document.body.removeChild(ta);
-    done();
-  } catch (e) {}
+  } catch (e) { ok = false; }
+  return ok;
 }
 function copyText(text, tipEl) {
+  if (tipEl && tipEl.dataset && tipEl.dataset.copyBusy === "1") return;
   const done = () => {
     haptic("LIGHT");
-    if (tipEl) { const o = tipEl.innerHTML; tipEl.innerHTML = ic("check", 13) + " 已复制"; setTimeout(() => { tipEl.innerHTML = o; }, 1500); }
+    if (tipEl) {
+      tipEl.dataset.copyBusy = "1";
+      const o = tipEl.innerHTML;
+      tipEl.innerHTML = ic("check", 13) + " 已复制";
+      setTimeout(() => { tipEl.innerHTML = o; delete tipEl.dataset.copyBusy; }, 1500);
+    }
   };
+  const fail = () => { showToast("复制失败，请长按文本手动复制"); };
+  const tryFallback = () => { if (fallbackCopy(text)) done(); else fail(); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
-  } else fallbackCopy(text, done);
+    navigator.clipboard.writeText(text).then(done, tryFallback);
+  } else tryFallback();
 }
 function bindCopyReport(scopeEl) {
   scopeEl.querySelectorAll("[data-copyreport]").forEach(b => b.addEventListener("click", e => {
@@ -607,8 +818,9 @@ function bindCopyReport(scopeEl) {
     if (!el) return;
     const id = el.dataset.copyreport;
     const m = STATE.matches.find(x => x.match_id === id);
-    const pl = STATE.playerMatches.filter(x => x.match_id === id);
-    if (m) copyText(genMatchReportLines(m, pl).join("\n"), el);
+    const pl = (STATE.playerMatches || []).filter(x => x.match_id === id);
+    const pmMissing = (STATE.missing || []).includes("player_matches") && !pl.length;
+    if (m) copyText(genMatchReportLines(m, pl, pmMissing).join("\n"), el);
   }));
   scopeEl.querySelectorAll("[data-sharereport]").forEach(b => b.addEventListener("click", e => {
     e.stopPropagation();
@@ -616,153 +828,222 @@ function bindCopyReport(scopeEl) {
     if (!el) return;
     const id = el.dataset.sharereport;
     const m = STATE.matches.find(x => x.match_id === id);
-    const pl = STATE.playerMatches.filter(x => x.match_id === id);
+    const pl = (STATE.playerMatches || []).filter(x => x.match_id === id);
     if (!m) return;
-    const text = genMatchReportLines(m, pl).join("\n");
+    const pmMissing = (STATE.missing || []).includes("player_matches") && !pl.length;
+    const text = genMatchReportLines(m, pl, pmMissing).join("\n");
     if (!nativeShare("野球连战报", text, el)) copyText(text, el);
   }));
 }
 
-function toggleMatchDetail(id) {
+function toggleMatchDetail(id, preserve) {
   const box = $("#md-" + id);
   if (!box) return;
   const row = box.closest(".match-row");
   if (box.classList.contains("open")) {
     box.classList.remove("open"); box.innerHTML = "";
-    if (row) row.classList.remove("open");
+    if (row) { row.classList.remove("open"); row.setAttribute("aria-expanded", "false"); }
+    if (!preserve) STATE.openMatchId = null;
     return;
   }
   box.classList.add("open");
-  if (row) row.classList.add("open");
+  if (row) { row.classList.add("open"); row.setAttribute("aria-expanded", "true"); }
+  STATE.openMatchId = id;
   const m = STATE.matches.find(x => x.match_id === id);
-  const pl = STATE.playerMatches.filter(x => x.match_id === id);
+  if (!m) return;
+  const pl = (STATE.playerMatches || []).filter(x => x.match_id === id);
+  const pmMissing = (STATE.missing || []).includes("player_matches") && !pl.length;
   box.innerHTML = `
-    ${reportCardHtml(m, pl)}
+    ${reportCardHtml(m, pl, pmMissing)}
     <h3>球队数据</h3>
     <div class="table-scroll"><table><tbody>
       <tr><td>控球率</td><td>${pct(m.possession_pct)}</td></tr>
-      <tr><td>射门 / 被射门</td><td>${m.shots_for} / ${m.shots_against}</td></tr>
-      <tr><td>射门差</td><td>${m.shot_diff}</td></tr>
+      <tr><td>射门 / 被射门</td><td>${num(m.shots_for)} / ${num(m.shots_against)}</td></tr>
+      <tr><td>射门差</td><td>${num(m.shot_diff)}</td></tr>
       <tr><td>射门转化 / 对手</td><td>${pct(m.shot_conv_pct)} / ${pct(m.opp_shot_conv_pct)}</td></tr>
       <tr><td>传球成功率 / 对手</td><td>${pct(m.pass_pct)} / ${pct(m.opp_pass_pct)}</td></tr>
-      <tr><td>传球 / 对手传球</td><td>${m.passes_made}/${m.passes_att} · ${m.opp_passes_made}/${m.opp_passes_att}</td></tr>
-      <tr><td>抢断 / 对手抢断</td><td>${m.tackles_made}/${m.tackle_att} · ${m.opp_tackles_made}/${m.opp_tackle_att}</td></tr>
+      <tr><td>传球 / 对手传球</td><td>${num(m.passes_made)}/${num(m.passes_att)} · ${num(m.opp_passes_made)}/${num(m.opp_passes_att)}</td></tr>
+      <tr><td>抢断 / 对手抢断</td><td>${num(m.tackles_made)}/${num(m.tackle_att)} · ${num(m.opp_tackles_made)}/${num(m.opp_tackle_att)}</td></tr>
       <tr><td>抢断成功率 / 对手</td><td>${pct(m.tackle_pct)} / ${pct(m.opp_tackle_pct)}</td></tr>
       <tr><td>场均评分 / 对手</td><td>${fmt(m.avg_rating)} / ${fmt(m.opp_avg_rating)}</td></tr>
-      <tr><td>人数 / 时长 / 对手SR</td><td>${m.players_for}v${m.players_against} · ${m.duration_min}′ · ${fmt(m.opponent_sr, 0)}</td></tr>
+      <tr><td>人数 / 时长 / 对手SR</td><td>${num(m.players_for)}v${num(m.players_against)} · ${num(m.duration_min)}′ · ${fmt(m.opponent_sr, 0)}</td></tr>
     </tbody></table></div>
-    <h3>球员数据</h3>
-    <div class="table-scroll"><table class="sticky-first"><thead><tr><th>球员</th><th>位置</th><th>分钟</th><th>评分</th><th>球</th><th>助</th><th>射</th><th>传球</th><th>传球%</th><th>抢断</th><th>抢断%</th><th>MOTM</th><th>红牌</th><th>原型</th></tr></thead>
-    <tbody>${pl.map(p => `<tr><td>${esc(p.player)}</td><td>${posCn(p.pos)}</td><td>${p.minutes}</td><td>${fmt(p.rating)}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.shots}</td><td>${p.passes_made}/${p.passes_att}</td><td>${pct(p.pass_pct)}</td><td>${p.tackles_made}/${p.tackle_att}</td><td>${pct(p.tackle_pct)}</td><td>${p.mom ? "★" : ""}</td><td>${p.red_cards || ""}</td><td>${ARCH[p.archetype_id] || p.archetype_id || "—"}</td></tr>`).join("")}</tbody></table></div>`;
+    <h3>球员数据 ${scopeTag(SCOPE_ARCH, "仅实际出场；未出场行不计入个人统计")}</h3>
+    ${pmMissing ? `<div class="empty">球员逐场数据暂缺，暂无本场球员表。</div>` : `<div class="table-scroll"><table class="sticky-first"><thead><tr><th>球员</th><th>位置</th><th>分钟</th><th>评分</th><th>球</th><th>助</th><th>射</th><th>传球</th><th>传球%</th><th>抢断</th><th>抢断%</th><th>MOTM</th><th>红牌</th><th>原型</th></tr></thead>
+    <tbody>${pl.map(p => `<tr class="${isPlayed(p) ? "" : "dnp"}"><td>${esc(p.player)}</td><td>${posCn(p.pos)}</td><td>${isPlayed(p) ? num(p.minutes) : "0（未出场）"}</td><td>${isPlayed(p) ? fmt(p.rating) : "—"}</td><td>${isPlayed(p) ? num(p.goals) : "—"}</td><td>${isPlayed(p) ? num(p.assists) : "—"}</td><td>${isPlayed(p) ? num(p.shots) : "—"}</td><td>${isPlayed(p) ? num(p.passes_made) + "/" + num(p.passes_att) : "—"}</td><td>${isPlayed(p) ? pct(p.pass_pct) : "—"}</td><td>${isPlayed(p) ? num(p.tackles_made) + "/" + num(p.tackle_att) : "—"}</td><td>${isPlayed(p) ? pct(p.tackle_pct) : "—"}</td><td>${p.mom ? "★" : ""}</td><td>${p.red_cards || ""}</td><td>${esc(ARCH[p.archetype_id] || p.archetype_id || "—")}</td></tr>`).join("")}</tbody></table></div>`}`;
+  bindCopyReport(box);
 }
 
-function posCn(p) { return p === "forward" ? "前锋" : p === "midfielder" ? "中场" : p === "defender" ? "后卫" : esc(p || "—"); }
 
 /* ---------------- 球员 ---------------- */
 function renderPlayers() {
   const el = $("#view-players");
+  const players = Array.isArray(STATE.players) ? STATE.players : [];
+  // Drop selections that disappeared after a partial refresh.
+  STATE.compareSel = (STATE.compareSel || []).filter(n => players.some(p => p.name === n));
   el.innerHTML = `<div class="chips">
     ${[["list", "列表"], ["compare", "对比"], ["radar", "雷达"]].map(([k, l]) => `<span class="chip ${STATE.playersMode === k ? "on" : ""}" data-pm="${k}">${l}</span>`).join("")}
   </div><div id="playersBody"></div>`;
   el.querySelectorAll("[data-pm]").forEach(c => c.addEventListener("click", () => { STATE.playersMode = c.dataset.pm; renderPlayers(); }));
   const body = $("#playersBody");
+  if (!players.length) { body.innerHTML = `<div class="card empty">暂无球员数据：数据可能尚未同步或未能加载。</div>`; return; }
   if (STATE.playersMode === "compare") renderCompareInto(body);
   else if (STATE.playersMode === "radar") renderRadars(body);
   else renderPlayerList(body);
 }
 function renderPlayerList(body) {
-  body.innerHTML = STATE.players.map(p => `
+  body.innerHTML = STATE.players.map(p => {
+    const s = p.season || {};
+    const t = Object.assign({}, canonicalStats(p.name), p.tracked || {});
+    const officialLine = s.games ? `官方赛季（${num(s.games)} 场）：${num(s.goals)} 球 · ${num(s.assists)} 助 · 评分 ${fmt(s.rating)}` : "官方赛季数据暂缺";
+    return `
     <div class="card player-card" data-name="${esc(p.name)}">
       <div class="player-head">
         <div class="avatar">${esc(p.name).slice(0, 2).toUpperCase()}</div>
         <div class="player-meta">
           <div class="player-name">${esc(p.name)} <span class="hint">${esc(p.pro_name)}</span></div>
-          <div class="player-sub">${esc(p.position)} · ${num(p.overall)} 总评 · ${num(p.height)}cm</div>
+          <div class="player-sub">${esc(p.position)} · ${num(p.overall)} 总评 · ${num(p.height)}cm · ${scopeTag(SCOPE_ARCH)} ${num(t.matches)} 场（在队记录 ${num(t.records)} · 未出场 ${num(t.dnp)}）</div>
         </div>
       </div>
       <div class="statline">
-        <div><div class="num">${p.season.goals}</div><div class="lbl">进球</div></div>
-        <div><div class="num">${p.season.assists}</div><div class="lbl">助攻</div></div>
-        <div><div class="num">${fmt(p.season.rating)}</div><div class="lbl">评分</div></div>
-        <div><div class="num">${p.season.power_score}</div><div class="lbl">Power</div></div>
+        <div><div class="num">${num(t.goals)}</div><div class="lbl">进球</div></div>
+        <div><div class="num">${num(t.assists)}</div><div class="lbl">助攻</div></div>
+        <div><div class="num">${fmt(t.avg_rating)}</div><div class="lbl">评分（分钟加权）</div></div>
+        <div><div class="num">${num(s.power_score)}</div><div class="lbl">Power（官方赛季）</div></div>
       </div>
-    </div>`).join("");
+      <div class="hint" style="margin-top:8px">${officialLine}</div>
+    </div>`;
+  }).join("");
   body.querySelectorAll(".player-card").forEach(c => c.addEventListener("click", () => { haptic("LIGHT"); openPlayer(c.dataset.name); }));
 }
 
 function playerFormStrip(name) {
-  const rows = STATE.playerMatches.filter(x => x.player === name).slice(-10);
-  if (!rows.length) return `<div class="hint">暂无出场数据</div>`;
+  // Only actual appearances; DNP rows (minutes=0) never count as form/streak.
+  const rows = playedRowsOf(name).slice(-10);
+  if (!rows.length) return `<div class="hint">暂无实际出场数据</div>`;
   let streak = 0; const tail = rows[rows.length - 1];
   if (tail) { for (let i = rows.length - 1; i >= 0 && rows[i].result === tail.result; i--) streak++; }
-  const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "场不败") : "";
+  const streakTxt = tail ? (tail.result === "W" ? streak + "连胜" : tail.result === "L" ? streak + "连败" : streak + "连平") : "";
   const w = rows.filter(r => r.result === "W").length, d = rows.filter(r => r.result === "D").length, l = rows.filter(r => r.result === "L").length;
   return `<div class="form-strip">${rows.map(m => `<span class="form-sq ${m.result}" title="${esc(m.date_bj)} ${esc(m.opponent)} ${m.score_for}-${m.score_against}">${m.result === "W" ? "胜" : m.result === "D" ? "平" : "负"}</span>`).join("")}</div>
-    <div class="hint">近 ${rows.length} 场 ${w}胜${d}平${l}负${streakTxt ? " · " + streakTxt : ""}</div>`;
+    <div class="hint">近 ${rows.length} 次出场 ${w}胜${d}平${l}负${streakTxt ? " · " + streakTxt : ""} ${scopeTag(SCOPE_ARCH)}</div>`;
+}
+
+function posCn(p) {
+  const map = { forward: "前锋", midfielder: "中场", defender: "后卫", goalkeeper: "门将", fwd: "前锋", mid: "中场", def: "后卫", gk: "门将" };
+  return map[p] || esc(p || "—");
+}
+
+function openModal(label) {
+  const m = $("#modal"); if (!m) return;
+  if (m.classList.contains("hidden")) STATE._lastFocus = document.activeElement;
+  m.classList.remove("hidden");
+  m.setAttribute("aria-label", label || "弹窗");
+  document.body.classList.add("modal-open");
+  const close = $("#modalClose");
+  if (close && close.focus) setTimeout(() => { try { close.focus(); } catch (e) {} }, 0);
+}
+function closeModal() {
+  const m = $("#modal"), box = $("#modalBox");
+  if (!m || !box) return;
+  box.style.transition = ""; box.style.transform = "";
+  m.classList.add("hidden");
+  m.removeAttribute("aria-label");
+  document.body.classList.remove("modal-open");
+  box.innerHTML = "";
+  const prev = STATE._lastFocus;
+  STATE._lastFocus = null;
+  if (prev && prev.focus && document.contains(prev)) { try { prev.focus(); } catch (e) {} }
+}
+function trapModalTab(e) {
+  const m = $("#modal"); if (!m || m.classList.contains("hidden") || e.key !== "Tab") return;
+  const nodes = $$('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])', m).filter(el => !el.disabled && el.offsetParent !== null);
+  if (!nodes.length) return;
+  const first = nodes[0], last = nodes[nodes.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
 function openPlayer(name) {
-  const p = STATE.players.find(x => x.name === name);
+  const p = (STATE.players || []).find(x => x.name === name);
   if (!p) return;
-  const s = p.season, t = p.tracked, d = p.detail || {};
+  const s = p.season || {};
+  const d = p.detail || {};
+  const allRows = allRowsOf(name);
+  const played = allRows.filter(isPlayed);
+  const st = canonicalStats(name);
   const pctile = d.percentiles || {};
-  const cons = d.consistency || {};
-  const p90 = d.per90 || {};
   const tr = (d.trend || []).slice(-6);
   const byp = d.by_position || [];
-  const rows = STATE.playerMatches.filter(x => x.player === name);
-  const mom = rows.filter(r => r.mom).length;
   const radar = (buildRadars().find(x => x.p.name === name) || {}).vals || null;
   const tbl = (inner) => `<div class="table-scroll"><table><tbody>${inner}</tbody></table></div>`;
+  const archCount = {};
+  allRows.forEach(r => { const k = r.archetype_id; if (k != null) archCount[k] = (archCount[k] || 0) + 1; });
+  const commonArch = Object.entries(archCount).sort((a, b) => b[1] - a[1])[0];
+  const archId = d.archetype_id != null ? d.archetype_id : (commonArch ? Number(commonArch[0]) : null);
+  const archLabel = archId != null ? (ARCH[archId] || String(archId)) : "—";
+  const archIsCommon = d.archetype_id == null && archId != null;
+  const ge7 = played.filter(r => r.rating != null && Number(r.rating) >= 7).length;
+  const ge8 = played.filter(r => r.rating != null && Number(r.rating) >= 8).length;
+  const ge7Pct = played.length ? ge7 / played.length * 100 : null;
+  const ge8Pct = played.length ? ge8 / played.length * 100 : null;
+  const mins90 = st.minutes ? st.minutes / 90 : 0;
+  const g90 = mins90 ? st.goals / mins90 : null;
+  const a90 = mins90 ? st.assists / mins90 : null;
+  const pass90 = mins90 ? st.passes_made / mins90 : null;
+  const tackle90 = mins90 ? st.tackles_made / mins90 : null;
+  const hasPct = Object.values(pctile).some(v => v !== null && v !== undefined);
+  const dnpCount = st.dnp;
   $("#modalBox").innerHTML = `
     <div class="sheet-handle" aria-hidden="true"></div>
     <button class="modal-close" id="modalClose" aria-label="关闭">${ic("x", 18)}</button>
     <div class="player-head">
       <div class="avatar">${esc(p.name).slice(0, 2).toUpperCase()}</div>
       <div class="player-meta">
-        <div class="player-name">${esc(p.name)} <span class="hint">${esc(p.pro_name)}</span></div>
-        <div class="player-sub">${esc(p.position)} · 总评 ${num(p.overall)} · 身高 ${num(p.height)}cm · 原型 ${esc(ARCH[d.archetype_id] || d.archetype_id || "—")}</div>
+        <div class="player-name">${esc(p.name)} <span class="hint">${esc(p.pro_name || "")}</span></div>
+        <div class="player-sub">${esc(p.position || "—")} · 总评 ${num(p.overall)} · 身高 ${num(p.height)}cm · ${archIsCommon ? "常用原型" : "资料原型"} ${esc(archLabel)}</div>
       </div>
     </div>
     <div class="p-actions"><span class="chip chip-ic" id="btnSetMy">${ic("user", 13)} ${p.name === STATE.myPlayer ? "已是我的球员" : "设为我的球员"}</span></div>
     <div class="p-stats">
-      <div><div class="num">${s.goals}</div><div class="lbl">进球</div></div>
-      <div><div class="num">${s.assists}</div><div class="lbl">助攻</div></div>
-      <div><div class="num">${fmt(s.rating)}</div><div class="lbl">评分</div></div>
-      <div><div class="num">${mom}</div><div class="lbl">MOTM</div></div>
+      <div><div class="num">${num(st.goals)}</div><div class="lbl">进球</div></div>
+      <div><div class="num">${num(st.assists)}</div><div class="lbl">助攻</div></div>
+      <div><div class="num">${fmt(st.avg_rating, 2)}</div><div class="lbl">评分（分钟加权）</div></div>
+      <div><div class="num">${num(st.motm)}</div><div class="lbl">MOTM</div></div>
     </div>
-    <div class="p-block"><h3>${ic("activity", 14)} 近期状态</h3>${playerFormStrip(name)}</div>
-    ${radar ? `<div class="p-block"><h3>${ic("radar", 14)} 个人能力图 <span class="hint">（虚线＝队内均值）</span></h3><div class="radar-card">${radarSvg(radar, 240)}</div></div>` : ""}
-    <details class="g-fold" open><summary>赛季数据（${s.games} 场）</summary>${tbl(`
-      <tr><td>进球 / 助攻</td><td>${s.goals} / ${s.assists}</td><td>场均 G+A</td><td>${fmt((s.goals + s.assists) / Math.max(1, s.games), 2)}</td></tr>
-      <tr><td>场均评分</td><td>${fmt(s.rating)}</td><td>MOTM</td><td>${s.motm}</td></tr>
+    <div class="hint" style="margin:6px 0 2px">${scopeTag(SCOPE_ARCH)} 实际出场 ${num(st.matches)} 场 · 在队记录 ${num(st.records)} 条（未出场 ${num(dnpCount)}）· 官方赛季 ${num(s.games)} 场</div>
+    <div class="p-block"><h3>${ic("activity", 14)} 近期状态 <span class="hint">（最近 10 次实际出场）</span></h3>${playerFormStrip(name)}</div>
+    ${radar ? `<div class="p-block"><h3>${ic("radar", 14)} 队内相对画像 <span class="hint">（虚线＝队内均值；50=均值，仅 5 人参照）</span></h3><div class="radar-card">${radarSvg(radar, 240)}</div></div>` : ""}
+    <details class="g-fold" open><summary>已录入·实际出场（${num(st.matches)} 场 / ${num(st.minutes)} 分钟）</summary>${tbl(`
+      <tr><td>进球 / 助攻</td><td>${num(st.goals)} / ${num(st.assists)}</td><td>G+A</td><td>${num(st.goals + st.assists)}</td></tr>
+      <tr><td>每90进球 / 助攻</td><td>${fmt(g90, 2)} / ${fmt(a90, 2)}</td><td>射门</td><td>${num(st.shots)}</td></tr>
+      <tr><td>传球</td><td>${num(st.passes_made)}/${num(st.passes_att)}</td><td>传球成功率（合计）</td><td>${pct(st.pass_pct)}</td></tr>
+      <tr><td>抢断</td><td>${num(st.tackles_made)}/${num(st.tackle_att)}</td><td>抢断成功率（合计）</td><td>${pct(st.tackle_pct)}</td></tr>
+      <tr><td>场均评分（分钟加权）</td><td>${fmt(st.avg_rating, 2)}</td><td>最佳 / 最差</td><td>${fmt(st.best)} / ${fmt(st.worst)}</td></tr>
+      <tr><td>MOTM</td><td>${num(st.motm)}</td><td>红牌</td><td>${num(st.red_cards)}</td></tr>`)}</details>
+    <details class="g-fold"><summary>官方赛季（${num(s.games)} 场 · 含未归档） ${scopeTag(SCOPE_OFFICIAL)}</summary>${tbl(`
+      <tr><td>进球 / 助攻</td><td>${num(s.goals)} / ${num(s.assists)}</td><td>场均 G+A</td><td>${s.games ? fmt((Number(s.goals) + Number(s.assists)) / Number(s.games), 2) : "—"}</td></tr>
+      <tr><td>场均评分</td><td>${fmt(s.rating)}</td><td>MOTM</td><td>${num(s.motm)}</td></tr>
       <tr><td>传球成功率</td><td>${pct(s.pass_pct)}</td><td>射门成功率</td><td>${pct(s.shot_pct)}</td></tr>
       <tr><td>抢断成功率</td><td>${pct(s.tackle_pct)}</td><td>胜率</td><td>${pct(s.win_pct)}</td></tr>
-      <tr><td>传球数</td><td>${s.passes_made}（${fmt(s.passes_per_game)}/场）</td><td>抢断数</td><td>${s.tackles_made}（${fmt(s.tackles_per_game)}/场）</td></tr>
-      <tr><td>Player Power</td><td>${num(s.power_score)}（${esc(s.power_tier)}）</td><td>红牌</td><td>${s.red_cards}</td></tr>`)}</details>
-    <details class="g-fold"><summary>归档窗口（${t.matches} 场 / ${t.minutes} 分钟）</summary>${tbl(`
-      <tr><td>进球 / 助攻</td><td>${t.goals} / ${t.assists}</td><td>G+A</td><td>${t.g_plus_a}</td></tr>
-      <tr><td>每90进球 / 助攻</td><td>${fmt(t.goals_per90, 2)} / ${fmt(t.assists_per90, 2)}</td><td>射门</td><td>${t.shots}</td></tr>
-      <tr><td>传球</td><td>${t.passes_made}/${t.passes_att}</td><td>传球成功率</td><td>${pct(t.pass_pct)}</td></tr>
-      <tr><td>抢断</td><td>${t.tackles_made}/${t.tackle_att}</td><td>抢断成功率</td><td>${pct(t.tackle_pct)}</td></tr>
-      <tr><td>场均评分</td><td>${fmt(t.avg_rating, 2)}</td><td>最佳 / 最差</td><td>${fmt(t.best)} / ${fmt(t.worst)}</td></tr>
-      <tr><td>MOTM</td><td>${t.motm}</td><td>红牌</td><td>${t.red_cards}</td></tr>`)}</details>
-    <details class="g-fold"><summary>每 90 分钟</summary>${tbl(`
-      <tr><td>进球</td><td>${fmt(p90.goals90, 2)}</td><td>助攻</td><td>${fmt(p90.assists90, 2)}</td></tr>
-      <tr><td>射门</td><td>${fmt(p90.shots90, 2)}</td><td>传球</td><td>${fmt(p90.passes90, 2)}</td></tr>
-      <tr><td>抢断</td><td>${fmt(p90.tackles90, 2)}</td><td>场均评分</td><td>${fmt(p90.avgRating, 2)}</td></tr>`)}</details>
+      <tr><td>传球数</td><td>${num(s.passes_made)}（${fmt(s.passes_per_game)}/场）</td><td>抢断数</td><td>${num(s.tackles_made)}（${fmt(s.tackles_per_game)}/场）</td></tr>
+      <tr><td>Player Power</td><td>${num(s.power_score)}（${esc(s.power_tier || "—")}）</td><td>红牌</td><td>${num(s.red_cards)}</td></tr>`)}</details>
+    <details class="g-fold"><summary>每 90 分钟（已录入·实际出场）</summary>${tbl(`
+      <tr><td>进球</td><td>${fmt(g90, 2)}</td><td>助攻</td><td>${fmt(a90, 2)}</td></tr>
+      <tr><td>传球</td><td>${fmt(pass90, 2)}</td><td>抢断</td><td>${fmt(tackle90, 2)}</td></tr>
+      <tr><td>射门</td><td>${fmt(st.shots / (mins90 || 1), 2)}</td><td>场均评分</td><td>${fmt(st.avg_rating, 2)}</td></tr>`)}</details>
     <details class="g-fold"><summary>稳定性 / 百分位</summary>${tbl(`
-      <tr><td>最高 / 最低评分</td><td>${fmt(cons.best)} / ${fmt(cons.worst)}</td><td>≥7 / ≥8 场次比</td><td>${pct(cons.pctGe7)} / ${pct(cons.pctGe8)}</td></tr>
-      <tr><td>进球百分位</td><td>Top ${fmt(pctile.goals, 0)}%</td><td>助攻百分位</td><td>Top ${fmt(pctile.assists, 0)}%</td></tr>
-      <tr><td>评分百分位</td><td>Top ${fmt(pctile.rating, 0)}%</td><td>MOTM 百分位</td><td>Top ${fmt(pctile.motm, 0)}%</td></tr>
-      <tr><td>场均进球百分位</td><td>Top ${fmt(pctile.goalsPerGame, 0)}%</td><td></td><td></td></tr>`)}</details>
-    ${byp.length ? `<details class="g-fold"><summary>位置分布</summary><div class="table-scroll"><table><thead><tr><th>位置</th><th>场次</th><th>分钟</th><th>球</th><th>助</th><th>评分</th></tr></thead>
-    <tbody>${byp.map(b => `<tr><td>${posCn(b.pos)}</td><td>${b.matches}</td><td>${b.minutes}</td><td>${b.goals}</td><td>${b.assists}</td><td>${fmt(b.avgRating, 2)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
-    ${tr.length ? `<details class="g-fold"><summary>趋势</summary><div class="table-scroll"><table><thead><tr><th>场次</th><th>进球</th><th>助攻</th><th>评分</th><th>MOTM</th></tr></thead>
-    <tbody>${tr.map(x => `<tr><td>${x.games_played}</td><td>${x.goals}</td><td>${x.assists}</td><td>${fmt(x.rating_ave)}</td><td>${x.man_of_the_match}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
-    <details class="g-fold"><summary>逐场记录（${rows.length} 场）</summary><div class="table-scroll"><table><thead><tr><th>日期</th><th>对手</th><th>结果</th><th>位置</th><th>分钟</th><th>评分</th><th>球</th><th>助</th><th>射</th><th>传球</th><th>抢断</th></tr></thead>
-    <tbody>${rows.slice().reverse().map(x => `<tr><td>${x.date_bj}</td><td>${esc(x.opponent)}</td><td><span class="badge ${x.result}">${x.result}</span></td><td>${posCn(x.pos)}</td><td>${x.minutes}</td><td>${fmt(x.rating)}</td><td>${x.goals}</td><td>${x.assists}</td><td>${x.shots}</td><td>${x.passes_made}/${x.passes_att}</td><td>${x.tackles_made}/${x.tackle_att}</td></tr>`).join("")}</tbody></table></div></details>`;
-  $("#modal").classList.remove("hidden");
+      <tr><td>最高 / 最低评分</td><td>${fmt(st.best)} / ${fmt(st.worst)}</td><td>≥7 / ≥8 场次比</td><td>${pct(ge7Pct)} / ${pct(ge8Pct)}</td></tr>
+      ${hasPct ? `<tr><td>进球百分位（越小越好）</td><td>${fmt(pctile.goals, 0)}</td><td>助攻百分位（越小越好）</td><td>${fmt(pctile.assists, 0)}</td></tr>
+      <tr><td>评分百分位（越小越好）</td><td>${fmt(pctile.rating, 0)}</td><td>MOTM 百分位（越小越好）</td><td>${fmt(pctile.motm, 0)}</td></tr>
+      <tr><td>场均进球百分位（越小越好）</td><td>${fmt(pctile.goalsPerGame, 0)}</td><td></td><td></td></tr>` : `<tr><td colspan="4" class="hint">FCClub 百分位待补全；上方稳定性已按实际出场重算。</td></tr>`}`)}</details>
+    ${byp.length ? `<details class="g-fold"><summary>位置分布（FCClub 详情）</summary><div class="table-scroll"><table><thead><tr><th>位置</th><th>场次</th><th>分钟</th><th>球</th><th>助</th><th>评分</th></tr></thead>
+    <tbody>${byp.map(b => `<tr><td>${posCn(b.pos)}</td><td>${num(b.matches)}</td><td>${num(b.minutes)}</td><td>${num(b.goals)}</td><td>${num(b.assists)}</td><td>${fmt(b.avgRating, 2)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    ${tr.length ? `<details class="g-fold"><summary>趋势（FCClub 赛季快照）</summary><div class="table-scroll"><table><thead><tr><th>场次</th><th>进球</th><th>助攻</th><th>评分</th><th>MOTM</th></tr></thead>
+    <tbody>${tr.map(x => `<tr><td>${num(x.games_played)}</td><td>${num(x.goals)}</td><td>${num(x.assists)}</td><td>${fmt(x.rating_ave)}</td><td>${num(x.man_of_the_match)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
+    <details class="g-fold"><summary>逐场记录（在队 ${allRows.length} 条 · 实际出场 ${played.length} 场 · 未出场 ${dnpCount}）</summary><div class="table-scroll"><table><thead><tr><th>日期</th><th>对手</th><th>结果</th><th>位置</th><th>分钟</th><th>评分</th><th>球</th><th>助</th><th>射</th><th>传球</th><th>抢断</th></tr></thead>
+    <tbody>${allRows.slice().reverse().map(x => `<tr class="${isPlayed(x) ? "" : "dnp"}"><td>${esc(x.date_bj)}</td><td>${esc(x.opponent)}</td><td><span class="badge ${x.result || ""}">${x.result === "W" ? "胜" : x.result === "D" ? "平" : "负"}</span></td><td>${posCn(x.pos)}</td><td>${isPlayed(x) ? num(x.minutes) : "0（未出场）"}</td><td>${isPlayed(x) ? fmt(x.rating) : "—"}</td><td>${isPlayed(x) ? num(x.goals) : "—"}</td><td>${isPlayed(x) ? num(x.assists) : "—"}</td><td>${isPlayed(x) ? num(x.shots) : "—"}</td><td>${isPlayed(x) ? num(x.passes_made) + "/" + num(x.passes_att) : "—"}</td><td>${isPlayed(x) ? num(x.tackles_made) + "/" + num(x.tackle_att) : "—"}</td></tr>`).join("")}</tbody></table></div></details>`;
+  openModal(name + " 的球员档案");
   $("#modalClose").addEventListener("click", closeModal);
   const bs = $("#btnSetMy");
   if (bs) bs.addEventListener("click", () => {
@@ -775,13 +1056,6 @@ function openPlayer(name) {
   });
 }
 
-function closeModal() {
-  const box = $("#modalBox");
-  box.style.transition = ""; box.style.transform = "";
-  $("#modal").classList.add("hidden");
-  box.innerHTML = "";
-}
-
 /* ---------------- 对比 ---------------- */
 const COMPARE_METRICS = [
   { key: "rating", label: "场均评分" }, { key: "goals", label: "进球" },
@@ -790,16 +1064,16 @@ const COMPARE_METRICS = [
   { key: "tackles_made", label: "抢断" },
 ];
 const TABLE_METRICS = [
-  ["赛季进球", p => p.season.goals, v => v],
-  ["赛季助攻", p => p.season.assists, v => v],
-  ["场均评分", p => p.season.rating, v => fmt(v)],
-  ["MOTM", p => p.season.motm, v => v],
-  ["传球成功率", p => p.season.pass_pct, v => pct(v)],
-  ["射门成功率", p => p.season.shot_pct, v => pct(v)],
-  ["抢断成功率", p => p.season.tackle_pct, v => pct(v)],
-  ["每90进球", p => p.tracked.goals_per90, v => fmt(v, 2)],
-  ["每90助攻", p => p.tracked.assists_per90, v => fmt(v, 2)],
-  ["Power", p => p.season.power_score, v => v],
+  ["进球 · 官方赛季", p => (p.season || {}).goals, v => v],
+  ["助攻 · 官方赛季", p => (p.season || {}).assists, v => v],
+  ["场均评分 · 官方赛季", p => (p.season || {}).rating, v => fmt(v)],
+  ["MOTM · 官方赛季", p => (p.season || {}).motm, v => v],
+  ["传球成功率 · 官方赛季", p => (p.season || {}).pass_pct, v => pct(v)],
+  ["射门成功率 · 官方赛季", p => (p.season || {}).shot_pct, v => pct(v)],
+  ["抢断成功率 · 官方赛季", p => (p.season || {}).tackle_pct, v => pct(v)],
+  ["每90进球 · 已录入", p => (p.tracked || {}).goals_per90, v => fmt(v, 2)],
+  ["每90助攻 · 已录入", p => (p.tracked || {}).assists_per90, v => fmt(v, 2)],
+  ["Power · 官方赛季（不计实力榜）", p => (p.season || {}).power_score, v => v],
 ];
 
 function renderCompareInto(body) {
@@ -830,7 +1104,8 @@ function renderCompareBody() {
 }
 
 function renderCompareTable(body, sel) {
-  const players = sel.map(n => STATE.players.find(p => p.name === n));
+  const players = sel.map(n => STATE.players.find(p => p.name === n)).filter(Boolean);
+  if (players.length < 2) { body.innerHTML = `<div class="empty">请选择至少 2 名有效球员进行对比</div>`; return; }
   const cnt = players.length;
   const rows = TABLE_METRICS.map(([label, get, fmtv]) => {
     const vals = players.map(p => {
@@ -851,16 +1126,20 @@ function renderCompareTable(body, sel) {
     }).join("");
     return `<tr><td>${label}</td>${cells}</tr>`;
   }).join("");
-  body.innerHTML = `<div class="table-scroll"><table><thead><tr><th>指标</th>${players.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  body.innerHTML = `<div class="hint" style="margin:8px 0">官方赛季与已录入口径分开展示；射手/助攻/MOTM 为官方赛季，每90 为已录入·实际出场。图表仅使用「${SCOPE_ARCH}」。</div><div class="table-scroll"><table><thead><tr><th>指标</th>${players.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderCompareChart(body, sel) {
   body.innerHTML = `
-    <div class="metric-select"><span class="hint">指标：</span>
+    <div class="hint" style="margin:6px 0">数据范围：${scopeTag(SCOPE_ARCH, "逐场归档且实际出场；0 分钟不计入，缺场断开")} 指标：</div>
+    <div class="metric-select">
       <div class="chips">${COMPARE_METRICS.map(m => `<span class="chip ${m.key === STATE.compareMetric ? "on" : ""}" data-mk="${m.key}">${m.label}</span>`).join("")}</div>
     </div>
     <div class="chart-box" id="chartBox"></div><div class="legend" id="chartLegend"></div>`;
-  body.querySelectorAll(".chip[data-mk]").forEach(ch => ch.addEventListener("click", () => { STATE.compareMetric = ch.dataset.mk; renderCompare(); }));
+  body.querySelectorAll(".chip[data-mk]").forEach(ch => ch.addEventListener("click", () => {
+    STATE.compareMetric = ch.dataset.mk;
+    renderCompareBody();
+  }));
   drawChart(sel);
 }
 
@@ -875,7 +1154,7 @@ function drawChart(sel) {
   const idx = {}; order.forEach((id, i) => idx[id] = i);
   const series = sel.map(name => ({
     name, color: COLORS[sel.indexOf(name) % COLORS.length],
-    pts: STATE.playerMatches.filter(x => x.player === name)
+    pts: playedRowsOf(name)
       .map(x => [idx[x.match_id], metricValue(x, STATE.compareMetric)])
       .filter(p => p[0] !== undefined && p[1] !== null && p[1] !== undefined).sort((a, b) => a[0] - b[0]),
   }));
@@ -889,9 +1168,19 @@ function drawChart(sel) {
   let grid = "";
   for (let g = 0; g <= 4; g++) { const val = min + (max - min) * g / 4, y = Y(val);
     grid += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="var(--border)"/><text x="${L - 6}" y="${y + 3}" fill="var(--text2)" font-size="10" text-anchor="end">${val === Math.round(val) ? val : val.toFixed(1)}</text>`; }
-  const paths = series.map(s => `<path d="${s.pts.map((p, i) => `${i === 0 ? "M" : "L"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+  // Break the line wherever the player did not appear (or DNP); never connect across gaps.
+  const pathFor = (pts) => {
+    let d = "", prev = null;
+    for (const p of pts) {
+      const seg = prev === null || p[0] !== prev + 1;
+      d += `${seg ? "M" : "L"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)} `;
+      prev = p[0];
+    }
+    return d.trim();
+  };
+  const paths = series.map(s => `<path d="${pathFor(s.pts)}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
   const dots = series.map(s => s.pts.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.6" fill="${s.color}"/>`).join("")).join("");
-  const xlabels = `<text x="${X(0)}" y="${H - 10}" fill="var(--text2)" font-size="10">${esc(STATE.matches[0].date_bj)}</text><text x="${X(order.length - 1)}" y="${H - 10}" fill="var(--text2)" font-size="10" text-anchor="end">${esc(STATE.matches[order.length - 1].date_bj)}</text>`;
+  const xlabels = order.length ? `<text x="${X(0)}" y="${H - 10}" fill="var(--text2)" font-size="10">${esc(STATE.matches[0].date_bj)}</text><text x="${X(order.length - 1)}" y="${H - 10}" fill="var(--text2)" font-size="10" text-anchor="end">${esc(STATE.matches[order.length - 1].date_bj)}</text>` : "";
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="300" preserveAspectRatio="none">${grid}${paths}${dots}${xlabels}</svg>`;
   $("#chartLegend").innerHTML = series.map(s => `<span class="item"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</span>`).join("");
 }
@@ -899,27 +1188,30 @@ function drawChart(sel) {
 /* ---------------- 刷新 & SW ---------------- */
 async function refresh() {
   const btn = $("#btnRefresh");
-  btn.style.opacity = ".4"; btn.classList.add("spinning");
+  if (btn) { btn.style.opacity = ".4"; btn.classList.add("spinning"); }
   haptic("LIGHT");
   try {
     if (SAME_ORIGIN) {
-      applyData(await fetchAll(REMOTE_BASE), "remote"); renderAll();
+      const d = mergeLastGood(await fetchAll(REMOTE_BASE));
+      applyData(d, "remote"); renderAll();
     } else {
       try {
-        applyData(await fetchAll(REMOTE_BASE), "remote"); renderAll();
+        const d = mergeLastGood(await fetchAll(REMOTE_BASE));
+        applyData(d, "remote"); renderAll();
       } catch (e) {
-        applyData(await fetchAll(LOCAL_BASE), "local");
-        STATE.offlineHint = "联网失败"; updateStatusBar();
-        renderAll();
+        const d = await fetchAll(LOCAL_BASE);
+        applyData(d, "local", "联网失败，当前展示内置数据"); renderAll();
       }
     }
+    // Refresh grounds data too (parallel; handles error/retry inside)
+    try { loadGroundsData(); } catch (e) {}
     haptic("LIGHT");
   } catch (e) {
-    STATE.offlineHint = "刷新失败";
+    STATE.offlineHint = "刷新失败，当前展示上次数据";
     updateStatusBar();
     console.error(e);
   }
-  finally { btn.style.opacity = "1"; btn.classList.remove("spinning"); }
+  finally { if (btn) { btn.style.opacity = "1"; btn.classList.remove("spinning"); } }
 }
 function renderAll() { renderOverview(); renderMatches(); renderPlayers(); switchView(STATE.view); }
 function initSW() {
@@ -963,8 +1255,16 @@ function initNative() {
   try {
     App.addListener("backButton", () => {
       if (!$("#modal").classList.contains("hidden")) { closeModal(); return; }
-      const openDetail = document.querySelector(".match-detail.open");
-      if (openDetail) { openDetail.classList.remove("open"); openDetail.innerHTML = ""; return; }
+      if (STATE.view === "matches") {
+        const openDetail = document.querySelector(".match-detail.open");
+        if (openDetail) {
+          openDetail.classList.remove("open"); openDetail.innerHTML = "";
+          const row = openDetail.closest(".match-row");
+          if (row) { row.classList.remove("open"); row.setAttribute("aria-expanded", "false"); }
+          STATE.openMatchId = null;
+          return;
+        }
+      }
       if (STATE.view !== "overview") { switchView("overview"); return; }
       try { App.exitApp(); } catch (e) {}
     });
@@ -1089,21 +1389,54 @@ function gSnapshot() {
   return { a: GROUNDS.archetype, l: GROUNDS.level, t: GROUNDS.targets, m: GROUNDS.mastery,
     h: GROUNDS.height, w: GROUNDS.weight, f: GROUNDS.facilities, cl: GROUNDS.clubLevel };
 }
-function gApplySnapshot(o) {
-  if (!o || typeof o !== "object") return false;
+function gApplySnapshot(o, strict) {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return false;
+  if (strict && !gValidateSnapshot(o)) return false;
   if (typeof o.a === "string") GROUNDS.archetype = o.a;
-  if (isFinite(o.l)) GROUNDS.level = Math.max(1, Math.min(70, Number(o.l)));
-  GROUNDS.targets = (o.t && typeof o.t === "object") ? o.t : {};
-  GROUNDS.mastery = (o.m && typeof o.m === "object") ? o.m : {};
-  GROUNDS.height = isFinite(o.h) ? Number(o.h) : null;
-  GROUNDS.weight = isFinite(o.w) ? Number(o.w) : null;
-  GROUNDS.facilities = (o.f && typeof o.f === "object") ? o.f : {};
-  if (isFinite(o.cl)) GROUNDS.clubLevel = Math.max(1, Math.min(10, Number(o.cl)));
+  if (Number.isFinite(Number(o.l))) GROUNDS.level = Math.max(1, Math.min(70, Number(o.l)));
+  GROUNDS.targets = (o.t && typeof o.t === "object" && !Array.isArray(o.t)) ? o.t : {};
+  GROUNDS.mastery = (o.m && typeof o.m === "object" && !Array.isArray(o.m)) ? o.m : {};
+  GROUNDS.height = (o.h !== null && o.h !== undefined && Number.isFinite(Number(o.h))) ? Number(o.h) : null;
+  GROUNDS.weight = (o.w !== null && o.w !== undefined && Number.isFinite(Number(o.w))) ? Number(o.w) : null;
+  GROUNDS.facilities = (o.f && typeof o.f === "object" && !Array.isArray(o.f)) ? o.f : {};
+  if (Number.isFinite(Number(o.cl))) GROUNDS.clubLevel = Math.max(1, Math.min(10, Number(o.cl)));
+  return true;
+}
+function gValidateSnapshot(o) {
+  const g = G();
+  if (!g || !g.archetypes || !g.costs || !g.meta) return false;
+  if (!o || typeof o !== "object" || Array.isArray(o)) return false;
+  const arch = (g.archetypes || []).find(a => a.key === o.a);
+  if (!arch) return false;
+  const lb = gLevelBounds();
+  if (!Number.isFinite(Number(o.l)) || Number(o.l) < lb.min || Number(o.l) > lb.max) return false;
+  if (!o.t || typeof o.t !== "object" || Array.isArray(o.t)) return false;
+  for (const [k, v] of Object.entries(o.t)) {
+    const a = arch.attributes && arch.attributes[k];
+    if (!a) return false;
+    if (typeof v !== "number" || !Number.isFinite(v) || v < a.start || v > a.cap) return false;
+  }
+  if (!o.m || typeof o.m !== "object" || Array.isArray(o.m)) return false;
+  const mast = (g.mastery && g.mastery.archetypes) || {};
+  for (const k of Object.keys(o.m)) {
+    const [akey, node] = String(k).split(":");
+    if (!mast[akey] || !["lv10", "lv30", "lv55"].includes(node) || !o.m[k]) return false;
+  }
+  if (!o.f || typeof o.f !== "object" || Array.isArray(o.f)) return false;
+  const facIds = new Set(((g.facilities && g.facilities.items) || []).map(f => String(f.index)));
+  for (const [k, v] of Object.entries(o.f)) {
+    if (!facIds.has(String(k)) || !Number.isInteger(Number(v)) || Number(v) < 0 || Number(v) > 3) return false;
+  }
+  const r = (g.meta.body && g.meta.body.ranges && g.meta.body.ranges[arch.key]) || null;
+  if (!r) return false;
+  if (typeof o.h !== "number" || !Number.isFinite(o.h) || o.h < r.h[0] || o.h > r.h[1]) return false;
+  if (typeof o.w !== "number" || !Number.isFinite(o.w) || o.w < r.w[0] || o.w > r.w[1]) return false;
+  if (!Number.isFinite(Number(o.cl)) || Number(o.cl) < 1 || Number(o.cl) > 10) return false;
   return true;
 }
 function gSaveLocal() { try { localStorage.setItem("wf_grounds_build", JSON.stringify(gSnapshot())); } catch (e) {} }
 function gRestoreLocal() {
-  try { const raw = localStorage.getItem("wf_grounds_build"); if (raw) gApplySnapshot(JSON.parse(raw)); } catch (e) {}
+  try { const raw = localStorage.getItem("wf_grounds_build"); if (raw) { const o = JSON.parse(raw); if (o && !Array.isArray(o)) gApplySnapshot(o, false); } } catch (e) {}
 }
 function gEncodeBuild() {
   const json = JSON.stringify(gSnapshot());
@@ -1112,13 +1445,60 @@ function gEncodeBuild() {
 function gDecodeBuild(code) {
   try {
     const b64 = code.replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const pad = b64 + "===".slice((b64.length + 3) % 4);
+    const obj = JSON.parse(decodeURIComponent(escape(atob(pad))));
+    return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : null;
   } catch (e) { return null; }
 }
+function clearBuildHash() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+function applySharedBuild(code) {
+  // Read the existing local build BEFORE switching/rendering grounds: renderGrounds() saves the
+  // current snapshot, which would otherwise create a fake "previous build" on a fresh device.
+  let local = null;
+  try { const raw = localStorage.getItem("wf_grounds_build"); if (raw) local = JSON.parse(raw); } catch (e) {}
+  if (local && (typeof local !== "object" || Array.isArray(local))) local = null;
+  const snap = gDecodeBuild(code);
+  if (!snap || !gValidateSnapshot(snap)) {
+    clearBuildHash();
+    showToast("分享方案无效或数据不完整，已保留本机方案");
+    return false;
+  }
+  const differs = !!(local && JSON.stringify(local) !== JSON.stringify(snap));
+  if (differs) {
+    let ok = false;
+    try { ok = window.confirm("加载分享方案将覆盖本机当前加点方案，是否继续？"); } catch (e) { ok = false; }
+    if (!ok) {
+      clearBuildHash();
+      switchView("grounds");
+      showToast("已取消加载，本机方案未变");
+      return false;
+    }
+    try { localStorage.setItem("wf_grounds_backup", JSON.stringify(local)); } catch (e) {}
+  }
+  if (!gApplySnapshot(snap, true)) {
+    clearBuildHash();
+    showToast("分享方案无效，已保留本机方案");
+    return false;
+  }
+  gSaveLocal();
+  switchView("grounds");
+  renderGrounds();
+  clearBuildHash();
+  showToast("已加载分享的加点方案" + (differs ? "（原方案已备份）" : ""));
+  return true;
+}
 function gShareBuild() {
-  const code = gEncodeBuild();
-  const url = "https://tianwaitw.github.io/yeqiulian/#build=" + code;
   const arch = gArchetype();
+  const r = gRange();
+  // A shared build must be self-contained and pass strict validation; if the user never touched
+  // body sliders, materialize the archetype defaults before encoding (do not weaken validation).
+  if (r) {
+    if (GROUNDS.height == null || !Number.isFinite(Number(GROUNDS.height))) GROUNDS.height = r.hDefault;
+    if (GROUNDS.weight == null || !Number.isFinite(Number(GROUNDS.weight))) GROUNDS.weight = r.wDefault;
+  }
+  const code = gEncodeBuild();
+  const base = IS_NATIVE ? "https://tianwaitw.github.io/yeqiulian/" : (location.origin + location.pathname);
+  const url = base.replace(/#.*$/, "") + "#build=" + code;
   const text = "野球连加点方案 · " + ((arch && arch.zh) || GROUNDS.archetype || "") + " Lv." + GROUNDS.level + "（已用 " + gTotalAP() + " AP）\n" + url;
   if (nativeShare("野球连加点方案", text, $("#gShare"))) return;
   copyText(text, $("#gShare"));
@@ -1252,18 +1632,37 @@ function gPlaystatuses() {
 }
 function gAttrZh(key) { const g = G(); const l = g && g.meta && g.meta.attribute_labels && g.meta.attribute_labels[key]; return (l && l.zh) || key; }
 
+const GROUNDS_CACHE_KEY = "wf_grounds_data";
 async function loadGroundsData() {
   const names = ["meta", "archetypes", "costs", "mastery", "facilities", "playstyles"];
+  STATE.groundsLoading = true; STATE.groundsError = "";
+  if (STATE.view === "grounds") renderGrounds();
+  const readCache = () => { try { const raw = localStorage.getItem(GROUNDS_CACHE_KEY); const c = raw ? JSON.parse(raw) : null; return (c && c.meta && c.archetypes && c.costs) ? c : null; } catch (e) { return null; } };
   try {
-    const out = {};
-    for (const n of names) {
-      out[n] = await fetchJSONFrom(REMOTE_BASE, "grounds_" + n + ".json")
-        .catch(() => fetchJSONFrom(LOCAL_BASE, "grounds_" + n + ".json"));
-    }
+    const vals = await Promise.all(names.map(n => fetchJSONFrom(REMOTE_BASE, "grounds_" + n + ".json").catch(() => fetchJSONFrom(LOCAL_BASE, "grounds_" + n + ".json"))));
+    const out = {}; names.forEach((n, i) => out[n] = vals[i]);
+    if (!out.archetypes || !out.archetypes.length || !out.costs || !out.meta) throw new Error("grounds payload incomplete");
     STATE.grounds = out;
+    try { localStorage.setItem(GROUNDS_CACHE_KEY, JSON.stringify(out)); } catch (e) {}
     if (!GROUNDS.archetype || !(out.archetypes || []).some(a => a.key === GROUNDS.archetype)) GROUNDS.archetype = (out.archetypes || [])[0] ? out.archetypes[0].key : null;
+    STATE.groundsLoading = false; STATE.groundsError = "";
     if (STATE.view === "grounds") { renderGrounds(); fadeInActiveView(); }
-  } catch (e) { console.error("[grounds] 数据加载失败", e); }
+    return true;
+  } catch (e) {
+    console.error("[grounds] 数据加载失败", e);
+    const cached = readCache();
+    if (cached) {
+      STATE.grounds = cached;
+      if (!GROUNDS.archetype || !(cached.archetypes || []).some(a => a.key === GROUNDS.archetype)) GROUNDS.archetype = (cached.archetypes || [])[0] ? cached.archetypes[0].key : null;
+      STATE.groundsLoading = false; STATE.groundsError = "";
+      if (STATE.view === "grounds") { renderGrounds(); fadeInActiveView(); }
+      return true;
+    }
+    STATE.groundsLoading = false;
+    STATE.groundsError = "加点数据加载失败：请检查网络后重试。";
+    if (STATE.view === "grounds") { renderGrounds(); fadeInActiveView(); }
+    return false;
+  }
 }
 
 function gLightUpdate(kind, value) {
@@ -1299,23 +1698,25 @@ function gLightUpdate(kind, value) {
 
 /* ---------------- 球员雷达图 ---------------- */
 function rawRadarVals(name) {
-  const rows = STATE.playerMatches.filter(x => x.player === name);
+  const rows = playedRowsOf(name);
   const n = rows.length; if (!n) return null;
-  const mins = rows.reduce((s, r) => s + (Number(r.minutes) || 0), 0) || 1;
-  const g = rows.reduce((s, r) => s + (Number(r.goals) || 0), 0);
-  const a = rows.reduce((s, r) => s + (Number(r.assists) || 0), 0);
+  const mins = rowSum(rows, r => r.minutes) || 1;
+  const g = rowSum(rows, r => r.goals);
+  const a = rowSum(rows, r => r.assists);
   const g90 = g / (mins / 90), a90 = a / (mins / 90);
-  const rating = rows.reduce((s, r) => s + (Number(r.rating) || 0) * (Number(r.minutes) || 0), 0) / mins;
-  const pass = rows.reduce((s, r) => s + (Number(r.pass_pct) || 0), 0) / n;
-  const tk = rows.reduce((s, r) => s + (Number(r.tackle_pct) || 0), 0) / n;
+  const rating = weightedRating(rows) ?? 0;
+  // Aggregate success rates (sum made / sum attempts); DNP excluded, 0 attempts are not treated as 0%.
+  const pass = aggregateRatio(rows, "passes_made", "passes_att") ?? 0;
+  const tk = aggregateRatio(rows, "tackles_made", "tackle_att") ?? 0;
   const wins = rows.filter(r => r.result === "W").length;
+  const winPct = n ? wins / n * 100 : 0;
   return [
     { label: "评分", raw: Math.min(100, rating * 10), disp: fmt(rating) },
     { label: "进球", raw: Math.min(100, g90 / 1.5 * 100), disp: fmt(g90, 2) + "/90" },
     { label: "助攻", raw: Math.min(100, a90 / 1.0 * 100), disp: fmt(a90, 2) + "/90" },
     { label: "传球", raw: pass, disp: (Math.round(pass * 10) / 10) + "%" },
     { label: "抢断", raw: tk, disp: (Math.round(tk * 10) / 10) + "%" },
-    { label: "胜率", raw: n ? wins / n * 100 : 0, disp: (Math.round((n ? wins / n * 100 : 0) * 10) / 10) + "%" },
+    { label: "胜率", raw: winPct, disp: (Math.round(winPct * 10) / 10) + "%" },
   ];
 }
 function buildRadars() {
@@ -1353,24 +1754,25 @@ function radarSvg(vals, size) {
 }
 function renderRadars(body) {
   const data = buildRadars();
-  body.innerHTML = data.map(x => `<div class="radar-card">
-      <div class="radar-head"><b>${esc(x.p.name)}</b><span class="hint">${esc(x.p.position)} · 出场 ${STATE.playerMatches.filter(m => m.player === x.p.name).length} 场</span></div>
+  if (!data.length) { body.innerHTML = `<div class="card empty">暂无实际出场数据，无法生成队内相对画像。</div>`; return; }
+  body.innerHTML = `<div class="hint" style="margin:0 0 10px">${scopeTag(SCOPE_ARCH)} 以下六轴全部按实际出场计算：传球/抢断为合计成功率；雷达位置 = 50 ±（本人−队内均值）/队内最大偏差 × 50。</div>` + data.map(x => `<div class="radar-card">
+      <div class="radar-head"><b>${esc(x.p.name)}</b><span class="hint">${esc(x.p.position)} · ${scopeTag(SCOPE_ARCH)} 出场 ${playedRowsOf(x.p.name).length} 场</span></div>
       ${radarSvg(x.vals, 240)}
-    </div>`).join("") + `<div class="hint">图形以队内平均值为基准：虚线六边形＝队内均值（50%环），比均值高向外凸、低向内凹，队友间差异一眼可见。实际数值见各轴标签（评分×10；进球/助攻为每90分钟；传球、抢断、胜率为%）。</div>`;
+    </div>`).join("") + `<div class="hint">这是「队内相对画像」，不是绝对能力值：虚线六边形＝队内均值（50%环），比均值高向外凸、低向内凹；仅 5 人参照，端点由最大偏差决定，微小差距可能被放大。实际数值见各轴标签（评分=分钟加权；进球/助攻为每90分钟；传球、抢断、胜率为%）。</div>`;
 }
 
 /* ---------------- 榜单 ---------------- */
 function leaderAgg(player) {
-  const rows = STATE.playerMatches.filter(x => x.player === player);
+  const rows = playedRowsOf(player);
   const n = rows.length;
   if (!n) return null;
-  const mins = rows.reduce((s, r) => s + (Number(r.minutes) || 0), 0) || 1;
+  const mins = rowSum(rows, r => r.minutes) || 1;
   return {
     n, mins,
-    goals: rows.reduce((s, r) => s + (Number(r.goals) || 0), 0),
-    assists: rows.reduce((s, r) => s + (Number(r.assists) || 0), 0),
+    goals: rowSum(rows, r => r.goals),
+    assists: rowSum(rows, r => r.assists),
     mom: rows.filter(r => r.mom).length,
-    rating: rows.reduce((s, r) => s + (Number(r.rating) || 0) * (Number(r.minutes) || 0), 0) / mins,
+    rating: weightedRating(rows) ?? 0,
     wins: rows.filter(r => r.result === "W").length,
     draws: rows.filter(r => r.result === "D").length,
     losses: rows.filter(r => r.result === "L").length,
@@ -1379,36 +1781,36 @@ function leaderAgg(player) {
 function renderLeaders() {
   const el = $("#view-leaders");
   const boards = [["goals", "进球榜"], ["assists", "助攻榜"], ["mom", "MOTM榜"], ["rating", "评分榜"], ["winrate", "胜率榜"], ["apps", "出场榜"]];
-  const agg = STATE.players.map(p => ({ p, a: leaderAgg(p.name) })).filter(x => x.a);
+  const agg = (STATE.players || []).map(p => ({ p, a: leaderAgg(p.name) })).filter(x => x.a);
   const sorters = {
     goals: (x, y) => y.a.goals - x.a.goals || y.a.assists - x.a.assists,
     assists: (x, y) => y.a.assists - x.a.assists || y.a.goals - x.a.goals,
-    mom: (x, y) => y.a.mom - x.a.mom,
-    rating: (x, y) => y.a.rating - x.a.rating,
-    winrate: (x, y) => (y.a.wins / y.a.n) - (x.a.wins / x.a.n),
-    apps: (x, y) => y.a.n - x.a.n,
+    mom: (x, y) => y.a.mom - x.a.mom || y.a.goals - x.a.goals,
+    rating: (x, y) => y.a.rating - x.a.rating || y.a.goals - x.a.goals,
+    winrate: (x, y) => (y.a.wins / y.a.n) - (x.a.wins / x.a.n) || y.a.wins - x.a.wins,
+    apps: (x, y) => y.a.n - x.a.n || y.a.mins - x.a.mins,
   };
-  const rows = [...agg].sort(sorters[STATE.leaderBoard]);
+  const rows = [...agg].sort(sorters[STATE.leaderBoard] || sorters.goals);
   el.innerHTML = `
     <div class="chips">${boards.map(([k, l]) => `<span class="chip ${STATE.leaderBoard === k ? "on" : ""}" data-lb="${k}">${l}</span>`).join("")}</div>
     <div class="card">
-      ${rows.map((x, i) => {
+      ${rows.length ? rows.map((x, i) => {
         const a = x.a;
         let val = "", sub = "";
         if (STATE.leaderBoard === "goals") { val = a.goals + " 球"; sub = "场均 " + fmt(a.goals / (a.mins / 90), 2) + "/90 · " + a.assists + " 助"; }
         else if (STATE.leaderBoard === "assists") { val = a.assists + " 助"; sub = "场均 " + fmt(a.assists / (a.mins / 90), 2) + "/90 · " + a.goals + " 球"; }
-        else if (STATE.leaderBoard === "mom") { val = a.mom + " 次"; sub = "出场 " + a.n + " 场"; }
-        else if (STATE.leaderBoard === "rating") { val = fmt(a.rating); sub = "按分钟加权 · 出场 " + a.n + " 场"; }
-        else if (STATE.leaderBoard === "winrate") { val = pct(a.wins / a.n * 100); sub = a.wins + "胜" + a.draws + "平" + a.losses + "负"; }
+        else if (STATE.leaderBoard === "mom") { val = a.mom + " 次"; sub = "实际出场 " + a.n + " 场"; }
+        else if (STATE.leaderBoard === "rating") { val = fmt(a.rating); sub = "分钟加权 · 实际出场 " + a.n + " 场"; }
+        else if (STATE.leaderBoard === "winrate") { val = pct(Math.round(a.wins / a.n * 1000) / 10); sub = a.wins + "胜" + a.draws + "平" + a.losses + "负 · " + a.n + " 场"; }
         else { val = a.n + " 场"; sub = "共 " + Math.round(a.mins) + " 分钟"; }
         return `<div class="lead-row">
           <div class="lead-num ${i === 0 ? "gold" : ""}">${i + 1}</div>
           <div class="lead-name">${esc(x.p.name)}<div class="hint">${esc(x.p.position)} · ${esc(x.p.pro_name)}</div></div>
           <div style="text-align:right"><div class="lead-val">${val}</div><div class="lead-sub">${sub}</div></div>
         </div>`;
-      }).join("")}
+      }).join("") : `<div class="empty">暂无实际出场数据，无法生成榜单。</div>`}
     </div>
-    <div class="hint" style="padding:0 4px">榜单基于归档逐场数据实时计算；评分榜按出场分钟加权。</div>`;
+    <div class="hint" style="padding:0 4px">统计范围：${scopeTag(SCOPE_ARCH, "已录入归档且 minutes>0；0 分钟 DNP 不计入")} 榜单基于逐场归档实时计算；评分榜按出场分钟加权；出场榜只计实际出场。</div>`;
   el.querySelectorAll("[data-lb]").forEach(c => c.addEventListener("click", () => { STATE.leaderBoard = c.dataset.lb; renderLeaders(); }));
 }
 
@@ -1417,7 +1819,13 @@ function renderGrounds() {
   if (!el) return;
   const g = G();
   if (!g || !g.archetypes || !g.costs) {
-    el.innerHTML = `<div class="empty">加点数据加载中…若长时间无内容，请刷新或联网重试</div>`;
+    if (STATE.groundsError) {
+      el.innerHTML = `<div class="card"><div class="g-error"><div>${esc(STATE.groundsError)}</div><button type="button" class="chip chip-ic" id="gRetry">${ic("refresh-cw", 13)} 重试加载</button></div></div>`;
+      const rt = el.querySelector("#gRetry");
+      if (rt) rt.addEventListener("click", () => { haptic("LIGHT"); loadGroundsData(); });
+    } else {
+      el.innerHTML = `<div class="empty">加点数据加载中…${STATE.groundsLoading ? "" : "若长时间无内容，请点重试或联网重试"}</div>`;
+    }
     return;
   }
   if (!GROUNDS.archetype) GROUNDS.archetype = g.archetypes[0].key;
@@ -1682,6 +2090,8 @@ function showToast(msg) {
 
 async function checkAppUpdate(manual) {
   const cur = currentAppVersion();
+  if (!manual && (WF_UPDATING || !$("#modal").classList.contains("hidden"))) return;
+  if (manual && WF_UPDATING) { showToast("正在更新，请稍候"); return; }
   if (!cur.code) {
     if (manual) showToast("当前是网页/调试环境，无安装包版本");
     return;
@@ -1718,41 +2128,41 @@ function initUpdateWatchers() {
     if (document.visibilityState !== "visible") return;
     const now = Date.now();
     if (now - last < 5 * 60 * 1000) return;
+    if (WF_UPDATING || !$("#modal").classList.contains("hidden")) return;
     last = now;
     try { checkAppUpdate(false); } catch (e) {}
   });
 }
 
 function showUpdateDialog(v) {
+  if (WF_UPDATING) return;
   const cur = currentAppVersion();
-  const notes = (Array.isArray(v.notes) ? v.notes : []).map(n => `<div>· ${esc(n)}</div>`).join("");
+  const notes = (Array.isArray(v.notes) ? v.notes : []).map(n => `<div>· ${esc(String(n).replace(/^[-–—•·]\s*/, ""))}</div>`).join("");
   $("#modalBox").innerHTML = `
-    <button class="modal-close" id="modalClose">✕</button>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <button type="button" class="modal-close" id="modalClose" aria-label="关闭">${ic("x", 18)}</button>
     <h2 style="margin:0 0 4px">发现新版本 V${esc(v.versionName || "")}</h2>
-    <div class="hint" style="margin-bottom:10px">当前版本 V${esc(cur.name)}</div>
+    <div class="hint" style="margin-bottom:10px">当前版本 V${esc(cur.name)} · 安装包将先校验 SHA-256 / 包名 / 签名 / 版本号，再交给系统安装器</div>
     ${notes ? `<div style="font-size:13px;line-height:1.7">${notes}</div>` : ""}
     <div class="chips" style="margin-top:14px">
-      <span class="chip" id="btnUpdateLater">稍后</span>
-      <span class="chip on" id="btnUpdateNow">立即更新</span>
+      <button type="button" class="chip" id="btnUpdateLater">稍后</button>
+      <button type="button" class="chip on" id="btnUpdateNow">立即更新</button>
     </div>
-    <div id="updateProgressWrap" style="display:none;margin-top:12px">
+    <div id="updateProgressWrap" style="display:none;margin-top:12px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="progress"><i id="updateProgressBar"></i></div>
     </div>
-    <div id="updateProgress" class="hint" style="display:none;margin-top:8px;font-size:12px"></div>`;
-  $("#modal").classList.remove("hidden");
-  $("#modalClose").onclick = closeModal;
-  $("#btnUpdateLater").onclick = () => {
-    WF_SKIP_SESSION = v.versionCode;
-    closeModal();
-  };
-  $("#btnUpdateNow").onclick = () => startUpdate(v);
+    <div id="updateProgress" class="hint" style="display:none;margin-top:8px;font-size:12px" role="status" aria-live="polite"></div>`;
+  openModal("发现新版本");
+  const mc = $("#modalClose"); if (mc) mc.onclick = closeModal;
+  const later = $("#btnUpdateLater"); if (later) later.onclick = () => { WF_SKIP_SESSION = v.versionCode; closeModal(); };
+  const now = $("#btnUpdateNow"); if (now) now.onclick = () => startUpdate(v);
 }
 
 let WF_UPDATING = false;
 let WF_SKIP_SESSION = 0;  // 本次启动内点过“稍后”的版本号；下次启动自动清零
 
 async function startUpdate(v) {
-  if (WF_UPDATING) return;          // 已有下载在进行，直接忽略重复点击
+  if (WF_UPDATING) return;
   WF_UPDATING = true;
   const url = v.apkUrl || REMOTE_BASE.replace(/data\/?$/, "yequilian.apk");
   const prog = $("#updateProgress");
@@ -1761,53 +2171,53 @@ async function startUpdate(v) {
   const btnNow = $("#btnUpdateNow");
   const btnLater = $("#btnUpdateLater");
 
-  // 开始下载后隐藏按钮，防止重复点击
-  if (btnNow) btnNow.style.display = "none";
-  if (btnLater) btnLater.style.display = "none";
-  if (wrap) wrap.style.display = "";
-  if (prog) prog.style.display = "";
+  if (btnNow) { btnNow.style.display = "none"; btnNow.disabled = true; }
+  if (btnLater) { btnLater.style.display = "none"; btnLater.disabled = true; }
+  if (wrap) { wrap.style.display = ""; wrap.setAttribute("aria-valuenow", "0"); }
+  if (prog) { prog.style.display = ""; prog.textContent = ""; }
   if (bar) bar.style.width = "0%";
 
   const setProgress = (pct, text) => {
     const p = Math.max(0, Math.min(100, Number(pct) || 0));
     if (bar) bar.style.width = p + "%";
+    if (wrap) wrap.setAttribute("aria-valuenow", String(Math.round(p)));
     if (prog) prog.textContent = text != null ? text : ("下载中 " + p + "%");
   };
   const restoreButtons = () => {
     WF_UPDATING = false;
-    if (btnNow) btnNow.style.display = "";
-    if (btnLater) btnLater.style.display = "";
+    if (btnNow) { btnNow.style.display = ""; btnNow.disabled = false; }
+    if (btnLater) { btnLater.style.display = ""; btnLater.disabled = false; }
   };
 
   const cap = window.Capacitor;
   const native = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
   const plugin = native && cap.Plugins && cap.Plugins.ApkUpdate;
-  if (plugin) {
-    try {
-      let handle = null;
+  let handle = null;
+  try {
+    if (plugin) {
+      if (!v.sha256 || !v.size || !v.versionCode) throw new Error("版本清单缺少校验信息，无法安全更新");
       try {
         handle = await plugin.addListener("progress", (d) => {
           const p = d && d.percent != null ? d.percent : 0;
           setProgress(p);
         });
       } catch (e) { /* ignore */ }
-      const res = await plugin.downloadAndInstall({ url });
+      const res = await plugin.downloadAndInstall({ url, sha256: v.sha256, size: v.size, versionCode: v.versionCode, versionName: v.versionName || "" });
       if (res && res.needPermission) {
         setProgress(0, "请允许「安装未知应用」后，重新点「立即更新」");
-        restoreButtons();
       } else {
-        setProgress(100, "安装器已打开，请按提示完成安装");
+        setProgress(100, "安装器已打开，请按提示完成安装（如取消可再次点「立即更新」）");
       }
-      if (handle && handle.remove) { try { handle.remove(); } catch (e) {} }
-    } catch (e) {
-      setProgress(0, "下载失败：" + ((e && e.message) || e));
-      restoreButtons();
+    } else {
+      setProgress(0, "正在打开浏览器下载…");
+      try { window.open(url, "_system"); } catch (e) { location.href = url; }
+      setTimeout(() => { setProgress(100, "已请求浏览器下载；如未开始，请再点一次"); }, 800);
     }
-  } else {
-    setProgress(0, "正在打开浏览器下载…");
-    try { window.open(url, "_system"); } catch (e) { location.href = url; }
-    // 网页环境允许 3 秒后重试（浏览器下载不在 App 内）
-    setTimeout(restoreButtons, 3000);
+  } catch (e) {
+    setProgress(0, "更新失败：" + ((e && e.message) || e));
+  } finally {
+    if (handle && handle.remove) { try { handle.remove(); } catch (e) {} }
+    restoreButtons();
   }
 }
 
@@ -1816,6 +2226,11 @@ async function startUpdate(v) {
 async function boot() {
   initTheme(); initTabs(); applySafeAreaTop(); initVersionBadge();
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+  document.addEventListener("keydown", e => {
+    if (!$("#modal") || $("#modal").classList.contains("hidden")) return;
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+    else if (e.key === "Tab") trapModalTab(e);
+  });
   $("#btnRefresh").addEventListener("click", refresh);
   const nr = $("#netRetry");
   if (nr) nr.addEventListener("click", () => refresh());
@@ -1824,8 +2239,10 @@ async function boot() {
     try { fn(); } catch (e) { console.error("[init]", fn.name, e); }
   }
   try { await loadData(); renderAll(); } catch (e) {
-    $("#lastUpdated").textContent = "数据加载失败";
-    setNetBanner("数据加载失败，请检查网络后重试");
+    const lu = $("#lastUpdated"); if (lu) lu.textContent = TEAM_EN;
+    const db = $("#dsBadge"); if (db) { db.textContent = "加载失败"; db.className = "ds-badge warn"; db.hidden = false; }
+    STATE.offlineHint = "数据加载失败，请检查网络后重试";
+    setNetBanner(STATE.offlineHint);
     console.error(e);
   }
   initSW();
@@ -1833,12 +2250,13 @@ async function boot() {
   initUpdateWatchers();
   gRestoreLocal();
   const buildMatch = /#build=([A-Za-z0-9_-]+)/.exec(location.hash || "");
-  if (buildMatch && gApplySnapshot(gDecodeBuild(buildMatch[1]))) {
-    gSaveLocal();
-    switchView("grounds");
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    showToast("已加载分享的加点方案");
+  if (buildMatch) {
+    loadGroundsData().then(ok => {
+      if (!ok) { switchView("grounds"); showToast("加点数据未加载，无法载入分享方案"); return; }
+      applySharedBuild(buildMatch[1]);
+    }).catch(() => { switchView("grounds"); showToast("加点数据未加载，无法载入分享方案"); });
+  } else {
+    loadGroundsData();
   }
-  loadGroundsData();
 }
 boot();

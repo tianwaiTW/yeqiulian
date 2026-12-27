@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-26 18:33:13",
+ "updated_at": "2026-12-27 11:55:21",
  "timezone": "Asia/Shanghai",
  "club_id": "892471",
  "archived_matches": 74,
@@ -10,5 +10,16 @@
   "OrlandoZCR",
   "Taurugoat"
  ],
- "player_detail_enriched": true
+ "team_name_zh": "野球连",
+ "team_name_en": "wild football",
+ "player_detail_enriched": false,
+ "player_detail_coverage": {
+  "total": 5,
+  "ok": 3,
+  "missing": [
+   "tianwaiwt",
+   "Taurugoat"
+  ],
+  "checked_at": "2026-12-27 11:55:21"
+ }
 }

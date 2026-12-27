@@ -25,11 +25,14 @@
    "power_score": 67,
    "power_tier": "good",
    "power_role": "MID",
-   "red_cards": 1
+   "red_cards": 1,
+   "scope": "official_season"
   },
   "tracked": {
    "matches": 72,
+   "appearances": 72,
    "records": 72,
+   "dnp": 0,
    "minutes": 6202.8,
    "goals": 38,
    "assists": 37,
@@ -43,11 +46,17 @@
    "tackles_made": 97,
    "tackle_att": 235,
    "tackle_pct": 41.3,
-   "avg_rating": 7.85,
+   "avg_rating": 7.9,
    "best": 10.0,
    "worst": 5.6,
    "motm": 21,
-   "red_cards": 1
+   "red_cards": 1,
+   "wins": 20,
+   "draws": 16,
+   "losses": 36,
+   "winrate": 27.8,
+   "scope": "archived_appearances",
+   "rating_method": "minutes_weighted"
   },
   "detail": {
    "archetype_id": null,
@@ -85,11 +94,14 @@
    "power_score": 19,
    "power_tier": "base",
    "power_role": "FWD",
-   "red_cards": 4
+   "red_cards": 4,
+   "scope": "official_season"
   },
   "tracked": {
    "matches": 53,
+   "appearances": 53,
    "records": 54,
+   "dnp": 1,
    "minutes": 4663.8,
    "goals": 28,
    "assists": 12,
@@ -103,11 +115,17 @@
    "tackles_made": 55,
    "tackle_att": 300,
    "tackle_pct": 18.3,
-   "avg_rating": 7.09,
+   "avg_rating": 7.15,
    "best": 10.0,
-   "worst": 3.0,
+   "worst": 5.5,
    "motm": 7,
-   "red_cards": 3
+   "red_cards": 3,
+   "wins": 16,
+   "draws": 10,
+   "losses": 27,
+   "winrate": 30.2,
+   "scope": "archived_appearances",
+   "rating_method": "minutes_weighted"
   },
   "detail": {
    "archetype_id": 10,
@@ -477,11 +495,14 @@
    "power_score": 18,
    "power_tier": "base",
    "power_role": "FWD",
-   "red_cards": 0
+   "red_cards": 0,
+   "scope": "official_season"
   },
   "tracked": {
    "matches": 47,
+   "appearances": 47,
    "records": 50,
+   "dnp": 3,
    "minutes": 4114.4,
    "goals": 22,
    "assists": 9,
@@ -495,11 +516,17 @@
    "tackles_made": 34,
    "tackle_att": 50,
    "tackle_pct": 68.0,
-   "avg_rating": 6.56,
+   "avg_rating": 6.77,
    "best": 9.5,
-   "worst": 3.0,
+   "worst": 5.3,
    "motm": 5,
-   "red_cards": 0
+   "red_cards": 0,
+   "wins": 10,
+   "draws": 9,
+   "losses": 28,
+   "winrate": 21.3,
+   "scope": "archived_appearances",
+   "rating_method": "minutes_weighted"
   },
   "detail": {
    "archetype_id": 12,
@@ -869,11 +896,14 @@
    "power_score": 22,
    "power_tier": "base",
    "power_role": "MID",
-   "red_cards": 0
+   "red_cards": 0,
+   "scope": "official_season"
   },
   "tracked": {
    "matches": 57,
+   "appearances": 57,
    "records": 58,
+   "dnp": 1,
    "minutes": 4807.7,
    "goals": 16,
    "assists": 24,
@@ -887,11 +917,17 @@
    "tackles_made": 56,
    "tackle_att": 264,
    "tackle_pct": 21.2,
-   "avg_rating": 7.09,
+   "avg_rating": 7.2,
    "best": 10.0,
-   "worst": 3.0,
+   "worst": 5.4,
    "motm": 3,
-   "red_cards": 0
+   "red_cards": 0,
+   "wins": 17,
+   "draws": 13,
+   "losses": 27,
+   "winrate": 29.8,
+   "scope": "archived_appearances",
+   "rating_method": "minutes_weighted"
   },
   "detail": {
    "archetype_id": 8,
@@ -1333,11 +1369,14 @@
    "power_score": 25,
    "power_tier": "base",
    "power_role": "MID",
-   "red_cards": 0
+   "red_cards": 0,
+   "scope": "official_season"
   },
   "tracked": {
    "matches": 47,
+   "appearances": 47,
    "records": 48,
+   "dnp": 1,
    "minutes": 3954.4,
    "goals": 3,
    "assists": 5,
@@ -1351,11 +1390,17 @@
    "tackles_made": 67,
    "tackle_att": 218,
    "tackle_pct": 30.7,
-   "avg_rating": 7.06,
+   "avg_rating": 7.2,
    "best": 9.3,
-   "worst": 3.0,
+   "worst": 5.9,
    "motm": 4,
-   "red_cards": 0
+   "red_cards": 0,
+   "wins": 14,
+   "draws": 12,
+   "losses": 21,
+   "winrate": 29.8,
+   "scope": "archived_appearances",
+   "rating_method": "minutes_weighted"
   },
   "detail": {
    "archetype_id": null,
