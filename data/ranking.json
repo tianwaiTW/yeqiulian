@@ -7,14 +7,14 @@
   "win": 30
  },
  "formula_version": "v3.1",
- "updated_at": "2026-12-27 11:55:21",
+ "updated_at": "2026-12-29 10:53:46",
  "scope": "archived_appearances",
  "rating_method": "minutes_weighted",
  "sample_n": {
-  "tianwaiwt": 72,
-  "yVedera": 53,
+  "tianwaiwt": 81,
+  "yVedera": 61,
+  "OrlandoZCR": 66,
   "yeyehu": 47,
-  "OrlandoZCR": 57,
   "Taurugoat": 47
  },
  "dims": {
@@ -47,52 +47,52 @@
  "ranking": [
   {
    "player": "tianwaiwt",
-   "total": 66.6,
-   "sample_n": 72,
-   "appearances": 72,
+   "total": 67.0,
+   "sample_n": 81,
+   "appearances": 81,
    "dims": {
     "attack": 100.0,
     "rating": 79.0,
     "eff": 78.6,
-    "stab": 67.2,
-    "win": 27.8
+    "stab": 68.9,
+    "win": 28.4
    }
   },
   {
    "player": "yVedera",
-   "total": 55.1,
-   "sample_n": 53,
-   "appearances": 53,
+   "total": 55.9,
+   "sample_n": 61,
+   "appearances": 61,
    "dims": {
-    "attack": 70.9,
+    "attack": 74.5,
     "rating": 71.5,
-    "eff": 60.3,
-    "stab": 43.8,
-    "win": 30.2
+    "eff": 59.6,
+    "stab": 42.6,
+    "win": 31.1
    }
   },
   {
    "player": "OrlandoZCR",
-   "total": 54.7,
-   "sample_n": 57,
-   "appearances": 57,
+   "total": 55.4,
+   "sample_n": 66,
+   "appearances": 66,
    "dims": {
-    "attack": 68.8,
+    "attack": 72.8,
     "rating": 72.0,
-    "eff": 61.1,
-    "stab": 43.2,
-    "win": 29.8
+    "eff": 58.6,
+    "stab": 42.7,
+    "win": 30.3
    }
   },
   {
    "player": "yeyehu",
-   "total": 48.1,
+   "total": 48.2,
    "sample_n": 47,
    "appearances": 47,
    "dims": {
-    "attack": 62.3,
+    "attack": 62.9,
     "rating": 67.7,
-    "eff": 62.2,
+    "eff": 61.8,
     "stab": 27.2,
     "win": 21.3
    }
@@ -103,9 +103,9 @@
    "sample_n": 47,
    "appearances": 47,
    "dims": {
-    "attack": 16.7,
+    "attack": 16.9,
     "rating": 72.0,
-    "eff": 70.8,
+    "eff": 70.2,
     "stab": 40.9,
     "win": 29.8
    }
